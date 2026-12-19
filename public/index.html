@@ -1204,17 +1204,17 @@
             statusEl.textContent = "Moss Browser · Connecting proxy...";
 
             try {
-                await scramjetReady;
                 if (typeof registerSW === "function") {
-    await registerSW();
-    if (!navigator.serviceWorker.controller) {
-        await new Promise((resolve) => {
-            navigator.serviceWorker.addEventListener("controllerchange", resolve, { once: true });
-            setTimeout(resolve, 1500);
-        });
-    }
-}
-                const wispUrl = "wss://MossLearning" + "trycloudflare" + ".com/wisp/";
+                    await registerSW();
+                    if (!navigator.serviceWorker.controller) {
+                        await new Promise((resolve) => {
+                            navigator.serviceWorker.addEventListener("controllerchange", resolve, { once: true });
+                            setTimeout(resolve, 2000);
+                        });
+                    }
+                }
+
+                const wispUrl = "wss://MossLearning." + "trycloudflare" + ".com/wisp/";
                 if (connection) {
                     await connection.setTransport("/epoxy/index.mjs", [{ wisp: wispUrl }]);
                 }
@@ -1432,11 +1432,11 @@
                     if (!navigator.serviceWorker.controller) {
                         await new Promise((resolve) => {
                             navigator.serviceWorker.addEventListener("controllerchange", resolve, { once: true });
-                            setTimeout(resolve, 1500);
+                            setTimeout(resolve, 2000);
                         });
                     }
                 }
-                const wispUrl = "wss://MossLearning" + "trycloudflare" + ".com/wisp/";
+                const wispUrl = "wss://MossLearning." + "trycloudflare" + ".com/wisp/";
                 if (connection) {
                     await connection.setTransport("/epoxy/index.mjs", [{ wisp: wispUrl }]);
                 }
