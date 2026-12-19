@@ -2,25 +2,17 @@ export type Cookie = {
     name: string;
     value: string;
     path?: string;
-    expires?: number;
+    expires?: string;
     maxAge?: number;
     domain?: string;
-    hostOnly?: boolean;
     secure?: boolean;
     httpOnly?: boolean;
-    sameSite?: string;
+    sameSite?: "strict" | "lax" | "none";
 };
-export declare class CookieJar {
+export declare class CookieStore {
     private cookies;
-    private byDomain;
-    private defaultPath;
-    private pathMatches;
-    private indexCookie;
-    private unindexCookie;
-    private removeById;
-    setCookies(cookieString: string, url: URL): void;
-    getCookies(url: URL, fromJs: boolean, sameSiteContext?: "strict" | "lax" | "cross-site"): string;
-    load(cookies: string | Record<string, Cookie>): void;
-    clear(): void;
+    setCookies(cookies: string[], url: URL): void;
+    getCookies(url: URL, fromJs: boolean): string;
+    load(cookies: string): null;
     dump(): string;
 }
