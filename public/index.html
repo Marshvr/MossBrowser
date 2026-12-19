@@ -460,7 +460,6 @@
             box-shadow: 0 6px 16px rgba(0,0,0,0.35);
         }
 
-        /* POKI-STYLE TILE GRID + SMOOTH SCROLLING */
         #games-view {
             display: none;
             height: 100%;
@@ -491,7 +490,7 @@
 
         .games-header {
             max-width: 1180px;
-            margin: 0 auto 22px;
+            margin: 0 auto 18px;
             display: flex;
             flex-wrap: wrap;
             align-items: center;
@@ -536,6 +535,37 @@
                 color: white;
                 font-size: 13px;
                 width: 100%;
+            }
+
+        .game-cats {
+            max-width: 1180px;
+            margin: 0 auto 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .cat-pill {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+            .cat-pill:hover {
+                border-color: var(--accent);
+                color: white;
+            }
+
+            .cat-pill.active {
+                background: var(--accent);
+                color: #071b0d;
+                border-color: var(--accent);
             }
 
         .games-grid {
@@ -588,6 +618,20 @@
             transform: scale(1.1);
         }
 
+        .game-cat-badge {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(4px);
+            color: var(--accent);
+            font-size: 10px;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 6px;
+            text-transform: uppercase;
+        }
+
         .game-play-badge {
             position: absolute;
             bottom: 10px;
@@ -625,6 +669,49 @@
             color: white;
         }
 
+        #game-player-overlay {
+            display: none;
+            position: absolute;
+            inset: 0;
+            background: #000;
+            z-index: 50;
+            flex-direction: column;
+        }
+
+        .game-player-bar {
+            height: 44px;
+            background: var(--bg-bar);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 14px;
+            gap: 12px;
+        }
+
+        .game-player-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 13px;
+            font-weight: 700;
+            color: white;
+        }
+
+        .game-player-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        #game-frame {
+            flex: 1;
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: #000;
+        }
+
         #browser-view {
             display: none;
             width: 100%;
@@ -633,7 +720,6 @@
             background: white;
         }
 
-        /* SETTINGS DRAWER */
         .settings-drawer {
             position: absolute;
             top: 10px;
@@ -901,7 +987,6 @@
                     </div>
                 </div>
             </div>
-
             <div id="home">
                 <h1 class="hero-title">
                     <span class="letter-m">M<span class="santa-hat" id="santa-hat"><span class="santa-pom"></span></span></span>oss
@@ -943,13 +1028,44 @@
             </div>
 
             <div id="games-view">
+                <div id="game-player-overlay">
+                    <div class="game-player-bar">
+                        <div class="game-player-left">
+                            <button class="top-nav-btn" onclick="closeGamePlayer()">
+                                <i class="fa-solid fa-arrow-left"></i> Back
+                            </button>
+                            <span id="active-game-title">Game</span>
+                        </div>
+                        <div class="game-player-actions">
+                            <button class="nav-button" onclick="reloadGameFrame()" title="Reload Game">
+                                <i class="fa-solid fa-rotate-right"></i>
+                            </button>
+                            <button class="nav-button" onclick="fullscreenGameFrame()" title="Fullscreen Game">
+                                <i class="fa-solid fa-expand"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <iframe id="game-frame" title="Moss HTML5 Game Player" allowfullscreen></iframe>
+                </div>
+
                 <div class="games-header">
-                    <h2><i class="fa-solid fa-gamepad"></i> Moss HTML5 Arcade</h2>
+                    <h2><i class="fa-solid fa-gamepad"></i> Moss HTML5 Arcade &amp; Ports</h2>
                     <div class="games-search">
                         <i class="fa-solid fa-magnifying-glass"></i>
-                        <input id="game-filter" placeholder="Filter games..." oninput="renderGames(this.value)">
+                        <input id="game-filter" placeholder="Filter 45+ games & ports..." oninput="renderGames(this.value)">
                     </div>
                 </div>
+
+                <div class="game-cats" id="game-cats">
+                    <button class="cat-pill active" onclick="filterGameCat('All', this)">All Games</button>
+                    <button class="cat-pill" onclick="filterGameCat('Ports', this)">Web Ports</button>
+                    <button class="cat-pill" onclick="filterGameCat('Action', this)">Action</button>
+                    <button class="cat-pill" onclick="filterGameCat('Arcade', this)">Arcade</button>
+                    <button class="cat-pill" onclick="filterGameCat('Driving', this)">Driving</button>
+                    <button class="cat-pill" onclick="filterGameCat('Puzzle', this)">Puzzle</button>
+                    <button class="cat-pill" onclick="filterGameCat('Multiplayer', this)">Multiplayer</button>
+                </div>
+
                 <div class="games-grid" id="games-grid"></div>
             </div>
 
@@ -1171,38 +1287,83 @@
             };
         } catch { }
 
+        let activeGameCat = "All";
+        function gUrl(host, path = "") { return "https://" + host + path; }
+
         const mossGames = [
-            { title: "Bowmasters", bg: "linear-gradient(135deg, #22c55e, #15803d)", icon: "fa-bullseye", url: "https://poki.com" },
-            { title: "OvO", bg: "linear-gradient(135deg, #f8fafc, #cbd5e1)", darkIcon: true, icon: "fa-person-running", url: "https://dedragames.com" },
-            { title: "OvO 2", bg: "linear-gradient(135deg, #e2e8f0, #94a3b8)", darkIcon: true, icon: "fa-2", url: "https://dedragames.com" },
-            { title: "Block Blast", bg: "linear-gradient(135deg, #3b82f6, #1d4ed8)", icon: "fa-cubes", url: "https://blockblast.org" },
-            { title: "Jetpack Joyride", bg: "linear-gradient(135deg, #f59e0b, #b45309)", icon: "fa-jet-fighter-up", url: "https://poki.com" },
-            { title: "Friday Night Funkin", bg: "linear-gradient(135deg, #06b6d4, #ef4444)", icon: "fa-music", url: "https://itch.io" },
-            { title: "Temple Run 2", bg: "linear-gradient(135deg, #eab308, #854d0e)", icon: "fa-gopuram", url: "https://poki.com" },
-            { title: "Stickman Hook", bg: "linear-gradient(135deg, #38bdf8, #0284c7)", icon: "fa-person-falling", url: "https://poki.com" },
-            { title: "Slope", bg: "linear-gradient(135deg, #4ade80, #059669)", icon: "fa-forward", url: "https://github.io" },
-            { title: "2048", bg: "linear-gradient(135deg, #fb923c, #ea580c)", icon: "fa-table-cells", url: "https://play2048.co" },
-            { title: "Tetris", bg: "linear-gradient(135deg, #a855f7, #6b21a8)", icon: "fa-shapes", url: "https://github.io" },
-            { title: "Hextris", bg: "linear-gradient(135deg, #ec4899, #be185d)", icon: "fa-hexagon-nodes", url: "https://hextris.io" },
-            { title: "Flappy Bird", bg: "linear-gradient(135deg, #34d399, #047857)", icon: "fa-dove", url: "https://flappybird.io" },
-            { title: "Chrome Dino", bg: "linear-gradient(135deg, #64748b, #334155)", icon: "fa-dragon", url: "https://chromedino.com" },
-            { title: "Minesweeper", bg: "linear-gradient(135deg, #f43f5e, #9f1239)", icon: "fa-bomb", url: "https://minesweeper.online" },
-            { title: "Cookie Clicker", bg: "linear-gradient(135deg, #d97706, #78350f)", icon: "fa-cookie-bite", url: "https://dashnet.org" },
-            { title: "Paper.io 2", bg: "linear-gradient(135deg, #8b5cf6, #4c1d95)", icon: "fa-square", url: "https://paper-io.com" },
-            { title: "Krunker.io", bg: "linear-gradient(135deg, #ef4444, #7f1d1d)", icon: "fa-crosshairs", url: "https://krunker.io" },
-            { title: "Slow Roads", bg: "linear-gradient(135deg, #10b981, #065f46)", icon: "fa-car", url: "https://slowroads.io" },
-            { title: "Little Alchemy 2", bg: "linear-gradient(135deg, #6366f1, #312e81)", icon: "fa-flask", url: "https://littlealchemy2.com" },
-            { title: "Chess", bg: "linear-gradient(135deg, #475569, #0f172a)", icon: "fa-chess-knight", url: "https://chess.com" }
+            { title: "Minecraft Classic", cat: "Ports", bg: "linear-gradient(135deg, #22c55e, #15803d)", icon: "fa-cube", url: gUrl("classic.minecraft.net") },
+            { title: "Eaglercraft 1.8", cat: "Ports", bg: "linear-gradient(135deg, #16a34a, #14532d)", icon: "fa-cubes", url: gUrl("eaglercraft.com") },
+            { title: "Super Mario 64", cat: "Ports", bg: "linear-gradient(135deg, #ef4444, #991b1b)", icon: "fa-star", url: gUrl("sm64js.com") },
+            { title: "DOOM (1993)", cat: "Ports", bg: "linear-gradient(135deg, #b91c1c, #450a0a)", icon: "fa-skull", url: gUrl("dos.zone", "/doom-dec-1993/") },
+            { title: "Quake III Arena", cat: "Ports", bg: "linear-gradient(135deg, #ea580c, #7c2d12)", icon: "fa-fire-flame-curved", url: gUrl("quakejs.com") },
+            { title: "Half-Life Web", cat: "Ports", bg: "linear-gradient(135deg, #f97316, #9a3412)", icon: "fa-radiation", url: gUrl("xash.su") },
+            { title: "Geometry Dash", cat: "Ports", bg: "linear-gradient(135deg, #06b6d4, #1d4ed8)", icon: "fa-square-caret-right", url: gUrl("geometrydash.io") },
+            { title: "Baldi's Basics", cat: "Ports", bg: "linear-gradient(135deg, #84cc16, #3f6212)", icon: "fa-ruler", url: gUrl("baldis-basics.io") },
+            { title: "FNAF 1", cat: "Ports", bg: "linear-gradient(135deg, #78350f, #1c1917)", icon: "fa-video", url: gUrl("dorukyum.github.io", "/FNAF-Web/") },
+            { title: "Friday Night Funkin", cat: "Ports", bg: "linear-gradient(135deg, #06b6d4, #ef4444)", icon: "fa-music", url: gUrl("ninja-muffin24.itch.io", "/funkin") },
+            { title: "Among Us Web", cat: "Ports", bg: "linear-gradient(135deg, #dc2626, #1e293b)", icon: "fa-user-astronaut", url: gUrl("amongusplay.online") },
+            { title: "BitLife", cat: "Ports", bg: "linear-gradient(135deg, #f59e0b, #b45309)", icon: "fa-baby", url: gUrl("bitlifeonline.github.io") },
+
+            { title: "OvO", cat: "Action", bg: "linear-gradient(135deg, #f8fafc, #cbd5e1)", darkIcon: true, icon: "fa-person-running", url: gUrl("dedragames.com", "/games/ovo/1.4.4/") },
+            { title: "OvO 2", cat: "Action", bg: "linear-gradient(135deg, #e2e8f0, #94a3b8)", darkIcon: true, icon: "fa-2", url: gUrl("dedragames.com", "/games/ovo2/") },
+            { title: "OvO 3 Dimensions", cat: "Action", bg: "linear-gradient(135deg, #34d399, #059669)", icon: "fa-cube", url: gUrl("dedragames.com", "/games/ovo3d/") },
+            { title: "Subway Surfers", cat: "Action", bg: "linear-gradient(135deg, #facc15, #ea580c)", icon: "fa-train-subway", url: gUrl("subwaysurfersgame.io") },
+            { title: "Temple Run 2", cat: "Action", bg: "linear-gradient(135deg, #eab308, #854d0e)", icon: "fa-gopuram", url: gUrl("templerun2.io") },
+            { title: "Slope", cat: "Action", bg: "linear-gradient(135deg, #4ade80, #15803d)", icon: "fa-forward", url: gUrl("slope-game.github.io") },
+            { title: "Run 3", cat: "Action", bg: "linear-gradient(135deg, #6366f1, #312e81)", icon: "fa-shoe-prints", url: gUrl("run3.io") },
+            { title: "Stickman Hook", cat: "Action", bg: "linear-gradient(135deg, #38bdf8, #0284c7)", icon: "fa-person-falling", url: gUrl("stickmanhook.org") },
+            { title: "Retro Bowl", cat: "Action", bg: "linear-gradient(135deg, #16a34a, #065f46)", icon: "fa-football", url: gUrl("retrobowl.me") },
+            { title: "Vex 7", cat: "Action", bg: "linear-gradient(135deg, #f43f5e, #881337)", icon: "fa-person-hiking", url: gUrl("vex7.io") },
+
+            { title: "Drive Mad", cat: "Driving", bg: "linear-gradient(135deg, #f97316, #c2410c)", icon: "fa-truck-monster", url: gUrl("drivemad.me") },
+            { title: "Drift Hunters", cat: "Driving", bg: "linear-gradient(135deg, #ef4444, #7f1d1d)", icon: "fa-car-burst", url: gUrl("drifthunters.io") },
+            { title: "Moto X3M", cat: "Driving", bg: "linear-gradient(135deg, #eab308, #a16207)", icon: "fa-motorcycle", url: gUrl("motox3m.io") },
+            { title: "Slow Roads", cat: "Driving", bg: "linear-gradient(135deg, #10b981, #065f46)", icon: "fa-car", url: gUrl("slowroads.io") },
+            { title: "PolyTrack", cat: "Driving", bg: "linear-gradient(135deg, #3b82f6, #1e3a8a)", icon: "fa-flag-checkered", url: gUrl("kodub.com", "/apps/polytrack") },
+            { title: "Madalin Stunt Cars 2", cat: "Driving", bg: "linear-gradient(135deg, #8b5cf6, #4c1d95)", icon: "fa-gauge-high", url: gUrl("madalinstuntcars2.io") },
+
+            { title: "Flappy Bird", cat: "Arcade", bg: "linear-gradient(135deg, #38bdf8, #0284c7)", icon: "fa-dove", url: gUrl("flappybird.io") },
+            { title: "Chrome Dino", cat: "Arcade", bg: "linear-gradient(135deg, #64748b, #334155)", icon: "fa-dragon", url: gUrl("chromedino.com") },
+            { title: "Cookie Clicker", cat: "Arcade", bg: "linear-gradient(135deg, #d97706, #78350f)", icon: "fa-cookie-bite", url: gUrl("orteil.dashnet.org", "/cookieclicker/") },
+            { title: "Doodle Jump", cat: "Arcade", bg: "linear-gradient(135deg, #84cc16, #4d7c0f)", icon: "fa-arrow-up", url: gUrl("doodlejump.io") },
+            { title: "Pacman", cat: "Arcade", bg: "linear-gradient(135deg, #facc15, #ca8a04)", icon: "fa-ghost", url: gUrl("masonicgit.github.io", "/pacman/") },
+            { title: "Crossy Road", cat: "Arcade", bg: "linear-gradient(135deg, #22d3ee, #0891b2)", icon: "fa-road", url: gUrl("crossyroad.org") },
+
+            { title: "2048", cat: "Puzzle", bg: "linear-gradient(135deg, #fb923c, #ea580c)", icon: "fa-table-cells", url: gUrl("play2048.co") },
+            { title: "Block Blast", cat: "Puzzle", bg: "linear-gradient(135deg, #3b82f6, #1d4ed8)", icon: "fa-cubes", url: gUrl("blockblast.org") },
+            { title: "Tetris", cat: "Puzzle", bg: "linear-gradient(135deg, #a855f7, #6b21a8)", icon: "fa-shapes", url: gUrl("chvin.github.io", "/react-tetris/") },
+            { title: "Hextris", cat: "Puzzle", bg: "linear-gradient(135deg, #ec4899, #be185d)", icon: "fa-hexagon-nodes", url: gUrl("hextris.io") },
+            { title: "Minesweeper", cat: "Puzzle", bg: "linear-gradient(135deg, #f43f5e, #9f1239)", icon: "fa-bomb", url: gUrl("minesweeper.online") },
+            { title: "Little Alchemy 2", cat: "Puzzle", bg: "linear-gradient(135deg, #6366f1, #312e81)", icon: "fa-flask", url: gUrl("littlealchemy2.com") },
+            { title: "Chess", cat: "Puzzle", bg: "linear-gradient(135deg, #475569, #0f172a)", icon: "fa-chess-knight", url: gUrl("chess.com", "/play/computer") },
+
+            { title: "1v1.LOL", cat: "Multiplayer", bg: "linear-gradient(135deg, #2563eb, #1e3a8a)", icon: "fa-shield-halved", url: gUrl("1v1.lol") },
+            { title: "Krunker.io", cat: "Multiplayer", bg: "linear-gradient(135deg, #ef4444, #7f1d1d)", icon: "fa-crosshairs", url: gUrl("krunker.io") },
+            { title: "Paper.io 2", cat: "Multiplayer", bg: "linear-gradient(135deg, #8b5cf6, #4c1d95)", icon: "fa-square", url: gUrl("paper-io.com") },
+            { title: "Slither.io", cat: "Multiplayer", bg: "linear-gradient(135deg, #10b981, #047857)", icon: "fa-worm", url: gUrl("slither.io") },
+            { title: "Hole.io", cat: "Multiplayer", bg: "linear-gradient(135deg, #1e293b, #020617)", icon: "fa-circle", url: gUrl("hole-io.com") },
+            { title: "Skribbl.io", cat: "Multiplayer", bg: "linear-gradient(135deg, #0ea5e9, #0369a1)", icon: "fa-paintbrush", url: gUrl("skribbl.io") }
         ];
+        function filterGameCat(cat, btnEl) {
+            activeGameCat = cat;
+            document.querySelectorAll(".cat-pill").forEach(b => b.classList.remove("active"));
+            if (btnEl) btnEl.classList.add("active");
+            renderGames(document.getElementById("game-filter")?.value || "");
+        }
 
         function renderGames(filterText = "") {
             const grid = document.getElementById("games-grid");
             if (!grid) return;
             const term = filterText.toLowerCase().trim();
-            const filtered = mossGames.filter(g => g.title.toLowerCase().includes(term));
+            const filtered = mossGames.filter(g => {
+                const matchesCat = activeGameCat === "All" || g.cat === activeGameCat;
+                const matchesTerm = g.title.toLowerCase().includes(term) || g.cat.toLowerCase().includes(term);
+                return matchesCat && matchesTerm;
+            });
             grid.innerHTML = filtered.map(g => `
-          <div class="game-card" onclick="launchGame('${g.url}', '${g.title}')">
+          <div class="game-card" onclick="launchGame('${g.url}', '${g.title.replace(/'/g, "\\'")}')">
             <div class="game-tile" style="background: ${g.bg};">
+              <span class="game-cat-badge">${g.cat}</span>
               <i class="fa-solid ${g.icon}" style="${g.darkIcon ? 'color:#0f172a;' : ''}"></i>
               <div class="game-play-badge"><i class="fa-solid fa-play" style="font-size:10px;color:white;"></i></div>
             </div>
@@ -1222,12 +1383,13 @@
                 home.style.display = "none";
                 view.style.display = "none";
                 gamesView.style.display = "block";
-                statusEl.textContent = "Moss Arcade · " + mossGames.length + " HTML5 Games";
+                statusEl.textContent = "Moss Arcade · " + mossGames.length + " Games & Web Ports";
                 renderGames();
             } else {
                 btnGames.classList.remove("active");
                 btnBrowser.classList.add("active");
                 gamesView.style.display = "none";
+                closeGamePlayer();
                 const tab = getActiveTab();
                 if (tab && tab.url) {
                     view.style.display = "block";
@@ -1237,12 +1399,47 @@
             }
         }
 
-        function launchGame(url, title) {
-            switchMainMode("browser");
-            openSite(url, title);
+        async function launchGame(url, title) {
+            const overlay = document.getElementById("game-player-overlay");
+            const gFrame = document.getElementById("game-frame");
+            document.getElementById("active-game-title").textContent = title;
+            overlay.style.display = "flex";
+            statusEl.textContent = "Moss Arcade · Loading " + title + "...";
+
+            try {
+                if (typeof registerSW === "function") await registerSW();
+                const wispUrl = (location.protocol === "https:" ? "wss" : "ws") + "://" + location.host + "/wisp/";
+                if (connection && (await connection.getTransport()) !== "/libcurl/index.mjs") {
+                    await connection.setTransport("/libcurl/index.mjs", [{ websocket: wispUrl }]);
+                }
+            } catch (err) {
+                console.error("Game proxy error:", err);
+            }
+
+            gFrame.src = scramjet ? scramjet.encodeUrl(url) : url;
+            statusEl.textContent = "Moss Arcade · Playing " + title;
         }
 
-        function toggleSettings() { document.getElementById("settings-drawer").classList.toggle("open"); }
+        function closeGamePlayer() {
+            const overlay = document.getElementById("game-player-overlay");
+            const gFrame = document.getElementById("game-frame");
+            if (gFrame) gFrame.src = "about:blank";
+            if (overlay) overlay.style.display = "none";
+            statusEl.textContent = "Moss Arcade · " + mossGames.length + " Games & Web Ports";
+        }
+
+        function reloadGameFrame() {
+            const gFrame = document.getElementById("game-frame");
+            if (gFrame && gFrame.src) gFrame.src = gFrame.src;
+        }
+
+        function fullscreenGameFrame() {
+            const gFrame = document.getElementById("game-frame");
+            if (gFrame && gFrame.requestFullscreen) gFrame.requestFullscreen().catch(() => { });
+        }
+        function toggleSettings() {
+            document.getElementById("settings-drawer").classList.toggle("open");
+        }
 
         function switchSettingsTab(tabName) {
             document.querySelectorAll(".settings-tab-btn").forEach(b => b.classList.remove("active"));
@@ -1256,9 +1453,18 @@
                 title: "Moss Browser · Christmas Edition",
                 icon: "data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>"
             },
-            classroom: { title: "Home", icon: "https://gstatic.com" },
-            drive: { title: "My Drive - Google Drive", icon: "https://gstatic.com" },
-            wikipedia: { title: "Wikipedia, the free encyclopedia", icon: "https://wikipedia.org" }
+            classroom: {
+                title: "Home",
+                icon: "https://gstatic.com"
+            },
+            drive: {
+                title: "My Drive - Google Drive",
+                icon: "https://gstatic.com"
+            },
+            wikipedia: {
+                title: "Wikipedia, the free encyclopedia",
+                icon: "https://wikipedia.org"
+            }
         };
 
         function applyTabCloak(key) {
@@ -1275,7 +1481,10 @@
 
         function openAboutBlankCloak() {
             const win = window.open("about:blank", "_blank");
-            if (!win) { alert("Pop-up blocked! Allow pop-ups to use about:blank cloaking."); return; }
+            if (!win) {
+                alert("Pop-up blocked! Allow pop-ups to use about:blank cloaking.");
+                return;
+            }
             const doc = win.document;
             doc.title = document.title;
             const iframe = doc.createElement("iframe");
@@ -1287,7 +1496,10 @@
 
         window.addEventListener("beforeunload", (e) => {
             const toggle = document.getElementById("close-confirm-toggle");
-            if (toggle && toggle.checked) { e.preventDefault(); e.returnValue = ""; }
+            if (toggle && toggle.checked) {
+                e.preventDefault();
+                e.returnValue = "";
+            }
         });
 
         function applyTheme(accent, secondary, swatchEl) {
@@ -1303,28 +1515,41 @@
             document.querySelectorAll(".swatch").forEach(s => s.classList.remove("active"));
         }
 
-        function toggleHat(show) { document.getElementById("santa-hat").style.display = show ? "block" : "none"; }
+        function toggleHat(show) {
+            document.getElementById("santa-hat").style.display = show ? "block" : "none";
+        }
 
         function toggleFullscreen() {
-            if (!document.fullscreenElement) { document.documentElement.requestFullscreen().catch(() => { }); }
-            else { document.exitFullscreen().catch(() => { }); }
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => { });
+            } else {
+                document.exitFullscreen().catch(() => { });
+            }
         }
 
         document.addEventListener("fullscreenchange", () => {
             document.getElementById("fs-icon").className = document.fullscreenElement ? "fa-solid fa-compress" : "fa-solid fa-expand";
         });
-
         const canvas = document.getElementById("snow-canvas");
         const ctx = canvas.getContext("2d");
         let snowActive = true;
-        let flakes = [];
+        const flakes = new Array();
 
-        function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
         window.addEventListener("resize", resizeCanvas);
         resizeCanvas();
 
         for (let i = 0; i < 65; i++) {
-            flakes.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, r: Math.random() * 2.5 + 1, speed: Math.random() * 1 + 0.4, drift: Math.random() * 0.6 - 0.3 });
+            flakes.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                r: Math.random() * 2.5 + 1,
+                speed: Math.random() * 1 + 0.4,
+                drift: Math.random() * 0.6 - 0.3
+            });
         }
 
         function animateSnow() {
@@ -1337,7 +1562,10 @@
                     ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
                     f.y += f.speed;
                     f.x += f.drift;
-                    if (f.y > canvas.height) { f.y = -5; f.x = Math.random() * canvas.width; }
+                    if (f.y > canvas.height) {
+                        f.y = -5;
+                        f.x = Math.random() * canvas.width;
+                    }
                 }
                 ctx.fill();
             }
@@ -1345,7 +1573,10 @@
         }
         animateSnow();
 
-        function toggleSnow(enabled) { snowActive = enabled; canvas.style.display = enabled ? "block" : "none"; }
+        function toggleSnow(enabled) {
+            snowActive = enabled;
+            canvas.style.display = enabled ? "block" : "none";
+        }
 
         renderGames();
         renderTabs();
