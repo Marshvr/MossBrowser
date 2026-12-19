@@ -416,7 +416,7 @@
             position: absolute;
             top: 10px;
             right: 15px;
-            width: 280px;
+            width: 295px;
             background: var(--bg-bar);
             border: 1px solid var(--border);
             border-radius: 14px;
@@ -425,7 +425,7 @@
             z-index: 1000;
             display: none;
             flex-direction: column;
-            gap: 14px;
+            gap: 12px;
         }
 
             .settings-drawer.open {
@@ -438,9 +438,43 @@
             align-items: center;
             font-weight: 700;
             font-size: 14px;
-            border-bottom: 1px solid var(--border);
-            padding-bottom: 8px;
         }
+
+        .settings-tabs {
+            display: flex;
+            gap: 6px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+        }
+
+        .settings-tab-btn {
+            flex: 1;
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+            .settings-tab-btn.active {
+                background: var(--accent);
+                color: #071b0d;
+                border-color: var(--accent);
+            }
+
+        .settings-panel {
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+            .settings-panel.active {
+                display: flex;
+            }
 
         .setting-row {
             display: flex;
@@ -476,187 +510,44 @@
             cursor: pointer;
         }
 
-        .statusbar {
-            height: 24px;
-            background: var(--bg-bar);
-            border-top: 1px solid var(--border);
-            color: var(--text-muted);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 12px;
-            font-size: 11px;
-        }
-
-        .subtitle {
-            color: var(--text-muted);
-            margin-bottom: 32px;
-            font-size: 13px;
-        }
-
-        .home-search {
-            display: flex;
-            align-items: center;
-            width: 100%;
-            max-width: 600px;
-            height: 54px;
+        .cloak-select, .cloak-btn {
             background: var(--bg-panel);
+            color: white;
             border: 1px solid var(--border);
-            border-radius: 15px;
-            padding: 6px 8px 6px 18px;
-            gap: 12px;
-            transition: .2s;
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 12px;
+            cursor: pointer;
         }
 
-            .home-search:focus-within {
-                border-color: var(--accent);
-                box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 22%, transparent);
-            }
+        .cloak-btn {
+            width: 100%;
+            font-weight: 600;
+            text-align: center;
+            padding: 8px 10px;
+            transition: 0.15s;
+        }
 
-            .home-search i {
+            .cloak-btn:hover {
+                border-color: var(--accent);
                 color: var(--accent);
             }
 
-            .home-search input {
-                flex: 1;
-                min-width: 0;
-                border: none;
-                outline: none;
-                background: transparent;
-                color: white;
-                font-size: 14px;
-            }
-
-            .home-search button {
-                background: var(--accent);
-                color: #071b0d;
-                font-weight: 800;
-                border: none;
-                border-radius: 10px;
-                padding: 11px 18px;
-                cursor: pointer;
-                transition: filter 0.15s;
-            }
-
-                .home-search button:hover {
-                    filter: brightness(1.1);
-                }
-
-        .bookmarks {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 26px;
-            max-width: 620px;
-            margin-top: 40px;
-        }
-
-        .bookmark {
-            width: 74px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 9px;
-            color: #b7c5bb;
+        .credit-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 12px;
             font-size: 12px;
-            cursor: pointer;
-            transition: .2s;
+            line-height: 1.45;
+            color: #cbd5ce;
         }
 
-            .bookmark:hover {
-                transform: translateY(-5px);
-                color: white;
+            .credit-card strong {
+                color: var(--accent);
+                display: block;
+                margin-bottom: 2px;
             }
-
-        .bookmark-icon {
-            width: 58px;
-            height: 58px;
-            border-radius: 18px;
-            background: linear-gradient(145deg, var(--bg-panel), var(--bg-bar));
-            border: 1px solid var(--border);
-            display: grid;
-            place-items: center;
-            font-size: 22px;
-            transition: 0.2s;
-        }
-
-        .bookmark:hover .bookmark-icon {
-            border-color: var(--accent);
-            color: var(--accent);
-            box-shadow: 0 6px 16px rgba(0,0,0,0.35);
-        }
-
-        #browser-view {
-            display: none;
-            width: 100%;
-            height: 100%;
-            border: none;
-            background: white;
-        }
-
-        .settings-drawer {
-            position: absolute;
-            top: 10px;
-            right: 15px;
-            width: 280px;
-            background: var(--bg-bar);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 16px;
-            box-shadow: 0 12px 32px rgba(0,0,0,0.65);
-            z-index: 1000;
-            display: none;
-            flex-direction: column;
-            gap: 14px;
-        }
-
-            .settings-drawer.open {
-                display: flex;
-            }
-
-        .settings-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-weight: 700;
-            font-size: 14px;
-            border-bottom: 1px solid var(--border);
-            padding-bottom: 8px;
-        }
-
-        .setting-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 13px;
-            color: #d1ddd5;
-        }
-
-        .color-presets {
-            display: flex;
-            gap: 8px;
-        }
-
-        .swatch {
-            width: 22px;
-            height: 22px;
-            border-radius: 50%;
-            border: 2px solid transparent;
-            cursor: pointer;
-        }
-
-            .swatch.active {
-                border-color: white;
-                transform: scale(1.1);
-            }
-
-        input[type="color"] {
-            background: none;
-            border: none;
-            width: 26px;
-            height: 26px;
-            cursor: pointer;
-        }
 
         .statusbar {
             height: 24px;
@@ -718,7 +609,7 @@
             <button class="nav-button" onclick="toggleFullscreen()" title="Fullscreen">
                 <i class="fa-solid fa-maximize"></i>
             </button>
-            <button class="nav-button" onclick="toggleSettings()" title="Settings & Theme">
+            <button class="nav-button" onclick="toggleSettings()" title="Settings & Credits">
                 <i class="fa-solid fa-gear"></i>
             </button>
         </div>
@@ -729,26 +620,65 @@
                     <span><i class="fa-solid fa-sliders" style="color: var(--accent);"></i> Moss Settings</span>
                     <button class="win-btn" onclick="toggleSettings()"><i class="fa-solid fa-xmark"></i></button>
                 </div>
-                <div class="setting-row">
-                    <span>Theme Presets</span>
-                    <div class="color-presets">
-                        <div class="swatch active" style="background: #4ade80;" title="Christmas Moss" onclick="applyTheme('#4ade80', '#ef4444', this)"></div>
-                        <div class="swatch" style="background: #f87171;" title="Candy Cane" onclick="applyTheme('#f87171', '#ffffff', this)"></div>
-                        <div class="swatch" style="background: #38bdf8;" title="Frost Ice" onclick="applyTheme('#38bdf8', '#818cf8', this)"></div>
-                        <div class="swatch" style="background: #fbbf24;" title="Warm Gold" onclick="applyTheme('#fbbf24', '#ef4444', this)"></div>
+
+                <div class="settings-tabs">
+                    <button class="settings-tab-btn active" id="tab-btn-general" onclick="switchSettingsTab('general')">General</button>
+                    <button class="settings-tab-btn" id="tab-btn-credits" onclick="switchSettingsTab('credits')">Credits</button>
+                </div>
+
+                <div class="settings-panel active" id="panel-general">
+                    <div class="setting-row">
+                        <span>Theme Presets</span>
+                        <div class="color-presets">
+                            <div class="swatch active" style="background: #4ade80;" title="Christmas Moss" onclick="applyTheme('#4ade80', '#ef4444', this)"></div>
+                            <div class="swatch" style="background: #f87171;" title="Candy Cane" onclick="applyTheme('#f87171', '#ffffff', this)"></div>
+                            <div class="swatch" style="background: #38bdf8;" title="Frost Ice" onclick="applyTheme('#38bdf8', '#818cf8', this)"></div>
+                            <div class="swatch" style="background: #fbbf24;" title="Warm Gold" onclick="applyTheme('#fbbf24', '#ef4444', this)"></div>
+                        </div>
                     </div>
+                    <div class="setting-row">
+                        <span>Custom Accent Color</span>
+                        <input type="color" id="custom-accent" value="#4ade80" oninput="setCustomColor(this.value)">
+                    </div>
+                    <div class="setting-row">
+                        <span>Animated Snowfall</span>
+                        <input type="checkbox" id="snow-toggle" checked onchange="toggleSnow(this.checked)">
+                    </div>
+                    <div class="setting-row">
+                        <span>Santa Hat on Logo</span>
+                        <input type="checkbox" id="hat-toggle" checked onchange="toggleHat(this.checked)">
+                    </div>
+                    <div class="setting-row">
+                        <span>Ask Before Closing</span>
+                        <input type="checkbox" id="close-confirm-toggle" checked>
+                    </div>
+                    <div class="setting-row">
+                        <span>Tab Disguise</span>
+                        <select class="cloak-select" id="cloak-preset" onchange="applyTabCloak(this.value)">
+                            <option value="default">Moss Browser</option>
+                            <option value="classroom">Google Classroom</option>
+                            <option value="drive">Google Drive</option>
+                            <option value="wikipedia">Wikipedia</option>
+                        </select>
+                    </div>
+                    <button class="cloak-btn" onclick="openAboutBlankCloak()">
+                        <i class="fa-solid fa-mask"></i> Open in about:blank Cloak
+                    </button>
                 </div>
-                <div class="setting-row">
-                    <span>Custom Accent Color</span>
-                    <input type="color" id="custom-accent" value="#4ade80" oninput="setCustomColor(this.value)">
-                </div>
-                <div class="setting-row">
-                    <span>Animated Snowfall</span>
-                    <input type="checkbox" id="snow-toggle" checked onchange="toggleSnow(this.checked)">
-                </div>
-                <div class="setting-row">
-                    <span>Santa Hat on Logo</span>
-                    <input type="checkbox" id="hat-toggle" checked onchange="toggleHat(this.checked)">
+
+                <div class="settings-panel" id="panel-credits">
+                    <div class="credit-card">
+                        <strong>Moss Browser UI</strong>
+                        Created &amp; customized by <b>Marshvr</b> · Christmas Edition.
+                    </div>
+                    <div class="credit-card">
+                        <strong>Scramjet &amp; BareMux</strong>
+                        Web proxy interception and Wisp transport powered by <b>Mercury Workshop</b>.
+                    </div>
+                    <div class="credit-card">
+                        <strong>Font Awesome</strong>
+                        Interface icons provided by <b>Fonticons, Inc.</b>
+                    </div>
                 </div>
             </div>
 
@@ -813,17 +743,22 @@
         const tabsBar = document.getElementById("tabs-bar");
         const statusEl = document.getElementById("status");
 
-        const { ScramjetController } = $scramjetLoadController();
-        const scramjet = new ScramjetController({
-            files: {
-                wasm: "/scramjet/scramjet.wasm.wasm",
-                all: "/scramjet/scramjet.all.js",
-                sync: "/scramjet/scramjet.sync.js",
-            },
-        });
-        scramjet.init();
-
-        const connection = new BareMux.BareMuxConnection("/baremux/worker.js");
+        let scramjet = null;
+        let connection = null;
+        try {
+            const { ScramjetController } = $scramjetLoadController();
+            scramjet = new ScramjetController({
+                files: {
+                    wasm: "/scram/scramjet.wasm.wasm",
+                    all: "/scram/scramjet.all.js",
+                    sync: "/scram/scramjet.sync.js",
+                },
+            });
+            scramjet.init();
+            connection = new BareMux.BareMuxConnection("/baremux/worker.js");
+        } catch (e) {
+            console.warn("Scramjet init warning:", e);
+        }
 
         let tabs = [{ id: 1, title: "Moss Home", url: "", history: [], historyIndex: -1 }];
         let activeTabId = 1;
@@ -840,10 +775,10 @@
                 el.className = "tab" + (tab.id === activeTabId ? " active" : "");
                 el.onclick = () => switchTab(tab.id);
                 el.innerHTML = `
-                    <i class="fa-solid ${tab.url ? 'fa-globe' : 'fa-leaf'}" style="color: var(--accent)"></i>
-                    <span class="tab-title">${tab.title}</span>
-                    <i class="fa-solid fa-xmark close-tab" onclick="event.stopPropagation(); closeTab(${tab.id})"></i>
-                  `;
+                <i class="fa-solid ${tab.url ? 'fa-globe' : 'fa-leaf'}" style="color: var(--accent)"></i>
+                <span class="tab-title">${tab.title}</span>
+                <i class="fa-solid fa-xmark close-tab" onclick="event.stopPropagation(); closeTab(${tab.id})"></i>
+              `;
                 tabsBar.appendChild(el);
             });
 
@@ -873,12 +808,17 @@
             } else {
                 home.style.display = "none";
                 view.style.display = "block";
-                view.src = scramjet.encodeUrl(tab.url);
+                view.src = scramjet ? scramjet.encodeUrl(tab.url) : tab.url;
                 address.value = tab.url;
             }
         }
 
         function closeTab(id) {
+            const tabToClose = tabs.find(t => t.id === id);
+            const askClose = document.getElementById("close-confirm-toggle")?.checked;
+            if (askClose && tabToClose && tabToClose.url) {
+                if (!confirm("Close tab '" + tabToClose.title + "'?")) return;
+            }
             if (tabs.length === 1) { showHome(); return; }
             const idx = tabs.findIndex(t => t.id === id);
             tabs.splice(idx, 1);
@@ -894,9 +834,8 @@
         function navigate() {
             const raw = address.value.trim();
             if (!raw) return;
-            const targetUrl = typeof search === "function"
-                ? search(raw, "https://google.com")
-                : raw;
+            const searchTemplate = "https://" + "https://google.com" + "/search?q=%s";
+            const targetUrl = typeof search === "function" ? search(raw, searchTemplate) : raw;
             openSite(targetUrl);
         }
 
@@ -904,9 +843,8 @@
             const q = document.getElementById("search").value.trim();
             if (!q) return;
             document.getElementById("search").value = "";
-            const targetUrl = typeof search === "function"
-                ? search(q, "https://google.com")
-                : q;
+            const searchTemplate = "https://" + "https://google.com" + "/search?q=%s";
+            const targetUrl = typeof search === "function" ? search(q, searchTemplate) : q;
             openSite(targetUrl, q);
         }
 
@@ -915,7 +853,7 @@
             try {
                 if (typeof registerSW === "function") await registerSW();
                 const wispUrl = (location.protocol === "https:" ? "wss" : "ws") + "://" + location.host + "/wisp/";
-                if ((await connection.getTransport()) !== "/libcurl/index.mjs") {
+                if (connection && (await connection.getTransport()) !== "/libcurl/index.mjs") {
                     await connection.setTransport("/libcurl/index.mjs", [{ websocket: wispUrl }]);
                 }
             } catch (err) {
@@ -936,7 +874,7 @@
             address.value = url;
             home.style.display = "none";
             view.style.display = "block";
-            view.src = scramjet.encodeUrl(url);
+            view.src = scramjet ? scramjet.encodeUrl(url) : url;
             statusEl.textContent = "Moss Browser · Loading " + tab.title;
             renderTabs();
         }
@@ -946,7 +884,7 @@
             if (tab.historyIndex > 0) {
                 tab.historyIndex--;
                 tab.url = tab.history[tab.historyIndex];
-                view.src = scramjet.encodeUrl(tab.url);
+                view.src = scramjet ? scramjet.encodeUrl(tab.url) : tab.url;
                 address.value = tab.url;
             } else {
                 showHome();
@@ -958,7 +896,7 @@
             if (tab.historyIndex < tab.history.length - 1) {
                 tab.historyIndex++;
                 tab.url = tab.history[tab.historyIndex];
-                view.src = scramjet.encodeUrl(tab.url);
+                view.src = scramjet ? scramjet.encodeUrl(tab.url) : tab.url;
                 address.value = tab.url;
             }
         }
@@ -981,7 +919,7 @@
 
         view.addEventListener("load", () => {
             const tab = getActiveTab();
-            if (!tab || !tab.url) return;
+            if (!tab || !tab.url || !scramjet) return;
             try {
                 const decoded = scramjet.decodeUrl(view.contentWindow.location.href);
                 if (decoded) {
@@ -993,10 +931,70 @@
             } catch { }
             statusEl.textContent = "Moss Browser · Loaded " + tab.title;
         });
-
         function toggleSettings() {
             document.getElementById("settings-drawer").classList.toggle("open");
         }
+
+        function switchSettingsTab(tabName) {
+            document.querySelectorAll(".settings-tab-btn").forEach(b => b.classList.remove("active"));
+            document.querySelectorAll(".settings-panel").forEach(p => p.classList.remove("active"));
+            document.getElementById("tab-btn-" + tabName).classList.add("active");
+            document.getElementById("panel-" + tabName).classList.add("active");
+        }
+
+        const cloakPresets = {
+            default: {
+                title: "Moss Browser · Christmas Edition",
+                icon: "data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>"
+            },
+            classroom: {
+                title: "Home",
+                icon: "https://gstatic.com"
+            },
+            drive: {
+                title: "My Drive - Google Drive",
+                icon: "https://gstatic.com"
+            },
+            wikipedia: {
+                title: "Wikipedia, the free encyclopedia",
+                icon: "https://wikipedia.org"
+            }
+        };
+
+        function applyTabCloak(key) {
+            const preset = cloakPresets[key] || cloakPresets.default;
+            document.title = preset.title;
+            let link = document.querySelector("link[rel*='icon']");
+            if (!link) {
+                link = document.createElement("link");
+                link.rel = "shortcut icon";
+                document.head.appendChild(link);
+            }
+            link.href = preset.icon;
+        }
+
+        function openAboutBlankCloak() {
+            const win = window.open("about:blank", "_blank");
+            if (!win) {
+                alert("Pop-up blocked! Allow pop-ups for this site to use about:blank cloaking.");
+                return;
+            }
+            const doc = win.document;
+            doc.title = document.title;
+            const iframe = doc.createElement("iframe");
+            iframe.src = window.location.href;
+            iframe.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;border:none;margin:0;padding:0;";
+            doc.body.style.margin = "0";
+            doc.body.appendChild(iframe);
+        }
+
+        window.addEventListener("beforeunload", (e) => {
+            const toggle = document.getElementById("close-confirm-toggle");
+            if (toggle && toggle.checked) {
+                e.preventDefault();
+                e.returnValue = "";
+            }
+        });
 
         function applyTheme(accent, secondary, swatchEl) {
             document.documentElement.style.setProperty("--accent", accent);
