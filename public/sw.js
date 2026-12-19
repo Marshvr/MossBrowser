@@ -10,7 +10,7 @@ async function handleRequest(event) {
 	}
 	try {
 		await scramjet.loadConfig();
-		if (!scramjet.config) {
+		if (!scramjet.config || !scramjet.config.prefix) {
 			scramjet.config = {
 				prefix: "/scramjet/",
 				files: {
