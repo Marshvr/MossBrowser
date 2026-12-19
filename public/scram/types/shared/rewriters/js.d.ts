@@ -1,3 +1,4 @@
+import { ScramjetContext } from "../../shared";
 import { URLMeta } from "./url";
 type RewriterResult = {
     js: string | Uint8Array;
@@ -5,6 +6,6 @@ type RewriterResult = {
     tag: string;
     errors: string[];
 };
-export declare function rewriteJsInner(js: string | Uint8Array, url: string | null, meta: URLMeta, module?: boolean): RewriterResult;
-export declare function rewriteJs(js: string | Uint8Array, url: string | null, meta: URLMeta, module?: boolean): string | Uint8Array;
+export declare function rewriteJsInner(js: string | Uint8Array, url: string | null, context: ScramjetContext, meta: URLMeta, isModule?: boolean): RewriterResult;
+export declare function rewriteJs(js: string | Uint8Array, url: string | null, context: ScramjetContext, meta: URLMeta, isModule?: boolean): string | Uint8Array;
 export {};
