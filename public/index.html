@@ -1184,7 +1184,7 @@
         function navigate() {
             const raw = address.value.trim();
             if (!raw) return;
-            const searchTemplate = "https://" + "https://google.com" + "/search?q=%s";
+            const searchTemplate = ["https:", "", "duckduckgo.com", "?q=%s"].join("/");
             const targetUrl = typeof search === "function" ? search(raw, searchTemplate) : raw;
             openSite(targetUrl);
         }
@@ -1193,7 +1193,7 @@
             const q = document.getElementById("search").value.trim();
             if (!q) return;
             document.getElementById("search").value = "";
-            const searchTemplate = "https://" + "https://google.com" + "/search?q=%s";
+            const searchTemplate = ["https:", "", "duckduckgo.com", "?q=%s"].join("/");
             const targetUrl = typeof search === "function" ? search(q, searchTemplate) : q;
             openSite(targetUrl, q);
         }
