@@ -292,6 +292,7 @@
         #home {
             height: 100%;
             overflow-y: auto;
+            scroll-behavior: smooth;
             display: flex;
             align-items: center;
             flex-direction: column;
@@ -459,17 +460,38 @@
             box-shadow: 0 6px 16px rgba(0,0,0,0.35);
         }
 
+        /* POKI-STYLE TILE GRID + SMOOTH SCROLLING */
         #games-view {
             display: none;
             height: 100%;
             overflow-y: auto;
-            padding: 28px 24px 60px;
-            background: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--accent) 14%, transparent) 0%, transparent 60%), var(--bg-main);
+            scroll-behavior: smooth;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+            padding: 26px 28px 70px;
+            background: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--accent) 12%, transparent) 0%, transparent 55%), var(--bg-main);
         }
 
+            #games-view::-webkit-scrollbar {
+                width: 8px;
+            }
+
+            #games-view::-webkit-scrollbar-track {
+                background: var(--bg-main);
+            }
+
+            #games-view::-webkit-scrollbar-thumb {
+                background: var(--border);
+                border-radius: 999px;
+            }
+
+                #games-view::-webkit-scrollbar-thumb:hover {
+                    background: var(--accent);
+                }
+
         .games-header {
-            max-width: 960px;
-            margin: 0 auto 24px;
+            max-width: 1180px;
+            margin: 0 auto 22px;
             display: flex;
             flex-wrap: wrap;
             align-items: center;
@@ -479,7 +501,7 @@
 
             .games-header h2 {
                 margin: 0;
-                font-size: 24px;
+                font-size: 22px;
                 font-weight: 900;
                 display: flex;
                 align-items: center;
@@ -495,10 +517,10 @@
             align-items: center;
             background: var(--bg-panel);
             border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 0 12px;
-            height: 38px;
-            width: 260px;
+            border-radius: 12px;
+            padding: 0 14px;
+            height: 40px;
+            width: 270px;
             gap: 8px;
         }
 
@@ -517,57 +539,90 @@
             }
 
         .games-grid {
-            max-width: 960px;
+            max-width: 1180px;
             margin: 0 auto;
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
-            gap: 16px;
+            grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+            gap: 20px 16px;
         }
 
         .game-card {
-            background: var(--bg-panel);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 16px;
             display: flex;
             flex-direction: column;
-            align-items: center;
-            text-align: center;
-            gap: 10px;
+            gap: 8px;
             cursor: pointer;
-            transition: 0.2s;
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
         }
 
             .game-card:hover {
-                transform: translateY(-5px);
-                border-color: var(--accent);
-                box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+                transform: translateY(-6px) scale(1.03);
             }
 
-        .game-thumb {
-            width: 60px;
-            height: 60px;
-            border-radius: 16px;
-            background: linear-gradient(145deg, #1f3326, var(--bg-bar));
-            border: 1px solid var(--border);
+        .game-tile {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            border-radius: 22px;
+            overflow: hidden;
             display: grid;
             place-items: center;
-            font-size: 26px;
-            color: var(--accent);
+            border: 2px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .game-card:hover .game-tile {
+            border-color: var(--accent);
+            box-shadow: 0 12px 26px color-mix(in srgb, var(--accent) 28%, rgba(0, 0, 0, 0.6));
+        }
+
+        .game-tile i {
+            font-size: 46px;
+            color: white;
+            filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
+            transition: transform 0.22s ease;
+        }
+
+        .game-card:hover .game-tile i {
+            transform: scale(1.1);
+        }
+
+        .game-play-badge {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(4px);
+            color: white;
+            display: grid;
+            place-items: center;
+            font-size: 11px;
+            opacity: 0;
+            transform: scale(0.85);
+            transition: 0.2s ease;
+        }
+
+        .game-card:hover .game-play-badge {
+            opacity: 1;
+            transform: scale(1);
         }
 
         .game-title {
-            font-weight: 700;
-            font-size: 14px;
-            color: white;
+            font-size: 13px;
+            font-weight: 600;
+            color: #e2ebe5;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding: 0 4px;
         }
 
-        .game-tag {
-            font-size: 11px;
-            color: var(--text-muted);
-            background: var(--bg-bar);
-            padding: 3px 8px;
-            border-radius: 6px;
+        .game-card:hover .game-title {
+            color: white;
         }
 
         #browser-view {
@@ -578,6 +633,7 @@
             background: white;
         }
 
+        /* SETTINGS DRAWER */
         .settings-drawer {
             position: absolute;
             top: 10px;
@@ -765,31 +821,17 @@
         <div class="tabs" id="tabs-bar"></div>
 
         <div class="navigation">
-            <button class="nav-button" onclick="goBack()" title="Back">
-                <i class="fa-solid fa-arrow-left"></i>
-            </button>
-            <button class="nav-button" onclick="goForward()" title="Forward">
-                <i class="fa-solid fa-arrow-right"></i>
-            </button>
-            <button class="nav-button" onclick="reloadPage()" title="Reload">
-                <i class="fa-solid fa-rotate-right"></i>
-            </button>
-            <button class="nav-button" onclick="showHome()" title="Home">
-                <i class="fa-solid fa-house"></i>
-            </button>
+            <button class="nav-button" onclick="goBack()" title="Back"><i class="fa-solid fa-arrow-left"></i></button>
+            <button class="nav-button" onclick="goForward()" title="Forward"><i class="fa-solid fa-arrow-right"></i></button>
+            <button class="nav-button" onclick="reloadPage()" title="Reload"><i class="fa-solid fa-rotate-right"></i></button>
+            <button class="nav-button" onclick="showHome()" title="Home"><i class="fa-solid fa-house"></i></button>
             <div class="address">
                 <i class="fa-solid fa-snowflake"></i>
                 <input id="address" placeholder="Search Google or enter a website URL..." onkeydown="if(event.key==='Enter') navigate()">
             </div>
-            <button class="nav-button" onclick="navigate()" title="Go">
-                <i class="fa-solid fa-arrow-right"></i>
-            </button>
-            <button class="nav-button" onclick="toggleFullscreen()" title="Fullscreen">
-                <i class="fa-solid fa-maximize"></i>
-            </button>
-            <button class="nav-button" onclick="toggleSettings()" title="Settings & Credits">
-                <i class="fa-solid fa-gear"></i>
-            </button>
+            <button class="nav-button" onclick="navigate()" title="Go"><i class="fa-solid fa-arrow-right"></i></button>
+            <button class="nav-button" onclick="toggleFullscreen()" title="Fullscreen"><i class="fa-solid fa-maximize"></i></button>
+            <button class="nav-button" onclick="toggleSettings()" title="Settings & Credits"><i class="fa-solid fa-gear"></i></button>
         </div>
 
         <div class="content">
@@ -1092,9 +1134,7 @@
             }
         }
 
-        function reloadPage() {
-            if (view.src) view.src = view.src;
-        }
+        function reloadPage() { if (view.src) view.src = view.src; }
 
         function showHome() {
             switchMainMode("browser");
@@ -1123,7 +1163,6 @@
             } catch { }
             statusEl.textContent = "Moss Browser · Loaded " + tab.title;
         });
-        // LIVE ONLINE COUNTER
         try {
             const evtSource = new EventSource("/api/online");
             evtSource.onmessage = (e) => {
@@ -1133,36 +1172,41 @@
         } catch { }
 
         const mossGames = [
-            { title: "2048", tag: "Puzzle", icon: "fa-table-cells", url: "https://play2048.co" },
-            { title: "Hextris", tag: "Arcade", icon: "fa-shapes", url: "https://hextris.io" },
-            { title: "Slope", tag: "Runner", icon: "fa-person-running", url: "https://github.io" },
-            { title: "Tetris", tag: "Classic", icon: "fa-cubes", url: "https://github.io" },
-            { title: "Flappy Bird", tag: "Arcade", icon: "fa-dove", url: "https://flappybird.io" },
-            { title: "Wordle", tag: "Word", icon: "fa-font", url: "https://nytimes.com" },
-            { title: "Chess", tag: "Strategy", icon: "fa-chess-knight", url: "https://chess.com" },
-            { title: "Checkers", tag: "Board", icon: "fa-circle-dot", url: "https://cardgames.io" },
-            { title: "Minesweeper", tag: "Puzzle", icon: "fa-bomb", url: "https://minesweeper.online" },
-            { title: "Pacman", tag: "Classic", icon: "fa-ghost", url: "https://github.io" },
-            { title: "Doodle Jump", tag: "Arcade", icon: "fa-arrow-up", url: "https://doodlejump.io" },
-            { title: "Chrome Dino", tag: "Runner", icon: "fa-dragon", url: "https://chromedino.com" },
-            { title: "Cookie Clicker", tag: "Idle", icon: "fa-cookie-bite", url: "https://dashnet.org" },
-            { title: "Little Alchemy 2", tag: "Sandbox", icon: "fa-flask", url: "https://littlealchemy2.com" },
-            { title: "Paper.io 2", tag: "Multiplayer", icon: "fa-square", url: "https://paper-io.com" },
-            { title: "Krunker.io", tag: "FPS", icon: "fa-crosshairs", url: "https://krunker.io" }
+            { title: "Bowmasters", bg: "linear-gradient(135deg, #22c55e, #15803d)", icon: "fa-bullseye", url: "https://poki.com" },
+            { title: "OvO", bg: "linear-gradient(135deg, #f8fafc, #cbd5e1)", darkIcon: true, icon: "fa-person-running", url: "https://dedragames.com" },
+            { title: "OvO 2", bg: "linear-gradient(135deg, #e2e8f0, #94a3b8)", darkIcon: true, icon: "fa-2", url: "https://dedragames.com" },
+            { title: "Block Blast", bg: "linear-gradient(135deg, #3b82f6, #1d4ed8)", icon: "fa-cubes", url: "https://blockblast.org" },
+            { title: "Jetpack Joyride", bg: "linear-gradient(135deg, #f59e0b, #b45309)", icon: "fa-jet-fighter-up", url: "https://poki.com" },
+            { title: "Friday Night Funkin", bg: "linear-gradient(135deg, #06b6d4, #ef4444)", icon: "fa-music", url: "https://itch.io" },
+            { title: "Temple Run 2", bg: "linear-gradient(135deg, #eab308, #854d0e)", icon: "fa-gopuram", url: "https://poki.com" },
+            { title: "Stickman Hook", bg: "linear-gradient(135deg, #38bdf8, #0284c7)", icon: "fa-person-falling", url: "https://poki.com" },
+            { title: "Slope", bg: "linear-gradient(135deg, #4ade80, #059669)", icon: "fa-forward", url: "https://github.io" },
+            { title: "2048", bg: "linear-gradient(135deg, #fb923c, #ea580c)", icon: "fa-table-cells", url: "https://play2048.co" },
+            { title: "Tetris", bg: "linear-gradient(135deg, #a855f7, #6b21a8)", icon: "fa-shapes", url: "https://github.io" },
+            { title: "Hextris", bg: "linear-gradient(135deg, #ec4899, #be185d)", icon: "fa-hexagon-nodes", url: "https://hextris.io" },
+            { title: "Flappy Bird", bg: "linear-gradient(135deg, #34d399, #047857)", icon: "fa-dove", url: "https://flappybird.io" },
+            { title: "Chrome Dino", bg: "linear-gradient(135deg, #64748b, #334155)", icon: "fa-dragon", url: "https://chromedino.com" },
+            { title: "Minesweeper", bg: "linear-gradient(135deg, #f43f5e, #9f1239)", icon: "fa-bomb", url: "https://minesweeper.online" },
+            { title: "Cookie Clicker", bg: "linear-gradient(135deg, #d97706, #78350f)", icon: "fa-cookie-bite", url: "https://dashnet.org" },
+            { title: "Paper.io 2", bg: "linear-gradient(135deg, #8b5cf6, #4c1d95)", icon: "fa-square", url: "https://paper-io.com" },
+            { title: "Krunker.io", bg: "linear-gradient(135deg, #ef4444, #7f1d1d)", icon: "fa-crosshairs", url: "https://krunker.io" },
+            { title: "Slow Roads", bg: "linear-gradient(135deg, #10b981, #065f46)", icon: "fa-car", url: "https://slowroads.io" },
+            { title: "Little Alchemy 2", bg: "linear-gradient(135deg, #6366f1, #312e81)", icon: "fa-flask", url: "https://littlealchemy2.com" },
+            { title: "Chess", bg: "linear-gradient(135deg, #475569, #0f172a)", icon: "fa-chess-knight", url: "https://chess.com" }
         ];
 
         function renderGames(filterText = "") {
             const grid = document.getElementById("games-grid");
             if (!grid) return;
             const term = filterText.toLowerCase().trim();
-            const filtered = mossGames.filter(g =>
-                g.title.toLowerCase().includes(term) || g.tag.toLowerCase().includes(term)
-            );
+            const filtered = mossGames.filter(g => g.title.toLowerCase().includes(term));
             grid.innerHTML = filtered.map(g => `
           <div class="game-card" onclick="launchGame('${g.url}', '${g.title}')">
-            <div class="game-thumb"><i class="fa-solid ${g.icon}"></i></div>
+            <div class="game-tile" style="background: ${g.bg};">
+              <i class="fa-solid ${g.icon}" style="${g.darkIcon ? 'color:#0f172a;' : ''}"></i>
+              <div class="game-play-badge"><i class="fa-solid fa-play" style="font-size:10px;color:white;"></i></div>
+            </div>
             <div class="game-title">${g.title}</div>
-            <span class="game-tag">${g.tag}</span>
           </div>
         `).join("");
         }
@@ -1198,9 +1242,7 @@
             openSite(url, title);
         }
 
-        function toggleSettings() {
-            document.getElementById("settings-drawer").classList.toggle("open");
-        }
+        function toggleSettings() { document.getElementById("settings-drawer").classList.toggle("open"); }
 
         function switchSettingsTab(tabName) {
             document.querySelectorAll(".settings-tab-btn").forEach(b => b.classList.remove("active"));
@@ -1214,18 +1256,9 @@
                 title: "Moss Browser · Christmas Edition",
                 icon: "data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>"
             },
-            classroom: {
-                title: "Home",
-                icon: "https://gstatic.com"
-            },
-            drive: {
-                title: "My Drive - Google Drive",
-                icon: "https://gstatic.com"
-            },
-            wikipedia: {
-                title: "Wikipedia, the free encyclopedia",
-                icon: "https://wikipedia.org"
-            }
+            classroom: { title: "Home", icon: "https://gstatic.com" },
+            drive: { title: "My Drive - Google Drive", icon: "https://gstatic.com" },
+            wikipedia: { title: "Wikipedia, the free encyclopedia", icon: "https://wikipedia.org" }
         };
 
         function applyTabCloak(key) {
@@ -1242,10 +1275,7 @@
 
         function openAboutBlankCloak() {
             const win = window.open("about:blank", "_blank");
-            if (!win) {
-                alert("Pop-up blocked! Allow pop-ups for this site to use about:blank cloaking.");
-                return;
-            }
+            if (!win) { alert("Pop-up blocked! Allow pop-ups to use about:blank cloaking."); return; }
             const doc = win.document;
             doc.title = document.title;
             const iframe = doc.createElement("iframe");
@@ -1257,10 +1287,7 @@
 
         window.addEventListener("beforeunload", (e) => {
             const toggle = document.getElementById("close-confirm-toggle");
-            if (toggle && toggle.checked) {
-                e.preventDefault();
-                e.returnValue = "";
-            }
+            if (toggle && toggle.checked) { e.preventDefault(); e.returnValue = ""; }
         });
 
         function applyTheme(accent, secondary, swatchEl) {
@@ -1276,21 +1303,15 @@
             document.querySelectorAll(".swatch").forEach(s => s.classList.remove("active"));
         }
 
-        function toggleHat(show) {
-            document.getElementById("santa-hat").style.display = show ? "block" : "none";
-        }
+        function toggleHat(show) { document.getElementById("santa-hat").style.display = show ? "block" : "none"; }
 
         function toggleFullscreen() {
-            if (!document.fullscreenElement) {
-                document.documentElement.requestFullscreen().catch(() => { });
-            } else {
-                document.exitFullscreen().catch(() => { });
-            }
+            if (!document.fullscreenElement) { document.documentElement.requestFullscreen().catch(() => { }); }
+            else { document.exitFullscreen().catch(() => { }); }
         }
 
         document.addEventListener("fullscreenchange", () => {
-            const icon = document.getElementById("fs-icon");
-            icon.className = document.fullscreenElement ? "fa-solid fa-compress" : "fa-solid fa-expand";
+            document.getElementById("fs-icon").className = document.fullscreenElement ? "fa-solid fa-compress" : "fa-solid fa-expand";
         });
 
         const canvas = document.getElementById("snow-canvas");
@@ -1298,21 +1319,12 @@
         let snowActive = true;
         let flakes = [];
 
-        function resizeCanvas() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        }
+        function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
         window.addEventListener("resize", resizeCanvas);
         resizeCanvas();
 
         for (let i = 0; i < 65; i++) {
-            flakes.push({
-                x: Math.random() * canvas.width,
-                y: Math.random() * canvas.height,
-                r: Math.random() * 2.5 + 1,
-                speed: Math.random() * 1 + 0.4,
-                drift: Math.random() * 0.6 - 0.3
-            });
+            flakes.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, r: Math.random() * 2.5 + 1, speed: Math.random() * 1 + 0.4, drift: Math.random() * 0.6 - 0.3 });
         }
 
         function animateSnow() {
@@ -1325,10 +1337,7 @@
                     ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
                     f.y += f.speed;
                     f.x += f.drift;
-                    if (f.y > canvas.height) {
-                        f.y = -5;
-                        f.x = Math.random() * canvas.width;
-                    }
+                    if (f.y > canvas.height) { f.y = -5; f.x = Math.random() * canvas.width; }
                 }
                 ctx.fill();
             }
@@ -1336,10 +1345,7 @@
         }
         animateSnow();
 
-        function toggleSnow(enabled) {
-            snowActive = enabled;
-            canvas.style.display = enabled ? "block" : "none";
-        }
+        function toggleSnow(enabled) { snowActive = enabled; canvas.style.display = enabled ? "block" : "none"; }
 
         renderGames();
         renderTabs();
