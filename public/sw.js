@@ -4,9 +4,17 @@ const { ScramjetServiceWorker } = $scramjetLoadWorker();
 const scramjet = new ScramjetServiceWorker();
 
 async function handleRequest(event) {
-	await scramjet.loadConfig();
-	if (scramjet.route(event)) {
-		return scramjet.fetch(event);
+	const url = new URL(event.request.url);
+	if (!url.pathname.startsWith("/scramjet/")) {
+		return fetch(event.request);
+	}
+	try {
+		await scramjet.loadConfig();
+		if (scramjet.route(event)) {
+			return await scramjet.fetch(event);
+		}
+	} catch (err) {
+		console.error("Scramjet SW error:", err);
 	}
 	return fetch(event.request);
 }
