@@ -1214,22 +1214,22 @@
                     }
                 }
 
-                const homeTunnel = "wss://permalink-cartridges-consent-flu." + "trycloudflare" + ".com/wisp/";
+                const homeTunnel = "wss://basename-era-press-items." + "trycloudflare" + ".com/wisp/";
                 const renderWisp = "wss://mossbrowser." + "onrender" + ".com/wisp/";
-                let useHome = false;
+                let activeWisp = renderWisp;
                 try {
-                    await fetch("https://permalink-cartridges-consent-flu." + "trycloudflare" + ".com/", { mode: "no-cors", signal: AbortSignal.timeout(1500) });
-                    useHome = true;
+                    await fetch("https://basename-era-press-items." + "trycloudflare" + ".com/", {
+                        mode: "no-cors",
+                        signal: AbortSignal.timeout(4000)
+                    });
+                    activeWisp = homeTunnel;
                 } catch (_) {
-                    useHome = false;
+                    activeWisp = renderWisp;
                 }
                 if (connection) {
-                    if (useHome) {
-                        await connection.setTransport("/epoxy/index.mjs", [{ wisp: homeTunnel }]);
-                    } else {
-                        await connection.setTransport("/libcurl/index.mjs", [{ websocket: renderWisp }]);
-                    }
+                    await connection.setTransport("/epoxy/index.mjs", [{ wisp: activeWisp }]);
                 }
+
 
 
 
@@ -1451,20 +1451,20 @@
                 }
                 const homeTunnel = "wss://basename-era-press-items." + "trycloudflare" + ".com/wisp/";
                 const renderWisp = "wss://mossbrowser." + "onrender" + ".com/wisp/";
-                let useHome = false;
+                let activeWisp = renderWisp;
                 try {
-                    await fetch("https://basename-era-press-items." + "trycloudflare" + ".com/", { mode: "no-cors", signal: AbortSignal.timeout(1500) });
-                    useHome = true;
+                    await fetch("https://basename-era-press-items." + "trycloudflare" + ".com/", {
+                        mode: "no-cors",
+                        signal: AbortSignal.timeout(4000)
+                    });
+                    activeWisp = homeTunnel;
                 } catch (_) {
-                    useHome = false;
+                    activeWisp = renderWisp;
                 }
                 if (connection) {
-                    if (useHome) {
-                        await connection.setTransport("/epoxy/index.mjs", [{ wisp: homeTunnel }]);
-                    } else {
-                        await connection.setTransport("/libcurl/index.mjs", [{ websocket: renderWisp }]);
-                    }
+                    await connection.setTransport("/epoxy/index.mjs", [{ wisp: activeWisp }]);
                 }
+
 
 
 
