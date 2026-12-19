@@ -1216,16 +1216,21 @@
 
                 const homeTunnel = "wss://permalink-cartridges-consent-flu." + "trycloudflare" + ".com/wisp/";
                 const renderWisp = "wss://mossbrowser." + "onrender" + ".com/wisp/";
-                let activeWisp = renderWisp;
+                let useHome = false;
                 try {
-                    const ping = await fetch("https://permalink-cartridges-consent-flu." + "trycloudflare" + ".com/", { mode: "no-cors", signal: AbortSignal.timeout(1500) });
-                    activeWisp = homeTunnel;
+                    await fetch("https://permalink-cartridges-consent-flu." + "trycloudflare" + ".com/", { mode: "no-cors", signal: AbortSignal.timeout(1500) });
+                    useHome = true;
                 } catch (_) {
-                    activeWisp = renderWisp;
+                    useHome = false;
                 }
                 if (connection) {
-                    await connection.setTransport("/epoxy/index.mjs", [{ wisp: activeWisp }]);
+                    if (useHome) {
+                        await connection.setTransport("/epoxy/index.mjs", [{ wisp: homeTunnel }]);
+                    } else {
+                        await connection.setTransport("/libcurl/index.mjs", [{ websocket: renderWisp }]);
+                    }
                 }
+
 
 
 
@@ -1446,16 +1451,21 @@
                 }
                 const homeTunnel = "wss://permalink-cartridges-consent-flu." + "trycloudflare" + ".com/wisp/";
                 const renderWisp = "wss://mossbrowser." + "onrender" + ".com/wisp/";
-                let activeWisp = renderWisp;
+                let useHome = false;
                 try {
-                    const ping = await fetch("https://permalink-cartridges-consent-flu." + "trycloudflare" + ".com/", { mode: "no-cors", signal: AbortSignal.timeout(1500) });
-                    activeWisp = homeTunnel;
+                    await fetch("https://permalink-cartridges-consent-flu." + "trycloudflare" + ".com/", { mode: "no-cors", signal: AbortSignal.timeout(1500) });
+                    useHome = true;
                 } catch (_) {
-                    activeWisp = renderWisp;
+                    useHome = false;
                 }
                 if (connection) {
-                    await connection.setTransport("/epoxy/index.mjs", [{ wisp: activeWisp }]);
+                    if (useHome) {
+                        await connection.setTransport("/epoxy/index.mjs", [{ wisp: homeTunnel }]);
+                    } else {
+                        await connection.setTransport("/libcurl/index.mjs", [{ websocket: renderWisp }]);
+                    }
                 }
+
 
 
             } catch (err) {
