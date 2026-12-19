@@ -1213,9 +1213,10 @@
     }
 }
 const wispUrl = "wss://mossbrowser." + "onrender" + ".com/wisp/";
-if (connection && (await connection.getTransport()) !== "/libcurl/index.mjs") {
-    await connection.setTransport("/libcurl/index.mjs", [{ websocket: wispUrl }]);
-}
+                if (connection && (await connection.getTransport()) !== "/libcurl/index.mjs") {
+                    await connection.setTransport("/libcurl/index.mjs", [{ websocket: wispUrl }]);
+                }
+
 
             } catch (err) {
                 console.error("Proxy setup error:", err);
@@ -1435,6 +1436,7 @@ if (connection && (await connection.getTransport()) !== "/libcurl/index.mjs") {
                 if (connection && (await connection.getTransport()) !== "/libcurl/index.mjs") {
                     await connection.setTransport("/libcurl/index.mjs", [{ websocket: wispUrl }]);
                 }
+
             } catch (err) {
                 console.error("Game proxy error:", err);
             }
