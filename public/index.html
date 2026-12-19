@@ -1215,9 +1215,10 @@
     }
 }
                 const wispUrl = "wss://MossLearning" + "trycloudflare" + ".com/wisp/";
-                if (connection && (await connection.getTransport()) !== "/epoxy/index.mjs") {
+                if (connection) {
                     await connection.setTransport("/epoxy/index.mjs", [{ wisp: wispUrl }]);
                 }
+
 
 
 
@@ -1436,7 +1437,7 @@
                     }
                 }
                 const wispUrl = "wss://MossLearning" + "trycloudflare" + ".com/wisp/";
-                if (connection && (await connection.getTransport()) !== "/epoxy/index.mjs") {
+                if (connection) {
                     await connection.setTransport("/epoxy/index.mjs", [{ wisp: wispUrl }]);
                 }
 
