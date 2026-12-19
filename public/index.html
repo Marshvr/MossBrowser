@@ -1399,7 +1399,7 @@
                 home.style.display = "none";
                 view.style.display = "none";
                 gamesView.style.display = "block";
-                statusEl.textContent = "Moss Arcade · " + mossGames.length + " Games & Web Ports";
+                statusEl.textContent = "Moss G4ames · " + mossGames.length + " Games & Web Ports";
                 renderGames();
             } else {
                 btnGames.classList.remove("active");
@@ -1420,7 +1420,7 @@
             const gFrame = document.getElementById("game-frame");
             document.getElementById("active-game-title").textContent = title;
             overlay.style.display = "flex";
-            statusEl.textContent = "Moss Arcade · Loading " + title + "...";
+            statusEl.textContent = "Moss G4ames · Loading " + title + "...";
 
             try {
                 await scramjetReady;
@@ -1444,7 +1444,7 @@
             }
 
             gFrame.src = scramjet ? scramjet.encodeUrl(url) : url;
-            statusEl.textContent = "Moss Arcade · Playing " + title;
+            statusEl.textContent = "Moss G4mes · Playing " + title;
         }
 
         
@@ -1454,7 +1454,7 @@
             const gFrame = document.getElementById("game-frame");
             if (gFrame) gFrame.src = "about:blank";
             if (overlay) overlay.style.display = "none";
-            statusEl.textContent = "Moss Arcade · " + mossGames.length + " Games & Web Ports";
+            statusEl.textContent = "Moss G4mes · " + mossGames.length + " Games & Web Ports";
         }
 
         function reloadGameFrame() {
