@@ -1,4 +1,5 @@
-[ "build" ]
+[build]
+  command = "echo done"
   publish = "public"
 
 [[headers]]
