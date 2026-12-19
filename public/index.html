@@ -1216,19 +1216,26 @@
 
                 const homeTunnel = "wss://basename-era-press-items." + "trycloudflare" + ".com/wisp/";
                 const renderWisp = "wss://mossbrowser." + "onrender" + ".com/wisp/";
-                let activeWisp = renderWisp;
-                try {
-                    await fetch("https://basename-era-press-items." + "trycloudflare" + ".com/", {
-                        mode: "no-cors",
-                        signal: AbortSignal.timeout(4000)
-                    });
-                    activeWisp = homeTunnel;
-                } catch (_) {
-                    activeWisp = renderWisp;
-                }
+                const activeWisp = await new Promise((resolve) => {
+                    const ws = new WebSocket(homeTunnel);
+                    const timer = setTimeout(() => {
+                        ws.close();
+                        resolve(renderWisp);
+                    }, 3000);
+                    ws.onopen = () => {
+                        clearTimeout(timer);
+                        ws.close();
+                        resolve(homeTunnel);
+                    };
+                    ws.onerror = () => {
+                        clearTimeout(timer);
+                        resolve(renderWisp);
+                    };
+                });
                 if (connection) {
                     await connection.setTransport("/epoxy/index.mjs", [{ wisp: activeWisp }]);
                 }
+
 
 
 
@@ -1451,19 +1458,26 @@
                 }
                 const homeTunnel = "wss://basename-era-press-items." + "trycloudflare" + ".com/wisp/";
                 const renderWisp = "wss://mossbrowser." + "onrender" + ".com/wisp/";
-                let activeWisp = renderWisp;
-                try {
-                    await fetch("https://basename-era-press-items." + "trycloudflare" + ".com/", {
-                        mode: "no-cors",
-                        signal: AbortSignal.timeout(4000)
-                    });
-                    activeWisp = homeTunnel;
-                } catch (_) {
-                    activeWisp = renderWisp;
-                }
+                const activeWisp = await new Promise((resolve) => {
+                    const ws = new WebSocket(homeTunnel);
+                    const timer = setTimeout(() => {
+                        ws.close();
+                        resolve(renderWisp);
+                    }, 3000);
+                    ws.onopen = () => {
+                        clearTimeout(timer);
+                        ws.close();
+                        resolve(homeTunnel);
+                    };
+                    ws.onerror = () => {
+                        clearTimeout(timer);
+                        resolve(renderWisp);
+                    };
+                });
                 if (connection) {
                     await connection.setTransport("/epoxy/index.mjs", [{ wisp: activeWisp }]);
                 }
+
 
 
 
