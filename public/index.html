@@ -1214,9 +1214,17 @@
                     }
                 }
 
-                const wispUrl = "wss://permalink-cartridges-consent-flu." + "trycloudflare" + ".com/wisp/";
+                const homeTunnel = "wss://permalink-cartridges-consent-flu." + "trycloudflare" + ".com/wisp/";
+                const renderWisp = "wss://mossbrowser." + "onrender" + ".com/wisp/";
+                let activeWisp = renderWisp;
+                try {
+                    const ping = await fetch("https://permalink-cartridges-consent-flu." + "trycloudflare" + ".com/", { mode: "no-cors", signal: AbortSignal.timeout(1500) });
+                    activeWisp = homeTunnel;
+                } catch (_) {
+                    activeWisp = renderWisp;
+                }
                 if (connection) {
-                    await connection.setTransport("/epoxy/index.mjs", [{ wisp: wispUrl }]);
+                    await connection.setTransport("/epoxy/index.mjs", [{ wisp: activeWisp }]);
                 }
 
 
@@ -1436,9 +1444,17 @@
                         });
                     }
                 }
-                const wispUrl = "wss://permalink-cartridges-consent-flu." + "trycloudflare" + ".com/wisp/";
+                const homeTunnel = "wss://permalink-cartridges-consent-flu." + "trycloudflare" + ".com/wisp/";
+                const renderWisp = "wss://mossbrowser." + "onrender" + ".com/wisp/";
+                let activeWisp = renderWisp;
+                try {
+                    const ping = await fetch("https://permalink-cartridges-consent-flu." + "trycloudflare" + ".com/", { mode: "no-cors", signal: AbortSignal.timeout(1500) });
+                    activeWisp = homeTunnel;
+                } catch (_) {
+                    activeWisp = renderWisp;
+                }
                 if (connection) {
-                    await connection.setTransport("/epoxy/index.mjs", [{ wisp: wispUrl }]);
+                    await connection.setTransport("/epoxy/index.mjs", [{ wisp: activeWisp }]);
                 }
 
 
