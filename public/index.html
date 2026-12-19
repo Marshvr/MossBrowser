@@ -1096,12 +1096,14 @@
         try {
             const { ScramjetController } = $scramjetLoadController();
             scramjet = new ScramjetController({
+                prefix: "/scramjet/",
                 files: {
                     wasm: "/scram/scramjet.wasm.wasm",
                     all: "/scram/scramjet.all.js",
                     sync: "/scram/scramjet.sync.js",
                 },
             });
+
             scramjetReady = scramjet.init().catch(e => console.warn("Scramjet init:", e));
             connection = new BareMux.BareMuxConnection("/baremux/worker.js");
         } catch (e) {

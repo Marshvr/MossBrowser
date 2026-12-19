@@ -10,6 +10,16 @@ async function handleRequest(event) {
 	}
 	try {
 		await scramjet.loadConfig();
+		if (!scramjet.config) {
+			scramjet.config = {
+				prefix: "/scramjet/",
+				files: {
+					wasm: "/scram/scramjet.wasm.wasm",
+					all: "/scram/scramjet.all.js",
+					sync: "/scram/scramjet.sync.js",
+				},
+			};
+		}
 		if (scramjet.route(event)) {
 			return await scramjet.fetch(event);
 		}
