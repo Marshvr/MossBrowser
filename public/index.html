@@ -1204,18 +1204,18 @@
             try {
                 await scramjetReady;
                 if (typeof registerSW === "function") {
-                    await registerSW();
-                    if (!navigator.serviceWorker.controller) {
-                        await new Promise((resolve) => {
-                            navigator.serviceWorker.addEventListener("controllerchange", resolve, { once: true });
-                            setTimeout(resolve, 1500);
-                        });
-                    }
-                }
-                const wispUrl = "wss://mossbrowser." + "onrender" + ".com/wisp/";
-                if (connection && (await connection.getTransport()) !== "/libcurl/index.mjs") {
-                    await connection.setTransport("/libcurl/index.mjs", [{ websocket: wispUrl }]);
-                }
+    await registerSW();
+    if (!navigator.serviceWorker.controller) {
+        await new Promise((resolve) => {
+            navigator.serviceWorker.addEventListener("controllerchange", resolve, { once: true });
+            setTimeout(resolve, 1500);
+        });
+    }
+}
+const wispUrl = "wss://mossbrowser." + "onrender" + ".com/wisp/";
+if (connection && (await connection.getTransport()) !== "/libcurl/index.mjs") {
+    await connection.setTransport("/libcurl/index.mjs", [{ websocket: wispUrl }]);
+}
 
             } catch (err) {
                 console.error("Proxy setup error:", err);
@@ -1420,28 +1420,30 @@
             overlay.style.display = "flex";
             statusEl.textContent = "Moss Arcade · Loading " + title + "...";
 
-            if (typeof registerSW === "function") {
-                await registerSW();
-                if (!navigator.serviceWorker.controller) {
-                    await new Promise((resolve) => {
-                        navigator.serviceWorker.addEventListener("controllerchange", resolve, { once: true });
-                        setTimeout(resolve, 1500);
-                    });
+            try {
+                await scramjetReady;
+                if (typeof registerSW === "function") {
+                    await registerSW();
+                    if (!navigator.serviceWorker.controller) {
+                        await new Promise((resolve) => {
+                            navigator.serviceWorker.addEventListener("controllerchange", resolve, { once: true });
+                            setTimeout(resolve, 1500);
+                        });
+                    }
                 }
-            }
-            const wispUrl = "wss://mossbrowser." + "onrender" + ".com/wisp/";
-            if (connection && (await connection.getTransport()) !== "/libcurl/index.mjs") {
-                await connection.setTransport("/libcurl/index.mjs", [{ websocket: wispUrl }]);
-            }
-
+                const wispUrl = "wss://mossbrowser." + "onrender" + ".com/wisp/";
+                if (connection && (await connection.getTransport()) !== "/libcurl/index.mjs") {
+                    await connection.setTransport("/libcurl/index.mjs", [{ websocket: wispUrl }]);
+                }
             } catch (err) {
-                console.error("Proxy setup error:", err);
+                console.error("Game proxy error:", err);
             }
-
 
             gFrame.src = scramjet ? scramjet.encodeUrl(url) : url;
             statusEl.textContent = "Moss Arcade · Playing " + title;
         }
+
+        
 
         function closeGamePlayer() {
             const overlay = document.getElementById("game-player-overlay");
