@@ -1199,7 +1199,7 @@
             statusEl.textContent = "Moss Browser · Connecting proxy...";
             try {
                 if (typeof registerSW === "function") await registerSW();
-                const wispUrl = "wss://" + "https://onrender.com" + "/wisp/";
+                const wispUrl = "wss://mossbrowser." + "onrender" + ".com/wisp/";
                 if (connection && (await connection.getTransport()) !== "/epoxy/index.mjs") {
                     await connection.setTransport("/epoxy/index.mjs", [{ wisp: wispUrl }]);
                 }
@@ -1407,7 +1407,7 @@
 
             try {
                 if (typeof registerSW === "function") await registerSW();
-                const wispUrl = "wss://" + "https://onrender.com" + "/wisp/";
+                const wispUrl = "wss://mossbrowser." + "onrender" + ".com/wisp/";
                 if (connection && (await connection.getTransport()) !== "/epoxy/index.mjs") {
                     await connection.setTransport("/epoxy/index.mjs", [{ wisp: wispUrl }]);
                 }
