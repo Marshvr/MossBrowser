@@ -1114,7 +1114,6 @@
         function getActiveTab() {
             return tabs.find(t => t.id === activeTabId);
         }
-
         function renderTabs() {
             tabsBar.innerHTML = "";
             tabs.forEach(tab => {
@@ -1122,10 +1121,10 @@
                 el.className = "tab" + (tab.id === activeTabId ? " active" : "");
                 el.onclick = () => switchTab(tab.id);
                 el.innerHTML = `
-                <i class="fa-solid ${tab.url ? 'fa-globe' : 'fa-leaf'}" style="color: var(--accent)"></i>
-                <span class="tab-title">${tab.title}</span>
-                <i class="fa-solid fa-xmark close-tab" onclick="event.stopPropagation(); closeTab(${tab.id})"></i>
-              `;
+                    <i class="fa-solid ${tab.url ? 'fa-globe' : 'fa-leaf'}" style="color: var(--accent)"></i>
+                    <span class="tab-title">${tab.title}</span>
+                    <i class="fa-solid fa-xmark close-tab" onclick="event.stopPropagation(); closeTab(${tab.id})"></i>
+                  `;
                 tabsBar.appendChild(el);
             });
 
@@ -1201,8 +1200,8 @@
             try {
                 if (typeof registerSW === "function") await registerSW();
                 const wispUrl = (location.protocol === "https:" ? "wss" : "ws") + "://" + location.host + "/wisp/";
-                if (connection && (await connection.getTransport()) !== "/libcurl/index.mjs") {
-                    await connection.setTransport("/libcurl/index.mjs", [{ websocket: wispUrl }]);
+                if (connection && (await connection.getTransport()) !== "/epoxy/index.mjs") {
+                    await connection.setTransport("/epoxy/index.mjs", [{ wisp: wispUrl }]);
                 }
             } catch (err) {
                 console.error("Proxy setup error:", err);
@@ -1361,15 +1360,15 @@
                 return matchesCat && matchesTerm;
             });
             grid.innerHTML = filtered.map(g => `
-          <div class="game-card" onclick="launchGame('${g.url}', '${g.title.replace(/'/g, "\\'")}')">
-            <div class="game-tile" style="background: ${g.bg};">
-              <span class="game-cat-badge">${g.cat}</span>
-              <i class="fa-solid ${g.icon}" style="${g.darkIcon ? 'color:#0f172a;' : ''}"></i>
-              <div class="game-play-badge"><i class="fa-solid fa-play" style="font-size:10px;color:white;"></i></div>
-            </div>
-            <div class="game-title">${g.title}</div>
-          </div>
-        `).join("");
+              <div class="game-card" onclick="launchGame('${g.url}', '${g.title.replace(/'/g, "\\'")}')">
+                <div class="game-tile" style="background: ${g.bg};">
+                  <span class="game-cat-badge">${g.cat}</span>
+                  <i class="fa-solid ${g.icon}" style="${g.darkIcon ? 'color:#0f172a;' : ''}"></i>
+                  <div class="game-play-badge"><i class="fa-solid fa-play" style="font-size:10px;color:white;"></i></div>
+                </div>
+                <div class="game-title">${g.title}</div>
+              </div>
+            `).join("");
         }
 
         function switchMainMode(mode) {
@@ -1409,8 +1408,8 @@
             try {
                 if (typeof registerSW === "function") await registerSW();
                 const wispUrl = (location.protocol === "https:" ? "wss" : "ws") + "://" + location.host + "/wisp/";
-                if (connection && (await connection.getTransport()) !== "/libcurl/index.mjs") {
-                    await connection.setTransport("/libcurl/index.mjs", [{ websocket: wispUrl }]);
+                if (connection && (await connection.getTransport()) !== "/epoxy/index.mjs") {
+                    await connection.setTransport("/epoxy/index.mjs", [{ wisp: wispUrl }]);
                 }
             } catch (err) {
                 console.error("Game proxy error:", err);
