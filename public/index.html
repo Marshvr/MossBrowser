@@ -66,9 +66,64 @@
             gap: 8px;
         }
 
+        .top-nav {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-left: 12px;
+        }
+
+        .top-nav-btn {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.15s;
+        }
+
+            .top-nav-btn:hover {
+                color: white;
+                border-color: var(--accent);
+            }
+
+            .top-nav-btn.active {
+                background: var(--accent);
+                color: #071b0d;
+                border-color: var(--accent);
+            }
+
+        .online-badge {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #d1ddd5;
+        }
+
+        .online-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 8px var(--accent);
+        }
+
         .window-controls {
             margin-left: auto;
             display: flex;
+            align-items: center;
             gap: 14px;
             color: var(--text-muted);
         }
@@ -404,6 +459,117 @@
             box-shadow: 0 6px 16px rgba(0,0,0,0.35);
         }
 
+        #games-view {
+            display: none;
+            height: 100%;
+            overflow-y: auto;
+            padding: 28px 24px 60px;
+            background: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--accent) 14%, transparent) 0%, transparent 60%), var(--bg-main);
+        }
+
+        .games-header {
+            max-width: 960px;
+            margin: 0 auto 24px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+            .games-header h2 {
+                margin: 0;
+                font-size: 24px;
+                font-weight: 900;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+                .games-header h2 i {
+                    color: var(--accent);
+                }
+
+        .games-search {
+            display: flex;
+            align-items: center;
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0 12px;
+            height: 38px;
+            width: 260px;
+            gap: 8px;
+        }
+
+            .games-search i {
+                color: var(--accent);
+                font-size: 13px;
+            }
+
+            .games-search input {
+                background: transparent;
+                border: none;
+                outline: none;
+                color: white;
+                font-size: 13px;
+                width: 100%;
+            }
+
+        .games-grid {
+            max-width: 960px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+            gap: 16px;
+        }
+
+        .game-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+            .game-card:hover {
+                transform: translateY(-5px);
+                border-color: var(--accent);
+                box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+            }
+
+        .game-thumb {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            background: linear-gradient(145deg, #1f3326, var(--bg-bar));
+            border: 1px solid var(--border);
+            display: grid;
+            place-items: center;
+            font-size: 26px;
+            color: var(--accent);
+        }
+
+        .game-title {
+            font-weight: 700;
+            font-size: 14px;
+            color: white;
+        }
+
+        .game-tag {
+            font-size: 11px;
+            color: var(--text-muted);
+            background: var(--bg-bar);
+            padding: 3px 8px;
+            border-radius: 6px;
+        }
+
         #browser-view {
             display: none;
             width: 100%;
@@ -571,7 +737,19 @@
                 <i class="fa-solid fa-holly-berry" style="color: var(--holiday-red);"></i>
                 <span>Moss</span>
             </div>
+            <div class="top-nav">
+                <button class="top-nav-btn active" id="nav-btn-browser" onclick="switchMainMode('browser')">
+                    <i class="fa-solid fa-compass"></i> Browser
+                </button>
+                <button class="top-nav-btn" id="nav-btn-games" onclick="switchMainMode('games')">
+                    <i class="fa-solid fa-gamepad"></i> Games
+                </button>
+            </div>
             <div class="window-controls">
+                <div class="online-badge" title="Active visitors on Moss Browser">
+                    <span class="online-dot"></span>
+                    <span id="online-count">1 online</span>
+                </div>
                 <button class="win-btn" onclick="toggleFullscreen()" title="Toggle Fullscreen">
                     <i class="fa-solid fa-expand" id="fs-icon"></i>
                 </button>
@@ -722,6 +900,17 @@
                 </div>
             </div>
 
+            <div id="games-view">
+                <div class="games-header">
+                    <h2><i class="fa-solid fa-gamepad"></i> Moss HTML5 Arcade</h2>
+                    <div class="games-search">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input id="game-filter" placeholder="Filter games..." oninput="renderGames(this.value)">
+                    </div>
+                </div>
+                <div class="games-grid" id="games-grid"></div>
+            </div>
+
             <iframe id="browser-view" title="Moss browser content"></iframe>
         </div>
 
@@ -798,6 +987,7 @@
 
         function switchTab(id) {
             activeTabId = id;
+            switchMainMode("browser");
             const tab = getActiveTab();
             renderTabs();
             if (!tab.url) {
@@ -873,6 +1063,7 @@
 
             address.value = url;
             home.style.display = "none";
+            document.getElementById("games-view").style.display = "none";
             view.style.display = "block";
             view.src = scramjet ? scramjet.encodeUrl(url) : url;
             statusEl.textContent = "Moss Browser · Loading " + tab.title;
@@ -906,6 +1097,7 @@
         }
 
         function showHome() {
+            switchMainMode("browser");
             const tab = getActiveTab();
             tab.url = "";
             tab.title = "Moss Home";
@@ -931,6 +1123,81 @@
             } catch { }
             statusEl.textContent = "Moss Browser · Loaded " + tab.title;
         });
+        // LIVE ONLINE COUNTER
+        try {
+            const evtSource = new EventSource("/api/online");
+            evtSource.onmessage = (e) => {
+                const count = parseInt(e.data, 10) || 1;
+                document.getElementById("online-count").textContent = count + " online";
+            };
+        } catch { }
+
+        const mossGames = [
+            { title: "2048", tag: "Puzzle", icon: "fa-table-cells", url: "https://play2048.co" },
+            { title: "Hextris", tag: "Arcade", icon: "fa-shapes", url: "https://hextris.io" },
+            { title: "Slope", tag: "Runner", icon: "fa-person-running", url: "https://github.io" },
+            { title: "Tetris", tag: "Classic", icon: "fa-cubes", url: "https://github.io" },
+            { title: "Flappy Bird", tag: "Arcade", icon: "fa-dove", url: "https://flappybird.io" },
+            { title: "Wordle", tag: "Word", icon: "fa-font", url: "https://nytimes.com" },
+            { title: "Chess", tag: "Strategy", icon: "fa-chess-knight", url: "https://chess.com" },
+            { title: "Checkers", tag: "Board", icon: "fa-circle-dot", url: "https://cardgames.io" },
+            { title: "Minesweeper", tag: "Puzzle", icon: "fa-bomb", url: "https://minesweeper.online" },
+            { title: "Pacman", tag: "Classic", icon: "fa-ghost", url: "https://github.io" },
+            { title: "Doodle Jump", tag: "Arcade", icon: "fa-arrow-up", url: "https://doodlejump.io" },
+            { title: "Chrome Dino", tag: "Runner", icon: "fa-dragon", url: "https://chromedino.com" },
+            { title: "Cookie Clicker", tag: "Idle", icon: "fa-cookie-bite", url: "https://dashnet.org" },
+            { title: "Little Alchemy 2", tag: "Sandbox", icon: "fa-flask", url: "https://littlealchemy2.com" },
+            { title: "Paper.io 2", tag: "Multiplayer", icon: "fa-square", url: "https://paper-io.com" },
+            { title: "Krunker.io", tag: "FPS", icon: "fa-crosshairs", url: "https://krunker.io" }
+        ];
+
+        function renderGames(filterText = "") {
+            const grid = document.getElementById("games-grid");
+            if (!grid) return;
+            const term = filterText.toLowerCase().trim();
+            const filtered = mossGames.filter(g =>
+                g.title.toLowerCase().includes(term) || g.tag.toLowerCase().includes(term)
+            );
+            grid.innerHTML = filtered.map(g => `
+          <div class="game-card" onclick="launchGame('${g.url}', '${g.title}')">
+            <div class="game-thumb"><i class="fa-solid ${g.icon}"></i></div>
+            <div class="game-title">${g.title}</div>
+            <span class="game-tag">${g.tag}</span>
+          </div>
+        `).join("");
+        }
+
+        function switchMainMode(mode) {
+            const gamesView = document.getElementById("games-view");
+            const btnBrowser = document.getElementById("nav-btn-browser");
+            const btnGames = document.getElementById("nav-btn-games");
+
+            if (mode === "games") {
+                btnBrowser.classList.remove("active");
+                btnGames.classList.add("active");
+                home.style.display = "none";
+                view.style.display = "none";
+                gamesView.style.display = "block";
+                statusEl.textContent = "Moss Arcade · " + mossGames.length + " HTML5 Games";
+                renderGames();
+            } else {
+                btnGames.classList.remove("active");
+                btnBrowser.classList.add("active");
+                gamesView.style.display = "none";
+                const tab = getActiveTab();
+                if (tab && tab.url) {
+                    view.style.display = "block";
+                } else {
+                    home.style.display = "flex";
+                }
+            }
+        }
+
+        function launchGame(url, title) {
+            switchMainMode("browser");
+            openSite(url, title);
+        }
+
         function toggleSettings() {
             document.getElementById("settings-drawer").classList.toggle("open");
         }
@@ -1074,6 +1341,7 @@
             canvas.style.display = enabled ? "block" : "none";
         }
 
+        renderGames();
         renderTabs();
     </script>
 </body>
