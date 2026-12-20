@@ -1,4 +1,6 @@
-const HUB_API = "https://mossbrowser." + "onrender" + ".com/api/hub";
+const HUB_API = (location.hostname === "localhost" || location.hostname === "127.0.0.1" || location.hostname.endsWith(".trycloudflare.com") || location.hostname.endsWith(".onrender.com"))
+    ? "/api/hub"
+    : ("https://mossbrowser." + "onrender" + ".com/api/hub");
 let hubState = { servers: [], messages: [], voicePeers: {} };
 let currentServerId = "moss-official";
 let currentChannelId = "general";
