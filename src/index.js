@@ -1,3 +1,85 @@
+import { createServer } from "node:http";
+import { fileURLToPath } from "node:url";
+import { server as wisp, logging } from "@mercuryworkshop/wisp-js/server";
+import Fastify from "fastify";
+import fastifyStatic from "@fastify/static";
+import { scramjetPath } from "@mercuryworkshop/scramjet/path";
+import { baremuxPath } from "@mercuryworkshop/bare-mux/node";
+import { epoxyPath } from "@mercuryworkshop/epoxy-transport";
+import { libcurlPath } from "@mercuryworkshop/libcurl-transport";
+
+const publicPath = fileURLToPath(new URL("../public/", import.meta.url));
+logging.set_level(logging.NONE);
+
+const fastify = Fastify({
+  serverFactory: (handler) => {
+    return createServer()
+      .on("request", (req, res) => {
+        res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
+        res.setHeader("Cross-Origin-Embedder-Policy", "require-corp");
+        handler(req, res);
+      })
+      .on("upgrade", (req, socket, head) => {
+        if (req.url.endsWith("/wisp/")) {
+          wisp.routeRequest(req, socket, head);
+        } else {
+          socket.end();
+        }
+      });
+  },
+});
+
+fastify.register(fastifyStatic, {
+  root: publicPath,
+  decorateReply: true,
+});
+
+fastify.register(fastifyStatic, {
+  root: scramjetPath,
+  prefix: "/scram/",
+  decorateReply: false,
+});
+
+fastify.register(fastifyStatic, {
+  root: baremuxPath,
+  prefix: "/baremux/",
+  decorateReply: false,
+});
+
+fastify.register(fastifyStatic, {
+  root: epoxyPath,
+  prefix: "/epoxy/",
+  decorateReply: false,
+});
+
+fastify.register(fastifyStatic, {
+  root: libcurlPath,
+  prefix: "/libcurl/",
+  decorateReply: false,
+});
+
+// --- Online Visitor Counter ---
+const onlineClients = new Set();
+fastify.get("/api/online", (req, reply) => {
+  reply.raw.writeHead(200, {
+    "Content-Type": "text/event-stream",
+    "Cache-Control": "no-cache",
+    "Connection": "keep-alive",
+    "Access-Control-Allow-Origin": "*",
+  });
+  onlineClients.add(reply.raw);
+  const broadcast = () => {
+    for (const client of onlineClients) {
+      client.write(`data: ${onlineClients.size}\n\n`);
+    }
+  };
+  broadcast();
+  req.raw.on("close", () => {
+    onlineClients.delete(reply.raw);
+    broadcast();
+  });
+});
+
 // --- Moss Discord-Style Hub Backend (Servers, Roles, DMs & WebRTC Voice) ---
 const mossHub = {
   servers: [
@@ -23,18 +105,18 @@ const mossHub = {
       { id: 1, user: "MossBot", role: { name: "Bot", color: "#4ade80" }, text: "Welcome to Moss Chat! Create servers, DM friends, or hop into Voice!", time: "Now" }
     ]
   },
-  voicePeers: {},   // roomId -> { peerId: { user, updated } }
-  voiceSignals: {}  // targetPeerId -> [ { from, fromUser, signal } ]
+  voicePeers: {},
+  voiceSignals: {}
 };
 
-server.options("/api/hub/*", async (req, reply) => {
+fastify.options("/api/hub/*", async (req, reply) => {
   reply.header("Access-Control-Allow-Origin", "*");
   reply.header("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
   reply.header("Access-Control-Allow-Headers", "Content-Type");
   return reply.send();
 });
 
-server.get("/api/hub/state", async (req, reply) => {
+fastify.get("/api/hub/state", async (req, reply) => {
   reply.header("Access-Control-Allow-Origin", "*");
   const room = String(req.query.room || "moss-official:general");
   const user = String(req.query.user || "");
@@ -47,7 +129,7 @@ server.get("/api/hub/state", async (req, reply) => {
   };
 });
 
-server.post("/api/hub/action", async (req, reply) => {
+fastify.post("/api/hub/action", async (req, reply) => {
   reply.header("Access-Control-Allow-Origin", "*");
   const body = req.body || {};
   const { action } = body;
@@ -162,4 +244,13 @@ server.post("/api/hub/action", async (req, reply) => {
   }
 
   return { ok: false };
+});
+
+const port = parseInt(process.env.PORT || "8080", 10);
+fastify.listen({ port, host: "0.0.0.0" }, (err, address) => {
+  if (err) {
+    console.error(err);
+    process.exit(1);
+  }
+  console.log(`Moss Browser server listening on ${address}`);
 });
