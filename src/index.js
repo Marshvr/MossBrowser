@@ -1,104 +1,165 @@
-import { createServer } from "node:http";
-import { fileURLToPath } from "url";
-import { hostname } from "node:os";
-import { server as wisp, logging } from "@mercuryworkshop/wisp-js/server";
-import Fastify from "fastify";
-import fastifyStatic from "@fastify/static";
+// --- Moss Discord-Style Hub Backend (Servers, Roles, DMs & WebRTC Voice) ---
+const mossHub = {
+  servers: [
+    {
+      id: "moss-official",
+      name: "Moss Official",
+      icon: "🌿",
+      owner: "Marshvr",
+      channels: [
+        { id: "general", name: "general", type: "text" },
+        { id: "games", name: "games", type: "text" },
+        { id: "links", name: "links", type: "text" },
+        { id: "lounge-vc", name: "General Voice", type: "voice" }
+      ],
+      roles: {
+        Marshvr: { name: "Owner", color: "#fbbf24" },
+        MossBot: { name: "Bot", color: "#4ade80" }
+      }
+    }
+  ],
+  messages: {
+    "moss-official:general": [
+      { id: 1, user: "MossBot", role: { name: "Bot", color: "#4ade80" }, text: "Welcome to Moss Chat! Create servers, DM friends, or hop into Voice!", time: "Now" }
+    ]
+  },
+  voicePeers: {},   // roomId -> { peerId: { user, updated } }
+  voiceSignals: {}  // targetPeerId -> [ { from, fromUser, signal } ]
+};
 
-import { scramjetPath } from "@mercuryworkshop/scramjet/path";
-import { libcurlPath } from "@mercuryworkshop/libcurl-transport";
-import { epoxyPath } from "@mercuryworkshop/epoxy-transport";
-import { baremuxPath } from "@mercuryworkshop/bare-mux/node";
-
-const publicPath = fileURLToPath(new URL("../public/", import.meta.url));
-
-// Wisp Configuration: Refer to the documentation at https://www.npmjs.com/package/@mercuryworkshop/wisp-js
-
-logging.set_level(logging.NONE);
-Object.assign(wisp.options, {
-	allow_udp_streams: false,
-	hostname_blacklist: [/example\.com/],
-	dns_servers: ["1.1.1.1", "8.8.8.8"],
+server.options("/api/hub/*", async (req, reply) => {
+  reply.header("Access-Control-Allow-Origin", "*");
+  reply.header("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  reply.header("Access-Control-Allow-Headers", "Content-Type");
+  return reply.send();
 });
 
-
-const fastify = Fastify({
-	serverFactory: (handler) => {
-		return createServer()
-			.on("request", (req, res) => {
-				res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
-				res.setHeader("Cross-Origin-Embedder-Policy", "require-corp");
-				handler(req, res);
-			})
-			.on("upgrade", (req, socket, head) => {
-				if (req.url.endsWith("/wisp/")) wisp.routeRequest(req, socket, head);
-				else socket.end();
-			});
-	},
+server.get("/api/hub/state", async (req, reply) => {
+  reply.header("Access-Control-Allow-Origin", "*");
+  const room = String(req.query.room || "moss-official:general");
+  const user = String(req.query.user || "");
+  const dms = mossHub.servers.filter(s => s.isDm && s.members && s.members.includes(user));
+  const publicServers = mossHub.servers.filter(s => !s.isDm);
+  return {
+    servers: [...publicServers, ...dms],
+    messages: mossHub.messages[room] || [],
+    voicePeers: mossHub.voicePeers[room] || {}
+  };
 });
 
-fastify.register(fastifyStatic, {
-	root: publicPath,
-	decorateReply: true,
-});
+server.post("/api/hub/action", async (req, reply) => {
+  reply.header("Access-Control-Allow-Origin", "*");
+  const body = req.body || {};
+  const { action } = body;
 
-fastify.register(fastifyStatic, {
-	root: scramjetPath,
-	prefix: "/scram/",
-	decorateReply: false,
-});
+  if (action === "send_msg") {
+    const room = String(body.room || "moss-official:general");
+    const user = String(body.user || "Guest").trim().slice(0, 24) || "Guest";
+    const text = String(body.text || "").trim().slice(0, 500);
+    if (!text) return { ok: false };
+    const serverId = room.split(":")[0];
+    const srv = mossHub.servers.find(s => s.id === serverId);
+    const role = (srv && srv.roles && srv.roles[user]) || (user === "Marshvr" ? { name: "Owner", color: "#fbbf24" } : { name: "Member", color: "#94a3b8" });
+    if (!mossHub.messages[room]) mossHub.messages[room] = [];
+    const msg = {
+      id: Date.now() + Math.random(),
+      user,
+      role,
+      text,
+      time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+    };
+    mossHub.messages[room].push(msg);
+    if (mossHub.messages[room].length > 150) mossHub.messages[room].shift();
+    return { ok: true, msg };
+  }
 
-fastify.register(fastifyStatic, {
-	root: libcurlPath,
-	prefix: "/libcurl/",
-	decorateReply: false,
-});
+  if (action === "create_server") {
+    const name = String(body.name || "New Server").trim().slice(0, 28);
+    const icon = String(body.icon || "🎮").trim().slice(0, 4);
+    const owner = String(body.user || "Guest").trim().slice(0, 24);
+    const id = "srv-" + Date.now();
+    const srv = {
+      id,
+      name,
+      icon,
+      owner,
+      channels: [
+        { id: "general", name: "general", type: "text" },
+        { id: "voice-1", name: "Voice Lounge", type: "voice" }
+      ],
+      roles: { [owner]: { name: "Owner", color: "#fbbf24" } }
+    };
+    mossHub.servers.push(srv);
+    return { ok: true, server: srv };
+  }
 
-fastify.register(fastifyStatic, {
-	root: epoxyPath,
-	prefix: "/epoxy/",
-	decorateReply: false,
-});
+  if (action === "create_channel") {
+    const srv = mossHub.servers.find(s => s.id === body.serverId);
+    if (!srv) return { ok: false };
+    const name = String(body.name || "chat").trim().slice(0, 24);
+    const type = body.type === "voice" ? "voice" : "text";
+    const ch = { id: name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Date.now().toString().slice(-3), name, type };
+    srv.channels.push(ch);
+    return { ok: true, channel: ch };
+  }
 
-fastify.register(fastifyStatic, {
-	root: baremuxPath,
-	prefix: "/baremux/",
-	decorateReply: false,
-});
+  if (action === "set_role") {
+    const srv = mossHub.servers.find(s => s.id === body.serverId);
+    if (!srv) return { ok: false };
+    const targetUser = String(body.targetUser || "").trim().slice(0, 24);
+    const roleName = String(body.roleName || "VIP").trim().slice(0, 18);
+    const roleColor = String(body.roleColor || "#38bdf8").trim().slice(0, 12);
+    if (targetUser) srv.roles[targetUser] = { name: roleName, color: roleColor };
+    return { ok: true };
+  }
 
-fastify.setNotFoundHandler((res, reply) => {
-	return reply.code(404).type("text/html").sendFile("404.html");
-});
+  if (action === "open_dm") {
+    const from = String(body.user || "").trim();
+    const to = String(body.targetUser || "").trim();
+    if (!from || !to || from.toLowerCase() === to.toLowerCase()) return { ok: false };
+    const pair = [from, to].sort((a, b) => a.localeCompare(b));
+    const dmId = "dm-" + pair.join("_").toLowerCase().replace(/[^a-z0-9_]/g, "");
+    let dm = mossHub.servers.find(s => s.id === dmId);
+    if (!dm) {
+      dm = {
+        id: dmId,
+        name: pair.join(" & "),
+        icon: "💬",
+        isDm: true,
+        members: pair,
+        channels: [
+          { id: "dm-chat", name: "Private Chat", type: "text" },
+          { id: "dm-call", name: "Private Voice Call", type: "voice" }
+        ],
+        roles: {}
+      };
+      mossHub.servers.push(dm);
+    }
+    return { ok: true, dm };
+  }
 
-fastify.server.on("listening", () => {
-	const address = fastify.server.address();
+  if (action === "voice_join") {
+    const { room, peerId, user } = body;
+    if (!mossHub.voicePeers[room]) mossHub.voicePeers[room] = {};
+    mossHub.voicePeers[room][peerId] = { user, updated: Date.now() };
+    const signals = mossHub.voiceSignals[peerId] || [];
+    mossHub.voiceSignals[peerId] = [];
+    return { ok: true, peers: mossHub.voicePeers[room], signals };
+  }
 
-	// by default we are listening on 0.0.0.0 (every interface)
-	// we just need to list a few
-	console.log("Listening on:");
-	console.log(`\thttp://localhost:${address.port}`);
-	console.log(`\thttp://${hostname()}:${address.port}`);
-	console.log(
-		`\thttp://${
-			address.family === "IPv6" ? `[${address.address}]` : address.address
-		}:${address.port}`
-	);
-});
+  if (action === "voice_signal") {
+    const { to, from, fromUser, signal } = body;
+    if (!mossHub.voiceSignals[to]) mossHub.voiceSignals[to] = [];
+    mossHub.voiceSignals[to].push({ from, fromUser, signal });
+    return { ok: true };
+  }
 
-process.on("SIGINT", shutdown);
-process.on("SIGTERM", shutdown);
+  if (action === "voice_leave") {
+    const { room, peerId } = body;
+    if (mossHub.voicePeers[room]) delete mossHub.voicePeers[room][peerId];
+    delete mossHub.voiceSignals[peerId];
+    return { ok: true };
+  }
 
-function shutdown() {
-	console.log("SIGTERM signal received: closing HTTP server");
-	fastify.close();
-	process.exit(0);
-}
-
-let port = parseInt(process.env.PORT || "");
-
-if (isNaN(port)) port = 8080;
-
-fastify.listen({
-	port: port,
-	host: "0.0.0.0",
+  return { ok: false };
 });

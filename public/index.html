@@ -868,6 +868,246 @@
             padding: 0 12px;
             font-size: 11px;
         }
+
+        #chat-view {
+            display: none;
+            height: 100%;
+            background: #0b120e;
+            grid-template-columns: 64px 220px 1fr;
+        }
+
+        .discord-rail {
+            background: #060a07;
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 12px 0;
+            gap: 10px;
+            overflow-y: auto;
+        }
+
+        .srv-pill {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            display: grid;
+            place-items: center;
+            font-size: 20px;
+            cursor: pointer;
+            transition: 0.2s;
+            color: white;
+        }
+
+            .srv-pill:hover, .srv-pill.active {
+                border-radius: 14px;
+                border-color: var(--accent);
+                background: color-mix(in srgb, var(--accent) 20%, var(--bg-panel));
+            }
+
+        .discord-sidebar {
+            background: var(--bg-bar);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 12px 10px;
+            gap: 6px;
+        }
+
+        .discord-srv-header {
+            font-weight: 900;
+            font-size: 14px;
+            padding: 4px 8px 10px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 4px;
+        }
+
+        .ch-item {
+            padding: 7px 10px;
+            border-radius: 8px;
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+            .ch-item:hover, .ch-item.active {
+                background: var(--bg-panel);
+                color: white;
+            }
+
+        .ch-actions {
+            display: flex;
+            gap: 4px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+            .ch-actions button {
+                flex: 1;
+                background: var(--bg-panel);
+                border: 1px solid var(--border);
+                color: var(--text-muted);
+                font-size: 10px;
+                font-weight: 700;
+                padding: 5px;
+                border-radius: 6px;
+                cursor: pointer;
+            }
+
+                .ch-actions button:hover {
+                    color: white;
+                    border-color: var(--accent);
+                }
+
+        .discord-vc-bar {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            background: #102618;
+            border: 1px solid var(--accent);
+            border-radius: 8px;
+            padding: 8px;
+            margin-top: auto;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .discord-user-box {
+            margin-top: auto;
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+            .discord-user-box input {
+                background: var(--bg-main);
+                border: 1px solid var(--border);
+                color: white;
+                border-radius: 6px;
+                padding: 5px 8px;
+                font-size: 12px;
+                outline: none;
+            }
+
+        .discord-main {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            min-height: 0;
+        }
+
+        .discord-header {
+            height: 46px;
+            border-bottom: 1px solid var(--border);
+            padding: 0 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-weight: 800;
+            font-size: 14px;
+        }
+
+        .discord-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            user-select: text;
+        }
+
+        .d-msg {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+
+        .d-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-weight: 900;
+            color: #071b0d;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .d-meta {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .d-user {
+            cursor: pointer;
+        }
+
+        .d-role {
+            font-size: 10px;
+            padding: 1px 6px;
+            border-radius: 999px;
+            border: 1px solid;
+            font-weight: 800;
+        }
+
+        .d-time {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .d-text {
+            font-size: 14px;
+            color: #e2ebe5;
+            margin-top: 2px;
+            word-break: break-word;
+        }
+
+        .discord-input-bar {
+            padding: 12px 16px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 10px;
+        }
+
+            .discord-input-bar input {
+                flex: 1;
+                background: var(--bg-panel);
+                border: 1px solid var(--border);
+                border-radius: 10px;
+                padding: 10px 14px;
+                color: white;
+                font-size: 13px;
+                outline: none;
+            }
+
+            .discord-input-bar button {
+                background: var(--accent);
+                color: #071b0d;
+                font-weight: 800;
+                border: none;
+                border-radius: 10px;
+                padding: 0 18px;
+                cursor: pointer;
+            }
     </style>
 </head>
 <body>
@@ -885,6 +1125,9 @@
                 </button>
                 <button class="top-nav-btn" id="nav-btn-games" onclick="switchMainMode('games')">
                     <i class="fa-solid fa-gamepad"></i> Games
+                </button>
+                <button class="top-nav-btn" id="nav-btn-chat" onclick="switchMainMode('chat')">
+                    <i class="fa-brands fa-discord"></i> Chat
                 </button>
             </div>
             <div class="window-controls">
@@ -921,72 +1164,6 @@
         </div>
 
         <div class="content">
-            <div class="settings-drawer" id="settings-drawer">
-                <div class="settings-header">
-                    <span><i class="fa-solid fa-sliders" style="color: var(--accent);"></i> Moss Settings</span>
-                    <button class="win-btn" onclick="toggleSettings()"><i class="fa-solid fa-xmark"></i></button>
-                </div>
-
-                <div class="settings-tabs">
-                    <button class="settings-tab-btn active" id="tab-btn-general" onclick="switchSettingsTab('general')">General</button>
-                    <button class="settings-tab-btn" id="tab-btn-credits" onclick="switchSettingsTab('credits')">Credits</button>
-                </div>
-
-                <div class="settings-panel active" id="panel-general">
-                    <div class="setting-row">
-                        <span>Theme Presets</span>
-                        <div class="color-presets">
-                            <div class="swatch active" style="background: #4ade80;" title="Christmas Moss" onclick="applyTheme('#4ade80', '#ef4444', this)"></div>
-                            <div class="swatch" style="background: #f87171;" title="Candy Cane" onclick="applyTheme('#f87171', '#ffffff', this)"></div>
-                            <div class="swatch" style="background: #38bdf8;" title="Frost Ice" onclick="applyTheme('#38bdf8', '#818cf8', this)"></div>
-                            <div class="swatch" style="background: #fbbf24;" title="Warm Gold" onclick="applyTheme('#fbbf24', '#ef4444', this)"></div>
-                        </div>
-                    </div>
-                    <div class="setting-row">
-                        <span>Custom Accent Color</span>
-                        <input type="color" id="custom-accent" value="#4ade80" oninput="setCustomColor(this.value)">
-                    </div>
-                    <div class="setting-row">
-                        <span>Animated Snowfall</span>
-                        <input type="checkbox" id="snow-toggle" checked onchange="toggleSnow(this.checked)">
-                    </div>
-                    <div class="setting-row">
-                        <span>Santa Hat on Logo</span>
-                        <input type="checkbox" id="hat-toggle" checked onchange="toggleHat(this.checked)">
-                    </div>
-                    <div class="setting-row">
-                        <span>Ask Before Closing</span>
-                        <input type="checkbox" id="close-confirm-toggle" checked>
-                    </div>
-                    <div class="setting-row">
-                        <span>Tab Disguise</span>
-                        <select class="cloak-select" id="cloak-preset" onchange="applyTabCloak(this.value)">
-                            <option value="default">Moss Browser</option>
-                            <option value="classroom">Google Classroom</option>
-                            <option value="drive">Google Drive</option>
-                            <option value="wikipedia">Wikipedia</option>
-                        </select>
-                    </div>
-                    <button class="cloak-btn" onclick="openAboutBlankCloak()">
-                        <i class="fa-solid fa-mask"></i> Open in about:blank Cloak
-                    </button>
-                </div>
-
-                <div class="settings-panel" id="panel-credits">
-                    <div class="credit-card">
-                        <strong>Moss Browser UI</strong>
-                        Created &amp; customized by <b>Marshvr</b> · Christmas Edition.
-                    </div>
-                    <div class="credit-card">
-                        <strong>Scramjet &amp; BareMux</strong>
-                        Web proxy interception and Wisp transport powered by <b>Mercury Workshop</b>.
-                    </div>
-                    <div class="credit-card">
-                        <strong>Font Awesome</strong>
-                        Interface icons provided by <b>Fonticons, Inc.</b>
-                    </div>
-                </div>
-            </div>
             <div id="home">
                 <h1 class="hero-title">
                     <span class="letter-m">M<span class="santa-hat" id="santa-hat"><span class="santa-pom"></span></span></span>oss
@@ -1026,7 +1203,6 @@
                     </div>
                 </div>
             </div>
-
             <div id="games-view">
                 <div id="game-player-overlay">
                     <div class="game-player-bar">
@@ -1068,6 +1244,35 @@
 
                 <div class="games-grid" id="games-grid"></div>
             </div>
+            <div id="chat-view">
+                <div class="discord-rail" id="discord-servers"></div>
+                <div class="discord-sidebar">
+                    <div class="discord-srv-header" id="discord-srv-name">Moss Official</div>
+                    <div id="discord-channels"></div>
+                    <div class="discord-vc-bar" id="discord-vc-bar">
+                        <span id="vc-room-label">Voice Connected</span>
+                        <div>
+                            <button class="win-btn" id="vc-mute-btn" onclick="toggleVoiceMute()"><i class="fa-solid fa-microphone"></i></button>
+                            <button class="win-btn close" onclick="leaveVoiceCall()"><i class="fa-solid fa-phone-slash"></i></button>
+                        </div>
+                    </div>
+                    <div class="discord-user-box">
+                        <span>Nickname (click avatars to DM)</span>
+                        <input id="discord-nickname" maxlength="24" onchange="localStorage.setItem('moss_chat_user', this.value.trim() || 'Guest'); refreshHub();">
+                    </div>
+                </div>
+                <div class="discord-main">
+                    <div class="discord-header">
+                        <span id="discord-ch-title"><i class="fa-solid fa-hashtag" style="color:var(--accent);"></i> general</span>
+                        <span style="font-size:11px;color:var(--text-muted);">Servers · Roles · Private DMs · Voice</span>
+                    </div>
+                    <div class="discord-messages" id="discord-messages"></div>
+                    <div class="discord-input-bar">
+                        <input id="discord-input" placeholder="Send a message..." onkeydown="if(event.key==='Enter') sendHubMessage()">
+                        <button onclick="sendHubMessage()"><i class="fa-solid fa-paper-plane"></i></button>
+                    </div>
+                </div>
+            </div>
 
             <iframe id="browser-view" title="Moss browser content"></iframe>
         </div>
@@ -1077,12 +1282,13 @@
             <span>Christmas Edition</span>
         </div>
     </div>
+
     <script src="/baremux/index.js"></script>
     <script src="/scram/scramjet.all.js"></script>
     <script src="config.js"></script>
     <script src="register-sw.js"></script>
     <script src="search.js"></script>
-
+    <script src="chat.js"></script>
     <script>
         const home = document.getElementById("home");
         const view = document.getElementById("browser-view");
@@ -1251,6 +1457,7 @@
             address.value = url;
             home.style.display = "none";
             document.getElementById("games-view").style.display = "none";
+            document.getElementById("chat-view").style.display = "none";
             view.style.display = "block";
             view.src = scramjet ? scramjet.encodeUrl(url) : url;
             statusEl.textContent = "Moss Browser · Loading " + tab.title;
@@ -1320,7 +1527,6 @@
         let activeGameCat = "All";
         function gUrl(host, path = "") { return "https://" + host + path; }
         const mossGames = [
-            // --- Existing Web Ports ---
             { title: "Minecraft Classic", cat: "Ports", bg: "linear-gradient(135deg, #22c55e, #15803d)", icon: "fa-cube", url: gUrl("classic.minecraft.net") },
             { title: "Eaglercraft 1.8", cat: "Ports", bg: "linear-gradient(135deg, #16a34a, #14532d)", icon: "fa-cubes", url: gUrl("eaglercraft.com") },
             { title: "Super Mario 64", cat: "Ports", bg: "linear-gradient(135deg, #ef4444, #991b1b)", icon: "fa-star", url: gUrl("sm64js.com") },
@@ -1333,8 +1539,6 @@
             { title: "Friday Night Funkin", cat: "Ports", bg: "linear-gradient(135deg, #06b6d4, #ef4444)", icon: "fa-music", url: gUrl("ninja-muffin24.itch.io", "/funkin") },
             { title: "Among Us Web", cat: "Ports", bg: "linear-gradient(135deg, #dc2626, #1e293b)", icon: "fa-user-astronaut", url: gUrl("amongusplay.online") },
             { title: "BitLife", cat: "Ports", bg: "linear-gradient(135deg, #f59e0b, #b45309)", icon: "fa-baby", url: gUrl("bitlifeonline.github.io") },
-
-            // --- Existing Action ---
             { title: "OvO", cat: "Action", bg: "linear-gradient(135deg, #f8fafc, #cbd5e1)", darkIcon: true, icon: "fa-person-running", url: gUrl("dedragames.com", "/games/ovo/1.4.4/") },
             { title: "OvO 2", cat: "Action", bg: "linear-gradient(135deg, #e2e8f0, #94a3b8)", darkIcon: true, icon: "fa-2", url: gUrl("dedragames.com", "/games/ovo2/") },
             { title: "OvO 3 Dimensions", cat: "Action", bg: "linear-gradient(135deg, #34d399, #059669)", icon: "fa-cube", url: gUrl("dedragames.com", "/games/ovo3d/") },
@@ -1345,24 +1549,18 @@
             { title: "Stickman Hook", cat: "Action", bg: "linear-gradient(135deg, #38bdf8, #0284c7)", icon: "fa-person-falling", url: gUrl("stickmanhook.org") },
             { title: "Retro Bowl", cat: "Action", bg: "linear-gradient(135deg, #16a34a, #065f46)", icon: "fa-football", url: gUrl("retrobowl.me") },
             { title: "Vex 7", cat: "Action", bg: "linear-gradient(135deg, #f43f5e, #881337)", icon: "fa-person-hiking", url: gUrl("vex7.io") },
-
-            // --- Existing Driving ---
             { title: "Drive Mad", cat: "Driving", bg: "linear-gradient(135deg, #f97316, #c2410c)", icon: "fa-truck-monster", url: gUrl("drivemad.me") },
             { title: "Drift Hunters", cat: "Driving", bg: "linear-gradient(135deg, #ef4444, #7f1d1d)", icon: "fa-car-burst", url: gUrl("drifthunters.io") },
             { title: "Moto X3M", cat: "Driving", bg: "linear-gradient(135deg, #eab308, #a16207)", icon: "fa-motorcycle", url: gUrl("motox3m.io") },
             { title: "Slow Roads", cat: "Driving", bg: "linear-gradient(135deg, #10b981, #065f46)", icon: "fa-car", url: gUrl("slowroads.io") },
             { title: "PolyTrack", cat: "Driving", bg: "linear-gradient(135deg, #3b82f6, #1e3a8a)", icon: "fa-flag-checkered", url: gUrl("kodub.com", "/apps/polytrack") },
             { title: "Madalin Stunt Cars 2", cat: "Driving", bg: "linear-gradient(135deg, #8b5cf6, #4c1d95)", icon: "fa-gauge-high", url: gUrl("madalinstuntcars2.io") },
-
-            // --- Existing Arcade ---
             { title: "Flappy Bird", cat: "Arcade", bg: "linear-gradient(135deg, #38bdf8, #0284c7)", icon: "fa-dove", url: gUrl("flappybird.io") },
             { title: "Chrome Dino", cat: "Arcade", bg: "linear-gradient(135deg, #64748b, #334155)", icon: "fa-dragon", url: gUrl("chromedino.com") },
             { title: "Cookie Clicker", cat: "Arcade", bg: "linear-gradient(135deg, #d97706, #78350f)", icon: "fa-cookie-bite", url: gUrl("orteil.dashnet.org", "/cookieclicker/") },
             { title: "Doodle Jump", cat: "Arcade", bg: "linear-gradient(135deg, #84cc16, #4d7c0f)", icon: "fa-arrow-up", url: gUrl("doodlejump.io") },
             { title: "Pacman", cat: "Arcade", bg: "linear-gradient(135deg, #facc15, #ca8a04)", icon: "fa-ghost", url: gUrl("masonicgit.github.io", "/pacman/") },
             { title: "Crossy Road", cat: "Arcade", bg: "linear-gradient(135deg, #22d3ee, #0891b2)", icon: "fa-road", url: gUrl("crossyroad.org") },
-
-            // --- Existing Puzzle ---
             { title: "2048", cat: "Puzzle", bg: "linear-gradient(135deg, #fb923c, #ea580c)", icon: "fa-table-cells", url: gUrl("play2048.co") },
             { title: "Block Blast", cat: "Puzzle", bg: "linear-gradient(135deg, #3b82f6, #1d4ed8)", icon: "fa-cubes", url: gUrl("blockblast.org") },
             { title: "Tetris", cat: "Puzzle", bg: "linear-gradient(135deg, #a855f7, #6b21a8)", icon: "fa-shapes", url: gUrl("chvin.github.io", "/react-tetris/") },
@@ -1370,8 +1568,6 @@
             { title: "Minesweeper", cat: "Puzzle", bg: "linear-gradient(135deg, #f43f5e, #9f1239)", icon: "fa-bomb", url: gUrl("minesweeper.online") },
             { title: "Little Alchemy 2", cat: "Puzzle", bg: "linear-gradient(135deg, #6366f1, #312e81)", icon: "fa-flask", url: gUrl("littlealchemy2.com") },
             { title: "Chess", cat: "Puzzle", bg: "linear-gradient(135deg, #475569, #0f172a)", icon: "fa-chess-knight", url: gUrl("chess.com", "/play/computer") },
-
-            // --- Existing Multiplayer ---
             { title: "1v1.LOL", cat: "Multiplayer", bg: "linear-gradient(135deg, #2563eb, #1e3a8a)", icon: "fa-shield-halved", url: gUrl("1v1.lol") },
             { title: "Krunker.io", cat: "Multiplayer", bg: "linear-gradient(135deg, #ef4444, #7f1d1d)", icon: "fa-crosshairs", url: gUrl("krunker.io") },
             { title: "Paper.io 2", cat: "Multiplayer", bg: "linear-gradient(135deg, #8b5cf6, #4c1d95)", icon: "fa-square", url: gUrl("paper-io.com") },
@@ -1486,6 +1682,7 @@
                     ["Raze 3", "raze3.io", "fa-jet-fighter"], ["Strike Force Heroes", "strikeforceheroes.io", "fa-gun"],
                     ["Strike Force Heroes 2", "strikeforceheroes2.io", "fa-gun"], ["Plazma Burst 2", "plazmaburst2.io", "fa-gun"]
                 ],
+
                 Driving: [
                     ["Drift Boss", "driftboss.io", "fa-car-side"], ["Eggy Car", "eggycar.io", "fa-egg"],
                     ["Moto X3M 2", "motox3m2.io", "fa-motorcycle"], ["Moto X3M 3", "motox3m3.io", "fa-motorcycle"],
@@ -1508,6 +1705,7 @@
                     ["Earn to Die", "earntodie.io", "fa-truck-monster"], ["Earn to Die 2", "earntodie2.io", "fa-truck-monster"],
                     ["Happy Wheels", "happywheels.io", "fa-wheelchair"], ["Free Rider Jumps", "freeriderjumps.io", "fa-bicycle"]
                 ],
+
                 Arcade: [
                     ["Bit Planes", "bitplanes.io", "fa-plane"], ["Burrito Bison", "burritobison.io", "fa-pepper-hot"],
                     ["Cluster Rush", "clusterrush.io", "fa-truck"], ["Crazy Cattle 3D", "crazycattle3d.io", "fa-cow"],
@@ -1570,6 +1768,7 @@
                     ["osu!", "osuweb.io", "fa-circle-dot"], ["Neon Swing", "neonswing.io", "fa-bolt"],
                     ["Superhotline Miami", "superhotlinemiami.io", "fa-gun"], ["100 Player Pong", "100playerpong.io", "fa-table-tennis-paddle-ball"]
                 ],
+
                 Puzzle: [
                     ["Bloxorz", "bloxorz.io", "fa-cube"], ["Bloons TD", "bloonstd.io", "fa-bullseye"],
                     ["Bloons TD 2", "bloonstd2.io", "fa-bullseye"], ["Bloons TD 3", "bloonstd3.io", "fa-bullseye"],
@@ -1673,21 +1872,40 @@
 
         function switchMainMode(mode) {
             const gamesView = document.getElementById("games-view");
+            const chatView = document.getElementById("chat-view");
             const btnBrowser = document.getElementById("nav-btn-browser");
             const btnGames = document.getElementById("nav-btn-games");
+            const btnChat = document.getElementById("nav-btn-chat");
+
+            if (typeof hubPollTimer !== "undefined" && hubPollTimer) {
+                clearInterval(hubPollTimer);
+                hubPollTimer = null;
+            }
+
+            btnBrowser.classList.remove("active");
+            btnGames.classList.remove("active");
+            btnChat?.classList.remove("active");
+            home.style.display = "none";
+            view.style.display = "none";
+            gamesView.style.display = "none";
+            if (chatView) chatView.style.display = "none";
 
             if (mode === "games") {
-                btnBrowser.classList.remove("active");
                 btnGames.classList.add("active");
-                home.style.display = "none";
-                view.style.display = "none";
                 gamesView.style.display = "block";
                 statusEl.textContent = "Moss Games · " + mossGames.length + " Games & Web Ports";
                 renderGames();
+            } else if (mode === "chat") {
+                btnChat?.classList.add("active");
+                if (chatView) chatView.style.display = "grid";
+                statusEl.textContent = "Moss Community Hub · Servers, DMs & Voice";
+                if (typeof getChatUser === "function") {
+                    document.getElementById("discord-nickname").value = getChatUser();
+                    refreshHub();
+                    hubPollTimer = setInterval(refreshHub, 2000);
+                }
             } else {
-                btnGames.classList.remove("active");
                 btnBrowser.classList.add("active");
-                gamesView.style.display = "none";
                 closeGamePlayer();
                 const tab = getActiveTab();
                 if (tab && tab.url) {
