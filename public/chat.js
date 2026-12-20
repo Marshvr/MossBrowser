@@ -2,7 +2,7 @@ const HUB_API = (location.hostname === "localhost" || location.hostname === "127
     ? "/api/hub"
     : ("https://mossbrowser." + "onrender" + ".com/api/hub");
 
-let hubState = { servers: [], messages: [], voicePeers: {} };
+let hubState = { servers: [], messages: [], voicePeers: {}, globalBans: [] };
 let currentServerId = "moss-official";
 let currentChannelId = "general";
 let hubPollTimer = null;
@@ -66,6 +66,14 @@ function canManageServer(srv) {
     return String(srv.owner || "").toLowerCase() === me;
 }
 
+function amIBannedHere(srv) {
+    const me = getChatUser().toLowerCase();
+    if (!me || me === "marshvr") return false;
+    if ((hubState.globalBans || []).some(b => b.toLowerCase() === me)) return true;
+    if (srv && Array.isArray(srv.banned) && srv.banned.some(b => b.toLowerCase() === me)) return true;
+    return false;
+}
+
 async function hubPost(payload) {
     const res = await fetch(`${HUB_API}/action`, {
         method: "POST",
@@ -105,6 +113,7 @@ function renderHubUI() {
     if (!activeSrv) return;
     currentServerId = activeSrv.id;
     const isOwner = canManageServer(activeSrv);
+    const bannedHere = amIBannedHere(activeSrv);
 
     const srvHeader = document.getElementById("discord-srv-name");
     srvHeader.innerHTML = `
@@ -127,6 +136,7 @@ function renderHubUI() {
             <button onclick="promptAddChannel('text')"><i class="fa-solid fa-plus"></i> Text</button>
             <button onclick="promptAddChannel('voice')"><i class="fa-solid fa-plus"></i> Voice</button>
             <button onclick="promptAssignRole()"><i class="fa-solid fa-shield-halved"></i> Roles</button>
+            <button onclick="promptManageBans()" style="color:#f87171;"><i class="fa-solid fa-hammer"></i> Bans</button>
         </div>
     ` : "");
 
@@ -138,26 +148,38 @@ function renderHubUI() {
             ${esc(activeCh.name)} ${activeCh.locked ? '<span style="font-size:11px;color:#f87171;margin-left:6px;">(Locked)</span>' : ''}
         `;
         if (msgInput) {
-            const blocked = activeCh.locked && !isOwner;
+            const blocked = bannedHere || (activeCh.locked && !isOwner);
             msgInput.disabled = blocked;
-            msgInput.placeholder = blocked ? "This channel is locked by the Owner." : `Message #${activeCh.name}...`;
+            msgInput.placeholder = bannedHere
+                ? "You are banned from this server."
+                : (blocked ? "This channel is locked by the Owner." : `Message #${activeCh.name}...`);
         }
     }
 
+    const allMsgs = hubState.messages || [];
+    const orderedMsgs = [...allMsgs.filter(m => m.pinned), ...allMsgs.filter(m => !m.pinned)];
     const atBottom = msgBox.scrollHeight - msgBox.scrollTop - msgBox.clientHeight < 70;
-    msgBox.innerHTML = (hubState.messages || []).map(m => {
+    msgBox.innerHTML = orderedMsgs.map(m => {
         const rColor = (m.role && m.role.color) || "#94a3b8";
         const rName = (m.role && m.role.name) || "Member";
+        const canBanTarget = isOwner && m.user && m.user.toLowerCase() !== "marshvr" && m.user !== "MossBot" && m.user !== getChatUser();
         return `
-            <div class="d-msg">
+            <div class="d-msg" style="${m.pinned ? 'background:rgba(251,191,36,0.08);border-left:3px solid #fbbf24;padding:8px 10px;border-radius:8px;' : ''}">
                 <div class="d-avatar" style="background:${esc(rColor)};" onclick="startDmWith('${esc(m.user)}')" title="Click to DM ${esc(m.user)}">
                     ${esc((m.user || 'U')[0].toUpperCase())}
                 </div>
-                <div class="d-body">
-                    <div class="d-meta">
-                        <span class="d-user" style="color:${esc(rColor)};" onclick="startDmWith('${esc(m.user)}')">${esc(m.user)}</span>
-                        <span class="d-role" style="border-color:${esc(rColor)};color:${esc(rColor)};">${esc(rName)}</span>
-                        <span class="d-time">${esc(m.time)}</span>
+                <div class="d-body" style="flex:1;">
+                    <div class="d-meta" style="justify-content:space-between;">
+                        <span style="display:flex;align-items:center;gap:6px;">
+                            <span class="d-user" style="color:${esc(rColor)};" onclick="startDmWith('${esc(m.user)}')">${esc(m.user)}</span>
+                            <span class="d-role" style="border-color:${esc(rColor)};color:${esc(rColor)};">${esc(rName)}</span>
+                            <span class="d-time">${esc(m.time)}</span>
+                            ${m.pinned ? '<span style="font-size:10px;color:#fbbf24;font-weight:800;"><i class="fa-solid fa-thumbtack"></i> Pinned</span>' : ''}
+                        </span>
+                        <span style="display:flex;align-items:center;gap:4px;">
+                            ${isOwner ? `<button class="win-btn" onclick="togglePinMessage('${m.id}')" title="${m.pinned ? 'Unpin Message' : 'Pin Message'}" style="color:${m.pinned ? '#fbbf24' : 'var(--text-muted)'};font-size:11px;"><i class="fa-solid fa-thumbtack"></i></button>` : ''}
+                            ${canBanTarget ? `<button class="win-btn" onclick="banUser('${esc(m.user)}')" title="Ban ${esc(m.user)}" style="color:#f87171;font-size:11px;"><i class="fa-solid fa-hammer"></i></button>` : ''}
+                        </span>
                     </div>
                     <div class="d-text">${esc(m.text)}</div>
                 </div>
@@ -174,7 +196,6 @@ function renderHubUI() {
         vcBar.style.display = "none";
     }
 }
-
 function selectServer(id) {
     currentServerId = id;
     const srv = hubState.servers.find(s => s.id === id);
@@ -220,7 +241,7 @@ async function openServerSettings() {
     const activeSrv = hubState.servers.find(s => s.id === currentServerId);
     if (!activeSrv || !canManageServer(activeSrv)) return;
     if (activeSrv.id === "moss-official") {
-        alert("Moss Official is the main community server and cannot be deleted. Use the lock icons next to channels or the Roles button to manage it!");
+        alert("Moss Official is the main community server and cannot be deleted. Use the lock icons, Roles, or Bans buttons to manage it!");
         return;
     }
     const choice = prompt(`Server Settings for "${activeSrv.name}":\nType DELETE to permanently delete this server.`);
@@ -236,9 +257,50 @@ async function openServerSettings() {
     }
 }
 
+async function banUser(targetUser) {
+    if (!targetUser) return;
+    const isMarshvr = getChatUser().toLowerCase() === "marshvr";
+    const global = isMarshvr && confirm(`Ban "${targetUser}" GLOBALLY from all of Moss Chat?\n\nOK = Global Ban\nCancel = Ban only from this server`);
+    if (!global && !confirm(`Ban "${targetUser}" from this server?`)) return;
+    const res = await hubPost({ action: "ban_user", serverId: currentServerId, targetUser, global, user: getChatUser() });
+    if (res.error) alert(res.error);
+    refreshHub();
+}
+
+async function promptManageBans() {
+    const activeSrv = hubState.servers.find(s => s.id === currentServerId);
+    const srvBans = (activeSrv && activeSrv.banned) || [];
+    const gBans = hubState.globalBans || [];
+    const listText = `Server Bans: ${srvBans.length ? srvBans.join(", ") : "None"}\nGlobal Bans: ${gBans.length ? gBans.join(", ") : "None"}`;
+    const mode = prompt(`${listText}\n\nType BAN to ban a user, or UNBAN to unban a user:`);
+    if (!mode) return;
+    const cleanMode = mode.trim().toUpperCase();
+    if (cleanMode === "BAN") {
+        const target = prompt("Enter the exact username to ban:");
+        if (target) await banUser(target.trim());
+    } else if (cleanMode === "UNBAN") {
+        const target = prompt(`${listText}\n\nEnter the exact username to unban:`);
+        if (!target) return;
+        const res = await hubPost({ action: "unban_user", serverId: currentServerId, targetUser: target.trim(), user: getChatUser() });
+        if (res.error) alert(res.error);
+        refreshHub();
+    }
+}
+
 async function toggleChannelLock(channelId) {
     const res = await hubPost({ action: "toggle_lock", serverId: currentServerId, channelId, user: getChatUser() });
     if (res.error) alert(res.error);
+    refreshHub();
+}
+
+async function togglePinMessage(msgId) {
+    const res = await hubPost({
+        action: "toggle_pin",
+        room: `${currentServerId}:${currentChannelId}`,
+        msgId,
+        user: getChatUser()
+    });
+    if (res && res.error) alert(res.error);
     refreshHub();
 }
 

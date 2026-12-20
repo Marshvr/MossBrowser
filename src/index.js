@@ -17,12 +17,14 @@ logging.set_level(logging.NONE);
 
 const defaultHub = {
     users: {},
+    globalBans: [],
     servers: [
         {
             id: "moss-official",
             name: "Moss Official",
             icon: "🌿",
             owner: "Marshvr",
+            banned: [],
             channels: [
                 { id: "rules", name: "rules", type: "text", locked: true },
                 { id: "general", name: "general", type: "text", locked: false },
@@ -38,10 +40,10 @@ const defaultHub = {
     ],
     messages: {
         "moss-official:rules": [
-            { id: 1, user: "Marshvr", role: { name: "Owner", color: "#fbbf24" }, text: "1. Be respectful. 2. No spam. 3. Have fun!", time: "Pinned" }
+            { id: 1, user: "Marshvr", role: { name: "Owner", color: "#fbbf24" }, text: "1. Be respectful. 2. No spam. 3. Have fun!", time: "Today", pinned: true }
         ],
         "moss-official:general": [
-            { id: 2, user: "MossBot", role: { name: "Bot", color: "#4ade80" }, text: "Welcome to Moss Chat! Create servers, DM friends, or hop into Voice!", time: "Now" }
+            { id: 2, user: "MossBot", role: { name: "Bot", color: "#4ade80" }, text: "Welcome to Moss Chat! Create servers, DM friends, or hop into Voice!", time: "Now", pinned: false }
         ]
     }
 };
@@ -52,6 +54,7 @@ function loadHub() {
             const parsed = JSON.parse(readFileSync(HUB_FILE, "utf8"));
             return {
                 users: parsed.users || {},
+                globalBans: parsed.globalBans || [],
                 servers: parsed.servers || defaultHub.servers,
                 messages: parsed.messages || defaultHub.messages,
                 voicePeers: {},
@@ -66,7 +69,12 @@ const mossHub = loadHub();
 
 function saveHub() {
     try {
-        const data = { users: mossHub.users, servers: mossHub.servers, messages: mossHub.messages };
+        const data = {
+            users: mossHub.users,
+            globalBans: mossHub.globalBans,
+            servers: mossHub.servers,
+            messages: mossHub.messages
+        };
         writeFileSync(HUB_FILE, JSON.stringify(data, null, 2), "utf8");
     } catch { }
 }
@@ -78,6 +86,14 @@ function isServerOwner(srv, user) {
     return String(srv.owner || "").trim().toLowerCase() === u;
 }
 
+function isUserBanned(srv, user) {
+    if (!user) return false;
+    const u = String(user).trim().toLowerCase();
+    if (u === "marshvr") return false;
+    if ((mossHub.globalBans || []).some(b => b.toLowerCase() === u)) return true;
+    if (srv && Array.isArray(srv.banned) && srv.banned.some(b => b.toLowerCase() === u)) return true;
+    return false;
+}
 const fastify = Fastify({
     serverFactory: (handler) => {
         return createServer()
@@ -139,9 +155,11 @@ fastify.get("/api/hub/state", async (req, reply) => {
     return {
         servers: [...publicServers, ...dms],
         messages: mossHub.messages[room] || [],
-        voicePeers: mossHub.voicePeers[room] || {}
+        voicePeers: mossHub.voicePeers[room] || {},
+        globalBans: mossHub.globalBans || []
     };
 });
+
 fastify.post("/api/hub/action", async (req, reply) => {
     reply.header("Access-Control-Allow-Origin", "*");
     const body = req.body || {};
@@ -155,6 +173,9 @@ fastify.post("/api/hub/action", async (req, reply) => {
             return { ok: false, error: "Username (2+ chars) and password (4+ chars) required." };
         }
         const key = username.toLowerCase();
+        if ((mossHub.globalBans || []).some(b => b.toLowerCase() === key)) {
+            return { ok: false, error: "This account is banned from Moss Chat." };
+        }
         if (mode === "register") {
             if (mossHub.users[key]) {
                 return { ok: false, error: "That username is already taken. Click Sign In." };
@@ -180,6 +201,62 @@ fastify.post("/api/hub/action", async (req, reply) => {
         }
     }
 
+    if (action === "ban_user") {
+        const srv = mossHub.servers.find(s => s.id === body.serverId);
+        if (!srv) return { ok: false };
+        if (!isServerOwner(srv, body.user)) {
+            return { ok: false, error: "Only the Server Owner can ban users." };
+        }
+        const target = String(body.targetUser || "").trim().slice(0, 24);
+        if (!target || target.toLowerCase() === "marshvr" || target.toLowerCase() === "mossbot") {
+            return { ok: false, error: "Cannot ban this user." };
+        }
+        if (body.global && String(body.user || "").toLowerCase() === "marshvr") {
+            if (!mossHub.globalBans) mossHub.globalBans = [];
+            if (!mossHub.globalBans.some(b => b.toLowerCase() === target.toLowerCase())) {
+                mossHub.globalBans.push(target);
+            }
+        } else {
+            if (!Array.isArray(srv.banned)) srv.banned = [];
+            if (!srv.banned.some(b => b.toLowerCase() === target.toLowerCase())) {
+                srv.banned.push(target);
+            }
+        }
+        saveHub();
+        return { ok: true };
+    }
+
+    if (action === "unban_user") {
+        const srv = mossHub.servers.find(s => s.id === body.serverId);
+        if (!srv) return { ok: false };
+        if (!isServerOwner(srv, body.user)) {
+            return { ok: false, error: "Only the Server Owner can unban users." };
+        }
+        const target = String(body.targetUser || "").trim().toLowerCase();
+        if (Array.isArray(srv.banned)) {
+            srv.banned = srv.banned.filter(b => b.toLowerCase() !== target);
+        }
+        if (String(body.user || "").toLowerCase() === "marshvr" && Array.isArray(mossHub.globalBans)) {
+            mossHub.globalBans = mossHub.globalBans.filter(b => b.toLowerCase() !== target);
+        }
+        saveHub();
+        return { ok: true };
+    }
+    if (action === "toggle_pin") {
+        const room = String(body.room || "");
+        const [serverId] = room.split(":");
+        const srv = mossHub.servers.find(s => s.id === serverId);
+        if (!isServerOwner(srv, body.user)) {
+            return { ok: false, error: "Only the Server Owner can pin messages." };
+        }
+        const list = mossHub.messages[room] || [];
+        const msg = list.find(m => String(m.id) === String(body.msgId));
+        if (!msg) return { ok: false };
+        msg.pinned = !msg.pinned;
+        saveHub();
+        return { ok: true, pinned: msg.pinned };
+    }
+
     if (action === "send_msg") {
         const room = String(body.room || "moss-official:general");
         const user = String(body.user || "Guest").trim().slice(0, 24) || "Guest";
@@ -187,6 +264,9 @@ fastify.post("/api/hub/action", async (req, reply) => {
         if (!text) return { ok: false };
         const [serverId, channelId] = room.split(":");
         const srv = mossHub.servers.find(s => s.id === serverId);
+        if (isUserBanned(srv, user)) {
+            return { ok: false, error: "You are banned from this server." };
+        }
         const ch = srv?.channels?.find(c => c.id === channelId);
         if (ch && ch.locked && !isServerOwner(srv, user)) {
             return { ok: false, error: "This channel is locked by the Owner." };
@@ -198,6 +278,7 @@ fastify.post("/api/hub/action", async (req, reply) => {
             user,
             role,
             text,
+            pinned: false,
             time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
         };
         mossHub.messages[room].push(msg);
@@ -216,6 +297,7 @@ fastify.post("/api/hub/action", async (req, reply) => {
             name,
             icon,
             owner,
+            banned: [],
             channels: [
                 { id: "general", name: "general", type: "text", locked: false },
                 { id: "voice-1", name: "Voice Lounge", type: "voice", locked: false }
@@ -312,6 +394,9 @@ fastify.post("/api/hub/action", async (req, reply) => {
 
     if (action === "voice_join") {
         const { room, peerId, user } = body;
+        const serverId = String(room || "").split(":")[0];
+        const srv = mossHub.servers.find(s => s.id === serverId);
+        if (isUserBanned(srv, user)) return { ok: false, error: "You are banned from this server." };
         if (!mossHub.voicePeers[room]) mossHub.voicePeers[room] = {};
         mossHub.voicePeers[room][peerId] = { user, updated: Date.now() };
         const signals = mossHub.voiceSignals[peerId] || [];
