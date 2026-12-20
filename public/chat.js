@@ -37,9 +37,13 @@ async function submitChatAuth(mode) {
     const errEl = document.getElementById("auth-error");
     const username = (uInput?.value || "").trim();
     const password = pInput?.value || "";
+    let ownerCode = "";
+    if (mode === "register" && username.toLowerCase() === "marshvr") {
+        ownerCode = prompt("Enter the Owner Reserve Code to claim Marshvr:") || "";
+    }
     errEl.textContent = "Connecting...";
     try {
-        const res = await hubPost({ action: "auth", mode, username, password });
+        const res = await hubPost({ action: "auth", mode, username, password, ownerCode });
         if (!res.ok) {
             errEl.textContent = res.error || "Login failed.";
             return;

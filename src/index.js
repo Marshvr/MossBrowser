@@ -1,5 +1,6 @@
 import { createServer } from "node:http";
 import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { server as wisp, logging } from "@mercuryworkshop/wisp-js/server";
 import Fastify from "fastify";
@@ -10,7 +11,22 @@ import { epoxyPath } from "@mercuryworkshop/epoxy-transport";
 import { libcurlPath } from "@mercuryworkshop/libcurl-transport";
 
 const publicPath = fileURLToPath(new URL("../public/", import.meta.url));
+const USERS_FILE = fileURLToPath(new URL("../moss-users.json", import.meta.url));
+const OWNER_RESERVE_CODE = "MOSS2026";
 logging.set_level(logging.NONE);
+
+function loadUsers() {
+  try {
+    if (existsSync(USERS_FILE)) return JSON.parse(readFileSync(USERS_FILE, "utf8"));
+  } catch { }
+  return {};
+}
+
+function saveUsers(usersObj) {
+  try {
+    writeFileSync(USERS_FILE, JSON.stringify(usersObj, null, 2), "utf8");
+  } catch { }
+}
 
 const fastify = Fastify({
   serverFactory: (handler) => {
@@ -58,7 +74,7 @@ fastify.get("/api/online", (req, reply) => {
 });
 
 const mossHub = {
-  users: {},
+  users: loadUsers(),
   servers: [
     {
       id: "moss-official",
@@ -119,11 +135,18 @@ fastify.post("/api/hub/action", async (req, reply) => {
     }
     const key = username.toLowerCase();
     if (mode === "register") {
-      if (mossHub.users[key]) return { ok: false, error: "Username already taken. Click Sign In." };
+      if (mossHub.users[key]) {
+        return { ok: false, error: "That username is already taken. Click Sign In." };
+      }
+      if (key === "marshvr" && body.ownerCode !== OWNER_RESERVE_CODE) {
+        return { ok: false, error: "The username 'Marshvr' is reserved for the Owner." };
+      }
       const salt = randomBytes(16).toString("hex");
       const hash = scryptSync(password, salt, 64).toString("hex");
-      mossHub.users[key] = { username, salt, hash };
-      return { ok: true, username };
+      const finalName = key === "marshvr" ? "Marshvr" : username;
+      mossHub.users[key] = { username: finalName, salt, hash };
+      saveUsers(mossHub.users);
+      return { ok: true, username: finalName };
     } else {
       const record = mossHub.users[key];
       if (!record) return { ok: false, error: "Account not found. Click Create Account first." };
@@ -143,7 +166,7 @@ fastify.post("/api/hub/action", async (req, reply) => {
     if (!text) return { ok: false };
     const serverId = room.split(":")[0];
     const srv = mossHub.servers.find(s => s.id === serverId);
-    const role = (srv && srv.roles && srv.roles[user]) || (user === "Marshvr" ? { name: "Owner", color: "#fbbf24" } : { name: "Member", color: "#94a3b8" });
+    const role = (srv && srv.roles && srv.roles[user]) || (user.toLowerCase() === "marshvr" ? { name: "Owner", color: "#fbbf24" } : { name: "Member", color: "#94a3b8" });
     if (!mossHub.messages[room]) mossHub.messages[room] = [];
     const msg = {
       id: Date.now() + Math.random(),
