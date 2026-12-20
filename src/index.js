@@ -11,39 +11,82 @@ import { epoxyPath } from "@mercuryworkshop/epoxy-transport";
 import { libcurlPath } from "@mercuryworkshop/libcurl-transport";
 
 const publicPath = fileURLToPath(new URL("../public/", import.meta.url));
-const USERS_FILE = fileURLToPath(new URL("../moss-users.json", import.meta.url));
+const HUB_FILE = fileURLToPath(new URL("../moss-hub.json", import.meta.url));
 const OWNER_RESERVE_CODE = "MOSS2026";
 logging.set_level(logging.NONE);
 
-function loadUsers() {
-  try {
-    if (existsSync(USERS_FILE)) return JSON.parse(readFileSync(USERS_FILE, "utf8"));
-  } catch { }
-  return {};
+const defaultHub = {
+    users: {},
+    servers: [
+        {
+            id: "moss-official",
+            name: "Moss Official",
+            icon: "🌿",
+            owner: "Marshvr",
+            channels: [
+                { id: "rules", name: "rules", type: "text" },
+                { id: "general", name: "general", type: "text" },
+                { id: "games", name: "games", type: "text" },
+                { id: "links", name: "links", type: "text" },
+                { id: "lounge-vc", name: "General Voice", type: "voice" }
+            ],
+            roles: {
+                Marshvr: { name: "Owner", color: "#fbbf24" },
+                MossBot: { name: "Bot", color: "#4ade80" }
+            }
+        }
+    ],
+    messages: {
+        "moss-official:rules": [
+            { id: 1, user: "Marshvr", role: { name: "Owner", color: "#fbbf24" }, text: "1. Be respectful. 2. No spam. 3. Have fun!", time: "Pinned" }
+        ],
+        "moss-official:general": [
+            { id: 2, user: "MossBot", role: { name: "Bot", color: "#4ade80" }, text: "Welcome to Moss Chat! Create servers, DM friends, or hop into Voice!", time: "Now" }
+        ]
+    }
+};
+
+function loadHub() {
+    try {
+        if (existsSync(HUB_FILE)) {
+            const parsed = JSON.parse(readFileSync(HUB_FILE, "utf8"));
+            return {
+                users: parsed.users || {},
+                servers: parsed.servers || defaultHub.servers,
+                messages: parsed.messages || defaultHub.messages,
+                voicePeers: {},
+                voiceSignals: {}
+            };
+        }
+    } catch { }
+    return { ...defaultHub, voicePeers: {}, voiceSignals: {} };
 }
 
-function saveUsers(usersObj) {
-  try {
-    writeFileSync(USERS_FILE, JSON.stringify(usersObj, null, 2), "utf8");
-  } catch { }
+const mossHub = loadHub();
+
+function saveHub() {
+    try {
+        const data = { users: mossHub.users, servers: mossHub.servers, messages: mossHub.messages };
+        writeFileSync(HUB_FILE, JSON.stringify(data, null, 2), "utf8");
+    } catch { }
 }
 
 const fastify = Fastify({
-  serverFactory: (handler) => {
-    return createServer()
-      .on("request", (req, res) => {
-        res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
-        res.setHeader("Cross-Origin-Embedder-Policy", "require-corp");
-        handler(req, res);
-      })
-      .on("upgrade", (req, socket, head) => {
-        if (req.url.endsWith("/wisp/")) {
-          wisp.routeRequest(req, socket, head);
-        } else {
-          socket.end();
-        }
-      });
-  },
+    serverFactory: (handler) => {
+        return createServer()
+            .on("request", (req, res) => {
+                res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
+                res.setHeader("Cross-Origin-Embedder-Policy", "require-corp");
+                handler(req, res);
+            })
+            .on("upgrade", (req, socket, head) => {
+                if (req.url.endsWith("/wisp/")) {
+                    wisp.routeRequest(req, socket, head);
+                } else {
+                    socket.end();
+                }
+            });
+    },
 });
 
 fastify.register(fastifyStatic, { root: publicPath, decorateReply: true });
@@ -54,228 +97,204 @@ fastify.register(fastifyStatic, { root: libcurlPath, prefix: "/libcurl/", decora
 
 const onlineClients = new Set();
 fastify.get("/api/online", (req, reply) => {
-  reply.raw.writeHead(200, {
-    "Content-Type": "text/event-stream",
-    "Cache-Control": "no-cache",
-    "Connection": "keep-alive",
-    "Access-Control-Allow-Origin": "*",
-  });
-  onlineClients.add(reply.raw);
-  const broadcast = () => {
-    for (const client of onlineClients) {
-      client.write(`data: ${onlineClients.size}\n\n`);
-    }
-  };
-  broadcast();
-  req.raw.on("close", () => {
-    onlineClients.delete(reply.raw);
+    reply.raw.writeHead(200, {
+        "Content-Type": "text/event-stream",
+        "Cache-Control": "no-cache",
+        "Connection": "keep-alive",
+        "Access-Control-Allow-Origin": "*",
+    });
+    onlineClients.add(reply.raw);
+    const broadcast = () => {
+        for (const client of onlineClients) {
+            client.write(`data: ${onlineClients.size}\n\n`);
+        }
+    };
     broadcast();
-  });
+    req.raw.on("close", () => {
+        onlineClients.delete(reply.raw);
+        broadcast();
+    });
 });
 
-const mossHub = {
-  users: loadUsers(),
-  servers: [
-    {
-      id: "moss-official",
-      name: "Moss Official",
-      icon: "🌿",
-      owner: "Marshvr",
-      channels: [
-        { id: "general", name: "general", type: "text" },
-        { id: "games", name: "games", type: "text" },
-        { id: "links", name: "links", type: "text" },
-        { id: "lounge-vc", name: "General Voice", type: "voice" }
-      ],
-      roles: {
-        Marshvr: { name: "Owner", color: "#fbbf24" },
-        MossBot: { name: "Bot", color: "#4ade80" }
-      }
-    }
-  ],
-  messages: {
-    "moss-official:general": [
-      { id: 1, user: "MossBot", role: { name: "Bot", color: "#4ade80" }, text: "Welcome to Moss Chat! Create servers, DM friends, or hop into Voice!", time: "Now" }
-    ]
-  },
-  voicePeers: {},
-  voiceSignals: {}
-};
-
 fastify.options("/api/hub/*", async (req, reply) => {
-  reply.header("Access-Control-Allow-Origin", "*");
-  reply.header("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-  reply.header("Access-Control-Allow-Headers", "Content-Type");
-  return reply.send();
+    reply.header("Access-Control-Allow-Origin", "*");
+    reply.header("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+    reply.header("Access-Control-Allow-Headers", "Content-Type");
+    return reply.send();
 });
 
 fastify.get("/api/hub/state", async (req, reply) => {
-  reply.header("Access-Control-Allow-Origin", "*");
-  const room = String(req.query.room || "moss-official:general");
-  const user = String(req.query.user || "");
-  const dms = mossHub.servers.filter(s => s.isDm && s.members && s.members.includes(user));
-  const publicServers = mossHub.servers.filter(s => !s.isDm);
-  return {
-    servers: [...publicServers, ...dms],
-    messages: mossHub.messages[room] || [],
-    voicePeers: mossHub.voicePeers[room] || {}
-  };
+    reply.header("Access-Control-Allow-Origin", "*");
+    const room = String(req.query.room || "moss-official:general");
+    const user = String(req.query.user || "");
+    const dms = mossHub.servers.filter(s => s.isDm && s.members && s.members.includes(user));
+    const publicServers = mossHub.servers.filter(s => !s.isDm);
+    return {
+        servers: [...publicServers, ...dms],
+        messages: mossHub.messages[room] || [],
+        voicePeers: mossHub.voicePeers[room] || {}
+    };
 });
 fastify.post("/api/hub/action", async (req, reply) => {
-  reply.header("Access-Control-Allow-Origin", "*");
-  const body = req.body || {};
-  const { action } = body;
+    reply.header("Access-Control-Allow-Origin", "*");
+    const body = req.body || {};
+    const { action } = body;
 
-  if (action === "auth") {
-    const mode = body.mode === "register" ? "register" : "login";
-    const username = String(body.username || "").trim().slice(0, 24);
-    const password = String(body.password || "");
-    if (username.length < 2 || password.length < 4) {
-      return { ok: false, error: "Username (2+ chars) and password (4+ chars) required." };
+    if (action === "auth") {
+        const mode = body.mode === "register" ? "register" : "login";
+        const username = String(body.username || "").trim().slice(0, 24);
+        const password = String(body.password || "");
+        if (username.length < 2 || password.length < 4) {
+            return { ok: false, error: "Username (2+ chars) and password (4+ chars) required." };
+        }
+        const key = username.toLowerCase();
+        if (mode === "register") {
+            if (mossHub.users[key]) {
+                return { ok: false, error: "That username is already taken. Click Sign In." };
+            }
+            if (key === "marshvr" && body.ownerCode !== OWNER_RESERVE_CODE) {
+                return { ok: false, error: "The username 'Marshvr' is reserved for the Owner." };
+            }
+            const salt = randomBytes(16).toString("hex");
+            const hash = scryptSync(password, salt, 64).toString("hex");
+            const finalName = key === "marshvr" ? "Marshvr" : username;
+            mossHub.users[key] = { username: finalName, salt, hash };
+            saveHub();
+            return { ok: true, username: finalName };
+        } else {
+            const record = mossHub.users[key];
+            if (!record) return { ok: false, error: "Account not found. Click Create Account first." };
+            const check = scryptSync(password, record.salt, 64);
+            const stored = Buffer.from(record.hash, "hex");
+            if (!timingSafeEqual(check, stored)) {
+                return { ok: false, error: "Wrong password." };
+            }
+            return { ok: true, username: record.username };
+        }
     }
-    const key = username.toLowerCase();
-    if (mode === "register") {
-      if (mossHub.users[key]) {
-        return { ok: false, error: "That username is already taken. Click Sign In." };
-      }
-      if (key === "marshvr" && body.ownerCode !== OWNER_RESERVE_CODE) {
-        return { ok: false, error: "The username 'Marshvr' is reserved for the Owner." };
-      }
-      const salt = randomBytes(16).toString("hex");
-      const hash = scryptSync(password, salt, 64).toString("hex");
-      const finalName = key === "marshvr" ? "Marshvr" : username;
-      mossHub.users[key] = { username: finalName, salt, hash };
-      saveUsers(mossHub.users);
-      return { ok: true, username: finalName };
-    } else {
-      const record = mossHub.users[key];
-      if (!record) return { ok: false, error: "Account not found. Click Create Account first." };
-      const check = scryptSync(password, record.salt, 64);
-      const stored = Buffer.from(record.hash, "hex");
-      if (!timingSafeEqual(check, stored)) {
-        return { ok: false, error: "Wrong password." };
-      }
-      return { ok: true, username: record.username };
+
+    if (action === "send_msg") {
+        const room = String(body.room || "moss-official:general");
+        const user = String(body.user || "Guest").trim().slice(0, 24) || "Guest";
+        const text = String(body.text || "").trim().slice(0, 500);
+        if (!text) return { ok: false };
+        const serverId = room.split(":")[0];
+        const srv = mossHub.servers.find(s => s.id === serverId);
+        const role = (srv && srv.roles && srv.roles[user]) || (user.toLowerCase() === "marshvr" ? { name: "Owner", color: "#fbbf24" } : { name: "Member", color: "#94a3b8" });
+        if (!mossHub.messages[room]) mossHub.messages[room] = [];
+        const msg = {
+            id: Date.now() + Math.random(),
+            user,
+            role,
+            text,
+            time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        };
+        mossHub.messages[room].push(msg);
+        if (mossHub.messages[room].length > 150) mossHub.messages[room].shift();
+        saveHub();
+        return { ok: true, msg };
     }
-  }
 
-  if (action === "send_msg") {
-    const room = String(body.room || "moss-official:general");
-    const user = String(body.user || "Guest").trim().slice(0, 24) || "Guest";
-    const text = String(body.text || "").trim().slice(0, 500);
-    if (!text) return { ok: false };
-    const serverId = room.split(":")[0];
-    const srv = mossHub.servers.find(s => s.id === serverId);
-    const role = (srv && srv.roles && srv.roles[user]) || (user.toLowerCase() === "marshvr" ? { name: "Owner", color: "#fbbf24" } : { name: "Member", color: "#94a3b8" });
-    if (!mossHub.messages[room]) mossHub.messages[room] = [];
-    const msg = {
-      id: Date.now() + Math.random(),
-      user,
-      role,
-      text,
-      time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-    };
-    mossHub.messages[room].push(msg);
-    if (mossHub.messages[room].length > 150) mossHub.messages[room].shift();
-    return { ok: true, msg };
-  }
-
-  if (action === "create_server") {
-    const name = String(body.name || "New Server").trim().slice(0, 28);
-    const icon = String(body.icon || "🎮").trim().slice(0, 4);
-    const owner = String(body.user || "Guest").trim().slice(0, 24);
-    const id = "srv-" + Date.now();
-    const srv = {
-      id,
-      name,
-      icon,
-      owner,
-      channels: [
-        { id: "general", name: "general", type: "text" },
-        { id: "voice-1", name: "Voice Lounge", type: "voice" }
-      ],
-      roles: { [owner]: { name: "Owner", color: "#fbbf24" } }
-    };
-    mossHub.servers.push(srv);
-    return { ok: true, server: srv };
-  }
-
-  if (action === "create_channel") {
-    const srv = mossHub.servers.find(s => s.id === body.serverId);
-    if (!srv) return { ok: false };
-    const name = String(body.name || "chat").trim().slice(0, 24);
-    const type = body.type === "voice" ? "voice" : "text";
-    const ch = { id: name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Date.now().toString().slice(-3), name, type };
-    srv.channels.push(ch);
-    return { ok: true, channel: ch };
-  }
-
-  if (action === "set_role") {
-    const srv = mossHub.servers.find(s => s.id === body.serverId);
-    if (!srv) return { ok: false };
-    const targetUser = String(body.targetUser || "").trim().slice(0, 24);
-    const roleName = String(body.roleName || "VIP").trim().slice(0, 18);
-    const roleColor = String(body.roleColor || "#38bdf8").trim().slice(0, 12);
-    if (targetUser) srv.roles[targetUser] = { name: roleName, color: roleColor };
-    return { ok: true };
-  }
-
-  if (action === "open_dm") {
-    const from = String(body.user || "").trim();
-    const to = String(body.targetUser || "").trim();
-    if (!from || !to || from.toLowerCase() === to.toLowerCase()) return { ok: false };
-    const pair = [from, to].sort((a, b) => a.localeCompare(b));
-    const dmId = "dm-" + pair.join("_").toLowerCase().replace(/[^a-z0-9_]/g, "");
-    let dm = mossHub.servers.find(s => s.id === dmId);
-    if (!dm) {
-      dm = {
-        id: dmId,
-        name: pair.join(" & "),
-        icon: "💬",
-        isDm: true,
-        members: pair,
-        channels: [
-          { id: "dm-chat", name: "Private Chat", type: "text" },
-          { id: "dm-call", name: "Private Voice Call", type: "voice" }
-        ],
-        roles: {}
-      };
-      mossHub.servers.push(dm);
+    if (action === "create_server") {
+        const name = String(body.name || "New Server").trim().slice(0, 28);
+        const icon = String(body.icon || "🎮").trim().slice(0, 4);
+        const owner = String(body.user || "Guest").trim().slice(0, 24);
+        const id = "srv-" + Date.now();
+        const srv = {
+            id,
+            name,
+            icon,
+            owner,
+            channels: [
+                { id: "general", name: "general", type: "text" },
+                { id: "voice-1", name: "Voice Lounge", type: "voice" }
+            ],
+            roles: { [owner]: { name: "Owner", color: "#fbbf24" } }
+        };
+        mossHub.servers.push(srv);
+        saveHub();
+        return { ok: true, server: srv };
     }
-    return { ok: true, dm };
-  }
 
-  if (action === "voice_join") {
-    const { room, peerId, user } = body;
-    if (!mossHub.voicePeers[room]) mossHub.voicePeers[room] = {};
-    mossHub.voicePeers[room][peerId] = { user, updated: Date.now() };
-    const signals = mossHub.voiceSignals[peerId] || [];
-    mossHub.voiceSignals[peerId] = [];
-    return { ok: true, peers: mossHub.voicePeers[room], signals };
-  }
+    if (action === "create_channel") {
+        const srv = mossHub.servers.find(s => s.id === body.serverId);
+        if (!srv) return { ok: false };
+        const name = String(body.name || "chat").trim().slice(0, 24);
+        const type = body.type === "voice" ? "voice" : "text";
+        const ch = { id: name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Date.now().toString().slice(-3), name, type };
+        srv.channels.push(ch);
+        saveHub();
+        return { ok: true, channel: ch };
+    }
 
-  if (action === "voice_signal") {
-    const { to, from, fromUser, signal } = body;
-    if (!mossHub.voiceSignals[to]) mossHub.voiceSignals[to] = [];
-    mossHub.voiceSignals[to].push({ from, fromUser, signal });
-    return { ok: true };
-  }
+    if (action === "set_role") {
+        const srv = mossHub.servers.find(s => s.id === body.serverId);
+        if (!srv) return { ok: false };
+        const targetUser = String(body.targetUser || "").trim().slice(0, 24);
+        const roleName = String(body.roleName || "VIP").trim().slice(0, 18);
+        const roleColor = String(body.roleColor || "#38bdf8").trim().slice(0, 12);
+        if (targetUser) srv.roles[targetUser] = { name: roleName, color: roleColor };
+        saveHub();
+        return { ok: true };
+    }
 
-  if (action === "voice_leave") {
-    const { room, peerId } = body;
-    if (mossHub.voicePeers[room]) delete mossHub.voicePeers[room][peerId];
-    delete mossHub.voiceSignals[peerId];
-    return { ok: true };
-  }
+    if (action === "open_dm") {
+        const from = String(body.user || "").trim();
+        const to = String(body.targetUser || "").trim();
+        if (!from || !to || from.toLowerCase() === to.toLowerCase()) return { ok: false };
+        const pair = [from, to].sort((a, b) => a.localeCompare(b));
+        const dmId = "dm-" + pair.join("_").toLowerCase().replace(/[^a-z0-9_]/g, "");
+        let dm = mossHub.servers.find(s => s.id === dmId);
+        if (!dm) {
+            dm = {
+                id: dmId,
+                name: pair.join(" & "),
+                icon: "💬",
+                isDm: true,
+                members: pair,
+                channels: [
+                    { id: "dm-chat", name: "Private Chat", type: "text" },
+                    { id: "dm-call", name: "Private Voice Call", type: "voice" }
+                ],
+                roles: {}
+            };
+            mossHub.servers.push(dm);
+            saveHub();
+        }
+        return { ok: true, dm };
+    }
 
-  return { ok: false };
+    if (action === "voice_join") {
+        const { room, peerId, user } = body;
+        if (!mossHub.voicePeers[room]) mossHub.voicePeers[room] = {};
+        mossHub.voicePeers[room][peerId] = { user, updated: Date.now() };
+        const signals = mossHub.voiceSignals[peerId] || [];
+        mossHub.voiceSignals[peerId] = [];
+        return { ok: true, peers: mossHub.voicePeers[room], signals };
+    }
+
+    if (action === "voice_signal") {
+        const { to, from, fromUser, signal } = body;
+        if (!mossHub.voiceSignals[to]) mossHub.voiceSignals[to] = [];
+        mossHub.voiceSignals[to].push({ from, fromUser, signal });
+        return { ok: true };
+    }
+
+    if (action === "voice_leave") {
+        const { room, peerId } = body;
+        if (mossHub.voicePeers[room]) delete mossHub.voicePeers[room][peerId];
+        delete mossHub.voiceSignals[peerId];
+        return { ok: true };
+    }
+
+    return { ok: false };
 });
 
 const port = parseInt(process.env.PORT || "8080", 10);
 fastify.listen({ port, host: "0.0.0.0" }, (err, address) => {
-  if (err) {
-    console.error(err);
-    process.exit(1);
-  }
-  console.log(`Moss Browser server listening on ${address}`);
+    if (err) {
+        console.error(err);
+        process.exit(1);
+    }
+    console.log(`Moss Browser server listening on ${address}`);
 });
