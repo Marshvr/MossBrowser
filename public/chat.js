@@ -1,18 +1,57 @@
 const HUB_API = (location.hostname === "localhost" || location.hostname === "127.0.0.1" || location.hostname.endsWith(".trycloudflare.com") || location.hostname.endsWith(".onrender.com"))
     ? "/api/hub"
     : ("https://mossbrowser." + "onrender" + ".com/api/hub");
+
 let hubState = { servers: [], messages: [], voicePeers: {} };
 let currentServerId = "moss-official";
 let currentChannelId = "general";
 let hubPollTimer = null;
 
 function getChatUser() {
-    let u = localStorage.getItem("moss_chat_user");
-    if (!u) {
-        u = "User" + Math.floor(100 + Math.random() * 900);
-        localStorage.setItem("moss_chat_user", u);
+    return localStorage.getItem("moss_chat_user") || "";
+}
+
+function logoutChatUser() {
+    localStorage.removeItem("moss_chat_user");
+    if (typeof leaveVoiceCall === "function") leaveVoiceCall();
+    checkChatAuth();
+}
+
+function checkChatAuth() {
+    const user = getChatUser();
+    const gate = document.getElementById("discord-auth-gate");
+    const nickEl = document.getElementById("discord-nickname");
+    if (!gate) return Boolean(user);
+    if (!user) {
+        gate.style.display = "flex";
+        return false;
     }
-    return u;
+    gate.style.display = "none";
+    if (nickEl) nickEl.value = user;
+    return true;
+}
+
+async function submitChatAuth(mode) {
+    const uInput = document.getElementById("auth-username");
+    const pInput = document.getElementById("auth-password");
+    const errEl = document.getElementById("auth-error");
+    const username = (uInput?.value || "").trim();
+    const password = pInput?.value || "";
+    errEl.textContent = "Connecting...";
+    try {
+        const res = await hubPost({ action: "auth", mode, username, password });
+        if (!res.ok) {
+            errEl.textContent = res.error || "Login failed.";
+            return;
+        }
+        localStorage.setItem("moss_chat_user", res.username);
+        errEl.textContent = "";
+        if (pInput) pInput.value = "";
+        checkChatAuth();
+        refreshHub();
+    } catch {
+        errEl.textContent = "Server waking up — try again in 5 seconds.";
+    }
 }
 
 function esc(s) {
@@ -29,6 +68,7 @@ async function hubPost(payload) {
 }
 
 async function refreshHub() {
+    if (!checkChatAuth()) return;
     const user = getChatUser();
     const room = `${currentServerId}:${currentChannelId}`;
     try {
@@ -117,6 +157,7 @@ function selectChannel(id, type) {
 }
 
 async function sendHubMessage() {
+    if (!checkChatAuth()) return;
     const input = document.getElementById("discord-input");
     const text = input.value.trim();
     if (!text) return;
@@ -163,7 +204,7 @@ async function promptAssignRole() {
 }
 
 async function promptNewDM() {
-    const targetUser = prompt("Enter the exact nickname of the person you want to DM:");
+    const targetUser = prompt("Enter the exact username of the person you want to DM:");
     if (targetUser) startDmWith(targetUser);
 }
 

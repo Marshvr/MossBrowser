@@ -1244,7 +1244,23 @@
 
                 <div class="games-grid" id="games-grid"></div>
             </div>
-            <div id="chat-view">
+            <div id="chat-view" style="position:relative;">
+                <div id="discord-auth-gate" style="position:absolute;inset:0;background:rgba(7,13,9,0.95);backdrop-filter:blur(8px);z-index:40;display:flex;align-items:center;justify-content:center;">
+                    <div style="width:320px;background:var(--bg-bar);border:1px solid var(--border);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:12px;box-shadow:0 16px 40px rgba(0,0,0,0.7);">
+                        <div style="font-size:18px;font-weight:900;color:white;display:flex;align-items:center;gap:8px;">
+                            <i class="fa-brands fa-discord" style="color:var(--accent);"></i> Moss Chat Login
+                        </div>
+                        <div style="font-size:12px;color:var(--text-muted);">Sign in or create an account to unlock Servers, DMs, Roles &amp; Voice.</div>
+                        <input id="auth-username" maxlength="24" placeholder="Username (e.g. Marshvr)" style="background:var(--bg-panel);border:1px solid var(--border);border-radius:9px;padding:10px 12px;color:white;font-size:13px;outline:none;">
+                        <input id="auth-password" type="password" placeholder="Password (4+ characters)" onkeydown="if(event.key==='Enter') submitChatAuth('login')" style="background:var(--bg-panel);border:1px solid var(--border);border-radius:9px;padding:10px 12px;color:white;font-size:13px;outline:none;">
+                        <div id="auth-error" style="font-size:12px;color:#f87171;min-height:16px;"></div>
+                        <div style="display:flex;gap:8px;">
+                            <button onclick="submitChatAuth('login')" style="flex:1;background:var(--accent);color:#071b0d;font-weight:800;border:none;border-radius:9px;padding:10px;cursor:pointer;">Sign In</button>
+                            <button onclick="submitChatAuth('register')" style="flex:1;background:var(--bg-panel);color:white;font-weight:700;border:1px solid var(--border);border-radius:9px;padding:10px;cursor:pointer;">Create Account</button>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="discord-rail" id="discord-servers"></div>
                 <div class="discord-sidebar">
                     <div class="discord-srv-header" id="discord-srv-name">Moss Official</div>
@@ -1257,8 +1273,11 @@
                         </div>
                     </div>
                     <div class="discord-user-box">
-                        <span>Nickname (click avatars to DM)</span>
-                        <input id="discord-nickname" maxlength="24" onchange="localStorage.setItem('moss_chat_user', this.value.trim() || 'Guest'); refreshHub();">
+                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                            <span>Logged in as</span>
+                            <button class="win-btn" onclick="logoutChatUser()" style="color:#f87171;font-size:11px;padding:0;">Log Out</button>
+                        </div>
+                        <input id="discord-nickname" readonly>
                     </div>
                 </div>
                 <div class="discord-main">
@@ -1273,6 +1292,7 @@
                     </div>
                 </div>
             </div>
+
 
             <iframe id="browser-view" title="Moss browser content"></iframe>
         </div>

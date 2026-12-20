@@ -1,4 +1,5 @@
 import { createServer } from "node:http";
+import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { server as wisp, logging } from "@mercuryworkshop/wisp-js/server";
 import Fastify from "fastify";
@@ -29,36 +30,12 @@ const fastify = Fastify({
   },
 });
 
-fastify.register(fastifyStatic, {
-  root: publicPath,
-  decorateReply: true,
-});
+fastify.register(fastifyStatic, { root: publicPath, decorateReply: true });
+fastify.register(fastifyStatic, { root: scramjetPath, prefix: "/scram/", decorateReply: false });
+fastify.register(fastifyStatic, { root: baremuxPath, prefix: "/baremux/", decorateReply: false });
+fastify.register(fastifyStatic, { root: epoxyPath, prefix: "/epoxy/", decorateReply: false });
+fastify.register(fastifyStatic, { root: libcurlPath, prefix: "/libcurl/", decorateReply: false });
 
-fastify.register(fastifyStatic, {
-  root: scramjetPath,
-  prefix: "/scram/",
-  decorateReply: false,
-});
-
-fastify.register(fastifyStatic, {
-  root: baremuxPath,
-  prefix: "/baremux/",
-  decorateReply: false,
-});
-
-fastify.register(fastifyStatic, {
-  root: epoxyPath,
-  prefix: "/epoxy/",
-  decorateReply: false,
-});
-
-fastify.register(fastifyStatic, {
-  root: libcurlPath,
-  prefix: "/libcurl/",
-  decorateReply: false,
-});
-
-// --- Online Visitor Counter ---
 const onlineClients = new Set();
 fastify.get("/api/online", (req, reply) => {
   reply.raw.writeHead(200, {
@@ -80,8 +57,8 @@ fastify.get("/api/online", (req, reply) => {
   });
 });
 
-// --- Moss Discord-Style Hub Backend (Servers, Roles, DMs & WebRTC Voice) ---
 const mossHub = {
+  users: {},
   servers: [
     {
       id: "moss-official",
@@ -128,11 +105,36 @@ fastify.get("/api/hub/state", async (req, reply) => {
     voicePeers: mossHub.voicePeers[room] || {}
   };
 });
-
 fastify.post("/api/hub/action", async (req, reply) => {
   reply.header("Access-Control-Allow-Origin", "*");
   const body = req.body || {};
   const { action } = body;
+
+  if (action === "auth") {
+    const mode = body.mode === "register" ? "register" : "login";
+    const username = String(body.username || "").trim().slice(0, 24);
+    const password = String(body.password || "");
+    if (username.length < 2 || password.length < 4) {
+      return { ok: false, error: "Username (2+ chars) and password (4+ chars) required." };
+    }
+    const key = username.toLowerCase();
+    if (mode === "register") {
+      if (mossHub.users[key]) return { ok: false, error: "Username already taken. Click Sign In." };
+      const salt = randomBytes(16).toString("hex");
+      const hash = scryptSync(password, salt, 64).toString("hex");
+      mossHub.users[key] = { username, salt, hash };
+      return { ok: true, username };
+    } else {
+      const record = mossHub.users[key];
+      if (!record) return { ok: false, error: "Account not found. Click Create Account first." };
+      const check = scryptSync(password, record.salt, 64);
+      const stored = Buffer.from(record.hash, "hex");
+      if (!timingSafeEqual(check, stored)) {
+        return { ok: false, error: "Wrong password." };
+      }
+      return { ok: true, username: record.username };
+    }
+  }
 
   if (action === "send_msg") {
     const room = String(body.room || "moss-official:general");
