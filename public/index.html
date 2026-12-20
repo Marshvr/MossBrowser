@@ -1251,8 +1251,10 @@
                             <i class="fa-brands fa-discord" style="color:var(--accent);"></i> Moss Chat Login
                         </div>
                         <div style="font-size:12px;color:var(--text-muted);">Sign in or create an account to unlock Servers, DMs, Roles &amp; Voice.</div>
-                        <input id="auth-username" maxlength="24" placeholder="Username (e.g. Marshvr)" style="background:var(--bg-panel);border:1px solid var(--border);border-radius:9px;padding:10px 12px;color:white;font-size:13px;outline:none;">
+                        <input id="auth-username" maxlength="24" placeholder="Username (e.g. PoopyButt121)" style="background:var(--bg-panel);border:1px solid var(--border);border-radius:9px;padding:10px 12px;color:white;font-size:13px;outline:none;">
                         <input id="auth-password" type="password" placeholder="Password (4+ characters)" onkeydown="if(event.key==='Enter') submitChatAuth('login')" style="background:var(--bg-panel);border:1px solid var(--border);border-radius:9px;padding:10px 12px;color:white;font-size:13px;outline:none;">
+                        <input id="auth-owner-code" type="password" placeholder="Owner Code (only if claiming Marshvr)" style="background:var(--bg-panel);border:1px solid var(--border);border-radius:9px;padding:10px 12px;color:white;font-size:13px;outline:none;">
+
                         <div id="auth-error" style="font-size:12px;color:#f87171;min-height:16px;"></div>
                         <div style="display:flex;gap:8px;">
                             <button onclick="submitChatAuth('login')" style="flex:1;background:var(--accent);color:#071b0d;font-weight:800;border:none;border-radius:9px;padding:10px;cursor:pointer;">Sign In</button>
