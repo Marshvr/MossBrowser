@@ -37,10 +37,7 @@ async function submitChatAuth(mode) {
     const errEl = document.getElementById("auth-error");
     const username = (uInput?.value || "").trim();
     const password = pInput?.value || "";
-    let ownerCode = "";
-    if (mode === "register" && username.toLowerCase() === "marshvr") {
-        ownerCode = prompt("Enter the Owner Reserve Code to claim Marshvr:") || "";
-    }
+    const ownerCode = (document.getElementById("auth-owner-code")?.value || "").trim();
     errEl.textContent = "Connecting...";
     try {
         const res = await hubPost({ action: "auth", mode, username, password, ownerCode });
@@ -62,6 +59,13 @@ function esc(s) {
     return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
 }
 
+function canManageServer(srv) {
+    const me = getChatUser().toLowerCase();
+    if (!srv || !me) return false;
+    if (me === "marshvr") return true;
+    return String(srv.owner || "").toLowerCase() === me;
+}
+
 async function hubPost(payload) {
     const res = await fetch(`${HUB_API}/action`, {
         method: "POST",
@@ -81,11 +85,11 @@ async function refreshHub() {
         renderHubUI();
     } catch (e) { }
 }
-
 function renderHubUI() {
     const srvRail = document.getElementById("discord-servers");
     const chList = document.getElementById("discord-channels");
     const msgBox = document.getElementById("discord-messages");
+    const msgInput = document.getElementById("discord-input");
     if (!srvRail || !chList || !msgBox) return;
 
     srvRail.innerHTML = hubState.servers.map(s => `
@@ -100,20 +104,45 @@ function renderHubUI() {
     const activeSrv = hubState.servers.find(s => s.id === currentServerId) || hubState.servers[0];
     if (!activeSrv) return;
     currentServerId = activeSrv.id;
-    document.getElementById("discord-srv-name").textContent = activeSrv.name;
+    const isOwner = canManageServer(activeSrv);
+
+    const srvHeader = document.getElementById("discord-srv-name");
+    srvHeader.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(activeSrv.name)}</span>
+            ${isOwner && !activeSrv.isDm ? `<button class="win-btn" onclick="openServerSettings()" title="Server Settings"><i class="fa-solid fa-gear"></i></button>` : ""}
+        </div>
+    `;
 
     chList.innerHTML = activeSrv.channels.map(c => `
-        <div class="ch-item ${c.id === currentChannelId ? 'active' : ''}" onclick="selectChannel('${c.id}', '${c.type}')">
-            <i class="fa-solid ${c.type === 'voice' ? 'fa-volume-high' : 'fa-hashtag'}"></i>
-            <span>${esc(c.name)}</span>
+        <div class="ch-item ${c.id === currentChannelId ? 'active' : ''}" onclick="selectChannel('${c.id}', '${c.type}')" style="justify-content:space-between;">
+            <span style="display:flex;align-items:center;gap:8px;overflow:hidden;">
+                <i class="fa-solid ${c.locked ? 'fa-lock' : (c.type === 'voice' ? 'fa-volume-high' : 'fa-hashtag')}" style="${c.locked ? 'color:#f87171;' : ''}"></i>
+                <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(c.name)}</span>
+            </span>
+            ${isOwner ? `<i class="fa-solid ${c.locked ? 'fa-unlock' : 'fa-lock'}" onclick="event.stopPropagation(); toggleChannelLock('${c.id}')" title="${c.locked ? 'Unlock Channel' : 'Lock Channel'}" style="font-size:11px;opacity:0.75;"></i>` : ""}
         </div>
-    `).join("") + `
+    `).join("") + (isOwner && !activeSrv.isDm ? `
         <div class="ch-actions">
             <button onclick="promptAddChannel('text')"><i class="fa-solid fa-plus"></i> Text</button>
             <button onclick="promptAddChannel('voice')"><i class="fa-solid fa-plus"></i> Voice</button>
             <button onclick="promptAssignRole()"><i class="fa-solid fa-shield-halved"></i> Roles</button>
         </div>
-    `;
+    ` : "");
+
+    const activeCh = activeSrv.channels.find(c => c.id === currentChannelId) || activeSrv.channels[0];
+    if (activeCh) {
+        currentChannelId = activeCh.id;
+        document.getElementById("discord-ch-title").innerHTML = `
+            <i class="fa-solid ${activeCh.locked ? 'fa-lock' : (activeCh.type === 'voice' ? 'fa-volume-high' : 'fa-hashtag')}" style="color:${activeCh.locked ? '#f87171' : 'var(--accent)'};"></i>
+            ${esc(activeCh.name)} ${activeCh.locked ? '<span style="font-size:11px;color:#f87171;margin-left:6px;">(Locked)</span>' : ''}
+        `;
+        if (msgInput) {
+            const blocked = activeCh.locked && !isOwner;
+            msgInput.disabled = blocked;
+            msgInput.placeholder = blocked ? "This channel is locked by the Owner." : `Message #${activeCh.name}...`;
+        }
+    }
 
     const atBottom = msgBox.scrollHeight - msgBox.scrollTop - msgBox.clientHeight < 70;
     msgBox.innerHTML = (hubState.messages || []).map(m => {
@@ -155,7 +184,6 @@ function selectServer(id) {
 
 function selectChannel(id, type) {
     currentChannelId = id;
-    document.getElementById("discord-ch-title").innerHTML = `<i class="fa-solid ${type === 'voice' ? 'fa-volume-high' : 'fa-hashtag'}" style="color:var(--accent);"></i> ${esc(id)}`;
     if (type === "voice") joinVoiceCall(`${currentServerId}:${id}`);
     refreshHub();
 }
@@ -166,12 +194,13 @@ async function sendHubMessage() {
     const text = input.value.trim();
     if (!text) return;
     input.value = "";
-    await hubPost({
+    const res = await hubPost({
         action: "send_msg",
         room: `${currentServerId}:${currentChannelId}`,
         user: getChatUser(),
         text
     });
+    if (res && res.error) alert(res.error);
     refreshHub();
 }
 
@@ -187,13 +216,41 @@ async function promptCreateServer() {
     }
 }
 
+async function openServerSettings() {
+    const activeSrv = hubState.servers.find(s => s.id === currentServerId);
+    if (!activeSrv || !canManageServer(activeSrv)) return;
+    if (activeSrv.id === "moss-official") {
+        alert("Moss Official is the main community server and cannot be deleted. Use the lock icons next to channels or the Roles button to manage it!");
+        return;
+    }
+    const choice = prompt(`Server Settings for "${activeSrv.name}":\nType DELETE to permanently delete this server.`);
+    if (choice && choice.trim().toUpperCase() === "DELETE") {
+        const res = await hubPost({ action: "delete_server", serverId: activeSrv.id, user: getChatUser() });
+        if (res.ok) {
+            currentServerId = "moss-official";
+            currentChannelId = "general";
+            refreshHub();
+        } else if (res.error) {
+            alert(res.error);
+        }
+    }
+}
+
+async function toggleChannelLock(channelId) {
+    const res = await hubPost({ action: "toggle_lock", serverId: currentServerId, channelId, user: getChatUser() });
+    if (res.error) alert(res.error);
+    refreshHub();
+}
+
 async function promptAddChannel(type) {
     const name = prompt(`New ${type} channel name:`);
     if (!name) return;
-    const res = await hubPost({ action: "create_channel", serverId: currentServerId, name, type });
+    const res = await hubPost({ action: "create_channel", serverId: currentServerId, name, type, user: getChatUser() });
     if (res.ok && res.channel) {
         currentChannelId = res.channel.id;
         refreshHub();
+    } else if (res.error) {
+        alert(res.error);
     }
 }
 
@@ -203,7 +260,8 @@ async function promptAssignRole() {
     const roleName = prompt("Role title (e.g. Admin, Mod, VIP):", "VIP");
     if (!roleName) return;
     const roleColor = prompt("Role hex color (e.g. #ef4444, #38bdf8, #fbbf24):", "#38bdf8") || "#38bdf8";
-    await hubPost({ action: "set_role", serverId: currentServerId, targetUser, roleName, roleColor });
+    const res = await hubPost({ action: "set_role", serverId: currentServerId, targetUser, roleName, roleColor, user: getChatUser() });
+    if (res.error) alert(res.error);
     refreshHub();
 }
 

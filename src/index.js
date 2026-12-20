@@ -24,11 +24,11 @@ const defaultHub = {
             icon: "🌿",
             owner: "Marshvr",
             channels: [
-                { id: "rules", name: "rules", type: "text" },
-                { id: "general", name: "general", type: "text" },
-                { id: "games", name: "games", type: "text" },
-                { id: "links", name: "links", type: "text" },
-                { id: "lounge-vc", name: "General Voice", type: "voice" }
+                { id: "rules", name: "rules", type: "text", locked: true },
+                { id: "general", name: "general", type: "text", locked: false },
+                { id: "games", name: "games", type: "text", locked: false },
+                { id: "links", name: "links", type: "text", locked: false },
+                { id: "lounge-vc", name: "General Voice", type: "voice", locked: false }
             ],
             roles: {
                 Marshvr: { name: "Owner", color: "#fbbf24" },
@@ -69,6 +69,13 @@ function saveHub() {
         const data = { users: mossHub.users, servers: mossHub.servers, messages: mossHub.messages };
         writeFileSync(HUB_FILE, JSON.stringify(data, null, 2), "utf8");
     } catch { }
+}
+
+function isServerOwner(srv, user) {
+    if (!srv || !user) return false;
+    const u = String(user).trim().toLowerCase();
+    if (u === "marshvr") return true;
+    return String(srv.owner || "").trim().toLowerCase() === u;
 }
 
 const fastify = Fastify({
@@ -178,8 +185,12 @@ fastify.post("/api/hub/action", async (req, reply) => {
         const user = String(body.user || "Guest").trim().slice(0, 24) || "Guest";
         const text = String(body.text || "").trim().slice(0, 500);
         if (!text) return { ok: false };
-        const serverId = room.split(":")[0];
+        const [serverId, channelId] = room.split(":");
         const srv = mossHub.servers.find(s => s.id === serverId);
+        const ch = srv?.channels?.find(c => c.id === channelId);
+        if (ch && ch.locked && !isServerOwner(srv, user)) {
+            return { ok: false, error: "This channel is locked by the Owner." };
+        }
         const role = (srv && srv.roles && srv.roles[user]) || (user.toLowerCase() === "marshvr" ? { name: "Owner", color: "#fbbf24" } : { name: "Member", color: "#94a3b8" });
         if (!mossHub.messages[room]) mossHub.messages[room] = [];
         const msg = {
@@ -206,8 +217,8 @@ fastify.post("/api/hub/action", async (req, reply) => {
             icon,
             owner,
             channels: [
-                { id: "general", name: "general", type: "text" },
-                { id: "voice-1", name: "Voice Lounge", type: "voice" }
+                { id: "general", name: "general", type: "text", locked: false },
+                { id: "voice-1", name: "Voice Lounge", type: "voice", locked: false }
             ],
             roles: { [owner]: { name: "Owner", color: "#fbbf24" } }
         };
@@ -216,20 +227,55 @@ fastify.post("/api/hub/action", async (req, reply) => {
         return { ok: true, server: srv };
     }
 
+    if (action === "delete_server") {
+        const srv = mossHub.servers.find(s => s.id === body.serverId);
+        if (!srv || srv.id === "moss-official" || srv.isDm) {
+            return { ok: false, error: "This server cannot be deleted." };
+        }
+        if (!isServerOwner(srv, body.user)) {
+            return { ok: false, error: "Only the Server Owner can delete this server." };
+        }
+        mossHub.servers = mossHub.servers.filter(s => s.id !== body.serverId);
+        for (const roomKey of Object.keys(mossHub.messages)) {
+            if (roomKey.startsWith(body.serverId + ":")) delete mossHub.messages[roomKey];
+        }
+        saveHub();
+        return { ok: true };
+    }
+
     if (action === "create_channel") {
         const srv = mossHub.servers.find(s => s.id === body.serverId);
         if (!srv) return { ok: false };
+        if (!isServerOwner(srv, body.user)) {
+            return { ok: false, error: "Only the Server Owner can create channels." };
+        }
         const name = String(body.name || "chat").trim().slice(0, 24);
         const type = body.type === "voice" ? "voice" : "text";
-        const ch = { id: name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Date.now().toString().slice(-3), name, type };
+        const ch = { id: name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Date.now().toString().slice(-3), name, type, locked: false };
         srv.channels.push(ch);
         saveHub();
         return { ok: true, channel: ch };
     }
 
+    if (action === "toggle_lock") {
+        const srv = mossHub.servers.find(s => s.id === body.serverId);
+        if (!srv) return { ok: false };
+        if (!isServerOwner(srv, body.user)) {
+            return { ok: false, error: "Only the Server Owner can lock or unlock channels." };
+        }
+        const ch = srv.channels.find(c => c.id === body.channelId);
+        if (!ch) return { ok: false };
+        ch.locked = !ch.locked;
+        saveHub();
+        return { ok: true, locked: ch.locked };
+    }
+
     if (action === "set_role") {
         const srv = mossHub.servers.find(s => s.id === body.serverId);
         if (!srv) return { ok: false };
+        if (!isServerOwner(srv, body.user)) {
+            return { ok: false, error: "Only the Server Owner can assign roles." };
+        }
         const targetUser = String(body.targetUser || "").trim().slice(0, 24);
         const roleName = String(body.roleName || "VIP").trim().slice(0, 18);
         const roleColor = String(body.roleColor || "#38bdf8").trim().slice(0, 12);
@@ -253,8 +299,8 @@ fastify.post("/api/hub/action", async (req, reply) => {
                 isDm: true,
                 members: pair,
                 channels: [
-                    { id: "dm-chat", name: "Private Chat", type: "text" },
-                    { id: "dm-call", name: "Private Voice Call", type: "voice" }
+                    { id: "dm-chat", name: "Private Chat", type: "text", locked: false },
+                    { id: "dm-call", name: "Private Voice Call", type: "voice", locked: false }
                 ],
                 roles: {}
             };
