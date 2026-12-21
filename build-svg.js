@@ -15,7 +15,6 @@ html = html.replace(/<script>([\s\S]*?)<\/script>/g, (match, code) => {
     return `<script><![CDATA[\n${code.replace(/]]>/g, "]]]]><![CDATA[>")}\n]]></script>`;
 });
 
-// Convert HTML void tags and standalone boolean attributes (like readonly) into strict XML
 html = html
     .replace(/\s(readonly|disabled|checked|autofocus|required)(?=[\s/>])/gi, ' $1="$1"')
     .replace(/<meta([^>]*[^/])>/gi, "<meta$1 />")
