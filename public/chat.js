@@ -163,6 +163,12 @@ function renderHubUI() {
         const rColor = (m.role && m.role.color) || "#94a3b8";
         const rName = (m.role && m.role.name) || "Member";
         const canBanTarget = isOwner && m.user && m.user.toLowerCase() !== "marshvr" && m.user !== "MossBot" && m.user !== getChatUser();
+        const canDeleteMsg = isOwner || (m.user && m.user.toLowerCase() === getChatUser().toLowerCase());
+        const isGif = /^\[GIF\]\((https?:\/\/[^\s)]+)\)$/i.exec(m.text || "");
+        const renderedBody = isGif
+            ? `<img src="${esc(isGif[1])}" alt="GIF" style="max-width:240px;max-height:180px;border-radius:10px;margin-top:4px;border:1px solid var(--border);">`
+            : esc(m.text);
+
         return `
             <div class="d-msg" style="${m.pinned ? 'background:rgba(251,191,36,0.08);border-left:3px solid #fbbf24;padding:8px 10px;border-radius:8px;' : ''}">
                 <div class="d-avatar" style="background:${esc(rColor)};" onclick="startDmWith('${esc(m.user)}')" title="Click to DM ${esc(m.user)}">
@@ -178,10 +184,11 @@ function renderHubUI() {
                         </span>
                         <span style="display:flex;align-items:center;gap:4px;">
                             ${isOwner ? `<button class="win-btn" onclick="togglePinMessage('${m.id}')" title="${m.pinned ? 'Unpin Message' : 'Pin Message'}" style="color:${m.pinned ? '#fbbf24' : 'var(--text-muted)'};font-size:11px;"><i class="fa-solid fa-thumbtack"></i></button>` : ''}
+                            ${canDeleteMsg ? `<button class="win-btn" onclick="deleteChatMessage('${m.id}')" title="Delete Message" style="color:#f87171;font-size:11px;"><i class="fa-solid fa-trash"></i></button>` : ''}
                             ${canBanTarget ? `<button class="win-btn" onclick="banUser('${esc(m.user)}')" title="Ban ${esc(m.user)}" style="color:#f87171;font-size:11px;"><i class="fa-solid fa-hammer"></i></button>` : ''}
                         </span>
                     </div>
-                    <div class="d-text">${esc(m.text)}</div>
+                    <div class="d-text">${renderedBody}</div>
                 </div>
             </div>
         `;
@@ -223,6 +230,60 @@ async function sendHubMessage() {
     });
     if (res && res.error) alert(res.error);
     refreshHub();
+}
+
+async function deleteChatMessage(msgId) {
+    const res = await hubPost({
+        action: "delete_msg",
+        room: `${currentServerId}:${currentChannelId}`,
+        msgId,
+        user: getChatUser()
+    });
+    if (res && res.error) alert(res.error);
+    refreshHub();
+}
+
+const MOSS_GIFS = [
+    { label: "GG / Win", url: "https://giphy.com" },
+    { label: "Hype Dance", url: "https://giphy.com" },
+    { label: "Mind Blown", url: "https://giphy.com" },
+    { label: "Cat Typing", url: "https://giphy.com" },
+    { label: "Thumbs Up", url: "https://giphy.com" },
+    { label: "Facepalm", url: "https://giphy.com" }
+];
+
+async function sendGifUrl(url) {
+    if (!checkChatAuth() || !url) return;
+    document.getElementById("gif-picker-pop")?.remove();
+    const res = await hubPost({
+        action: "send_msg",
+        room: `${currentServerId}:${currentChannelId}`,
+        user: getChatUser(),
+        text: `[GIF](${url})`
+    });
+    if (res && res.error) alert(res.error);
+    refreshHub();
+}
+
+function toggleGifPicker() {
+    const existing = document.getElementById("gif-picker-pop");
+    if (existing) { existing.remove(); return; }
+    const chatView = document.getElementById("chat-view");
+    if (!chatView) return;
+    const pop = document.createElement("div");
+    pop.id = "gif-picker-pop";
+    pop.style.cssText = "position:absolute;bottom:64px;right:18px;width:290px;background:var(--bg-bar);border:1px solid var(--border);border-radius:12px;padding:12px;z-index:45;box-shadow:0 12px 30px rgba(0,0,0,0.7);display:flex;flex-direction:column;gap:8px;";
+    pop.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;">
+            <span>Send a GIF</span>
+            <button class="win-btn" onclick="document.getElementById('gif-picker-pop').remove()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:200px;overflow-y:auto;">
+            ${MOSS_GIFS.map(g => `<img src="${g.url}" title="${g.label}" onclick="sendGifUrl('${g.url}')" style="width:100%;height:72px;object-fit:cover;border-radius:8px;cursor:pointer;border:1px solid var(--border);">`).join("")}
+        </div>
+        <button class="cloak-btn" onclick="const u=prompt('Paste any .gif URL:'); if(u) sendGifUrl(u.trim());">Paste Custom GIF URL</button>
+    `;
+    chatView.appendChild(pop);
 }
 
 async function promptCreateServer() {

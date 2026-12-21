@@ -2016,8 +2016,12 @@
         }
 
         function toggleSettings() {
-            document.getElementById("settings-drawer").classList.toggle("open");
+            const drawer = document.getElementById("settings-drawer");
+            if (!drawer) return;
+            drawer.style.zIndex = "1005";
+            drawer.classList.toggle("open");
         }
+
 
         function switchSettingsTab(tabName) {
             document.querySelectorAll(".settings-tab-btn").forEach(b => b.classList.remove("active"));

@@ -119,18 +119,24 @@ fastify.register(fastifyStatic, { root: epoxyPath, prefix: "/epoxy/", decorateRe
 fastify.register(fastifyStatic, { root: libcurlPath, prefix: "/libcurl/", decorateReply: false });
 
 // --- Global Online Visitor Counter (Works on Netlify, Workers, Render & Local) ---
-const activeVisitors = new Map();
+(function initOnlineCounter() {
+    const visitorId = "v-" + Math.random().toString(36).slice(2, 10) + "-" + Date.now();
+    const pingUrl = (location.hostname === "localhost" || location.hostname === "127.0.0.1" || location.hostname.endsWith(".trycloudflare.com") || location.hostname.endsWith(".onrender.com"))
+        ? "/api/online-ping"
+        : ("https://mossbrowser." + "onrender" + ".com/api/online-ping");
 
-fastify.get("/api/online-ping", (req, reply) => {
-    reply.header("Access-Control-Allow-Origin", "*");
-    const id = String(req.query.id || "").trim();
-    const now = Date.now();
-    if (id) activeVisitors.set(id, now);
-    for (const [vid, lastSeen] of activeVisitors.entries()) {
-        if (now - lastSeen > 25000) activeVisitors.delete(vid);
+    async function pingOnline() {
+        try {
+            const res = await fetch(`${pingUrl}?id=${encodeURIComponent(visitorId)}`);
+            const data = await res.json();
+            const count = parseInt(data.count, 10) || 1;
+            document.getElementById("online-count").textContent = count + " online";
+        } catch { }
     }
-    return { count: Math.max(1, activeVisitors.size) };
-});
+    pingOnline();
+    setInterval(pingOnline, 10000);
+})();
+
 
 fastify.options("/api/hub/*", async (req, reply) => {
     reply.header("Access-Control-Allow-Origin", "*");
@@ -235,6 +241,23 @@ fastify.post("/api/hub/action", async (req, reply) => {
         saveHub();
         return { ok: true };
     }
+    if (action === "delete_msg") {
+        const room = String(body.room || "");
+        const [serverId] = room.split(":");
+        const srv = mossHub.servers.find(s => s.id === serverId);
+        const list = mossHub.messages[room] || [];
+        const idx = list.findIndex(m => String(m.id) === String(body.msgId));
+        if (idx === -1) return { ok: false };
+        const msg = list[idx];
+        const isAuthor = String(msg.user || "").toLowerCase() === String(body.user || "").toLowerCase();
+        if (!isAuthor && !isServerOwner(srv, body.user)) {
+            return { ok: false, error: "Only the message author or Server Owner can delete messages." };
+        }
+        list.splice(idx, 1);
+        saveHub();
+        return { ok: true };
+    }
+
     if (action === "toggle_pin") {
         const room = String(body.room || "");
         const [serverId] = room.split(":");
