@@ -555,24 +555,29 @@ const MOSS_UPDATE_NOTES = [
     "🆕 Automatic Update Notes popup whenever a new version is pushed"
 ];
 
-window.toggleUpdatePanel = function (forceShow) {
-    let modal = document.getElementById("moss-update-modal");
+window.toggleCreditsPanel = function (forceShow) {
+    let modal = document.getElementById("moss-credits-modal");
     if (!modal) {
         modal = document.createElement("div");
-        modal.id = "moss-update-modal";
+        modal.id = "moss-credits-modal";
         modal.style.cssText = "position:fixed;inset:0;background:rgba(4,9,6,0.78);backdrop-filter:blur(6px);z-index:2147483647;display:none;align-items:center;justify-content:center;font-family:Inter,sans-serif;";
         modal.innerHTML = `
-            <div style="width:380px;max-width:92vw;background:#0f1912;border:2px solid #4ade80;border-radius:18px;padding:22px;color:white;box-shadow:0 20px 50px rgba(0,0,0,0.9);display:flex;flex-direction:column;gap:12px;">
+            <div style="width:360px;max-width:92vw;background:#0f1912;border:2px solid #4ade80;border-radius:18px;padding:22px;color:white;box-shadow:0 20px 50px rgba(0,0,0,0.9);display:flex;flex-direction:column;gap:12px;text-align:center;">
                 <div style="display:flex;justify-content:space-between;align-items:center;">
-                    <span style="font-size:17px;font-weight:900;color:#4ade80;"><i class="fa-solid fa-sparkles"></i> Moss Update ${MOSS_UPDATE_VERSION}</span>
-                    <button class="win-btn" onclick="window.toggleUpdatePanel(false)"><i class="fa-solid fa-xmark"></i></button>
+                    <span style="font-size:17px;font-weight:900;color:#4ade80;"><i class="fa-solid fa-leaf"></i> Moss Credits</span>
+                    <button class="win-btn" onclick="window.toggleCreditsPanel(false)"><i class="fa-solid fa-xmark"></i></button>
                 </div>
-                <div style="font-size:12px;color:#8ca193;">Here is what's new in the latest Moss Browser update:</div>
-                <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:13px;color:#e2ebe5;line-height:1.4;">
-                    ${MOSS_UPDATE_NOTES.map(n => `<li>${n}</li>`).join("")}
-                </ul>
-                <button onclick="localStorage.setItem('moss_seen_update','${MOSS_UPDATE_VERSION}'); window.toggleUpdatePanel(false);" style="margin-top:6px;background:#4ade80;color:#071b0d;font-weight:900;border:none;border-radius:10px;padding:10px;cursor:pointer;font-size:13px;">
-                    Got It!
+                <div style="background:#16241b;border:1px solid #263b2c;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;">
+                    <div style="font-size:11px;color:#8ca193;font-weight:700;text-transform:uppercase;">Creator &amp; Owner</div>
+                    <div style="font-size:16px;font-weight:900;color:#fbbf24;">👑 Marshvr</div>
+                </div>
+                <div style="background:#16241b;border:1px solid #263b2c;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:#cbd5ce;">
+                    <div><strong style="color:#4ade80;">Proxy Engine:</strong> Scramjet + BareMux + Epoxy</div>
+                    <div><strong style="color:#4ade80;">Chat &amp; Voice:</strong> Moss Hub + WebRTC</div>
+                    <div><strong style="color:#4ade80;">Arcade:</strong> Moss Offline HTML5 Engine</div>
+                </div>
+                <button onclick="window.toggleCreditsPanel(false)" style="background:#4ade80;color:#071b0d;font-weight:900;border:none;border-radius:10px;padding:10px;cursor:pointer;font-size:13px;">
+                    Close
                 </button>
             </div>
         `;
@@ -582,80 +587,21 @@ window.toggleUpdatePanel = function (forceShow) {
     modal.style.display = show ? "flex" : "none";
 };
 
-window.toggleSettings = function () {
-    let drawer = document.getElementById("moss-settings-panel");
-    if (!drawer) {
-        drawer = document.createElement("div");
-        drawer.id = "moss-settings-panel";
-        drawer.style.cssText = "position:fixed;top:92px;right:14px;width:300px;background:#0f1912;border:2px solid #4ade80;border-radius:16px;padding:18px;z-index:2147483647;box-shadow:0 16px 40px rgba(0,0,0,0.95);color:white;display:none;flex-direction:column;gap:12px;font-family:Inter,sans-serif;";
-        drawer.innerHTML = `
-            <div style="display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:15px;">
-                <span><i class="fa-solid fa-gear" style="color:#4ade80;"></i> Moss Settings</span>
-                <button class="win-btn" id="close-moss-settings"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <div style="font-size:12px;font-weight:700;color:#8ca193;">Theme Accent</div>
-            <div style="display:flex;gap:8px;">
-                <button onclick="document.documentElement.style.setProperty('--accent','#4ade80')" style="flex:1;height:28px;border-radius:8px;border:none;background:#4ade80;cursor:pointer;"></button>
-                <button onclick="document.documentElement.style.setProperty('--accent','#38bdf8')" style="flex:1;height:28px;border-radius:8px;border:none;background:#38bdf8;cursor:pointer;"></button>
-                <button onclick="document.documentElement.style.setProperty('--accent','#f87171')" style="flex:1;height:28px;border-radius:8px;border:none;background:#f87171;cursor:pointer;"></button>
-                <button onclick="document.documentElement.style.setProperty('--accent','#c084fc')" style="flex:1;height:28px;border-radius:8px;border:none;background:#c084fc;cursor:pointer;"></button>
-                <button onclick="document.documentElement.style.setProperty('--accent','#fbbf24')" style="flex:1;height:28px;border-radius:8px;border:none;background:#fbbf24;cursor:pointer;"></button>
-            </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;">
-                <span>Winter Snowfall</span>
-                <input type="checkbox" checked onchange="if(typeof toggleSnow==='function') toggleSnow(this.checked)">
-            </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;">
-                <span>Logo Santa Hat</span>
-                <input type="checkbox" checked onchange="if(typeof toggleHat==='function') toggleHat(this.checked)">
-            </div>
-            <div style="font-size:12px;font-weight:700;color:#8ca193;">Tab Cloaking</div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-                <button class="cloak-btn" onclick="if(typeof applyTabCloak==='function') applyTabCloak('default')">Default Moss</button>
-                <button class="cloak-btn" onclick="if(typeof applyTabCloak==='function') applyTabCloak('classroom')">Classroom</button>
-                <button class="cloak-btn" onclick="if(typeof applyTabCloak==='function') applyTabCloak('drive')">Google Drive</button>
-                <button class="cloak-btn" onclick="if(typeof applyTabCloak==='function') applyTabCloak('wikipedia')">Wikipedia</button>
-            </div>
-            <button onclick="if(typeof openAboutBlankCloak==='function') openAboutBlankCloak()" style="background:#4ade80;color:#071b0d;font-weight:800;border:none;border-radius:10px;padding:10px;cursor:pointer;font-size:12px;">
-                Open in about:blank Cloak
-            </button>
-            <button onclick="window.toggleSettings(); window.toggleUpdatePanel(true);" style="background:#16241b;color:#4ade80;font-weight:800;border:1px solid #263b2c;border-radius:10px;padding:8px;cursor:pointer;font-size:12px;">
-                View Update Notes (${MOSS_UPDATE_VERSION})
-            </button>
-        `;
-        document.body.appendChild(drawer);
-        document.getElementById("close-moss-settings").onclick = window.toggleSettings;
+// Add Credits button to the bottom status bar and inside Moss Settings
+setInterval(() => {
+    const statusRight = document.querySelector(".status-bar span:last-child");
+    if (statusRight && !document.getElementById("moss-credits-link")) {
+        statusRight.innerHTML = `Christmas Edition · <span id="moss-credits-link" onclick="window.toggleCreditsPanel(true)" style="color:var(--accent);font-weight:800;cursor:pointer;text-decoration:underline;">Credits</span>`;
     }
-    drawer.style.display = drawer.style.display === "flex" ? "none" : "flex";
-};
-
-window.toggleGifPicker = function () {
-    const existing = document.getElementById("gif-picker-pop");
-    if (existing) { existing.remove(); return; }
-    const pop = document.createElement("div");
-    pop.id = "gif-picker-pop";
-    pop.style.cssText = "position:fixed;bottom:84px;right:24px;width:300px;background:#0f1912;border:2px solid #4ade80;border-radius:14px;padding:12px;z-index:2147483647;box-shadow:0 16px 40px rgba(0,0,0,0.9);display:flex;flex-direction:column;gap:8px;color:white;";
-    pop.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;">
-            <span><i class="fa-solid fa-film" style="color:#4ade80;"></i> Send a GIF</span>
-            <button class="win-btn" onclick="document.getElementById('gif-picker-pop').remove()"><i class="fa-solid fa-xmark"></i></button>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:220px;overflow-y:auto;">
-            ${MOSS_GIFS.map(g => `
-                <div onclick="sendGifId('${g.id}')" style="background:#16241b;border:1px solid #263b2c;border-radius:8px;padding:6px;cursor:pointer;text-align:center;">
-                    <img src="${g.url}" alt="${g.label}" style="width:100%;height:68px;object-fit:cover;border-radius:6px;display:block;margin-bottom:4px;">
-                    <span style="font-size:11px;font-weight:700;color:#cbd5ce;">${g.label}</span>
-                </div>
-            `).join("")}
-        </div>
-        <button class="cloak-btn" onclick="const u=prompt('Paste any .gif URL:'); if(u) sendGifId(u.trim());">Paste Custom GIF URL</button>
-    `;
-    document.body.appendChild(pop);
-};
-
-setTimeout(() => {
-    if (localStorage.getItem("moss_seen_update") !== MOSS_UPDATE_VERSION) {
-        window.toggleUpdatePanel(true);
+    const settingsPanel = document.getElementById("moss-settings-panel");
+    if (settingsPanel && !document.getElementById("moss-settings-credits-btn")) {
+        const btn = document.createElement("button");
+        btn.id = "moss-settings-credits-btn";
+        btn.textContent = "Credits";
+        btn.style.cssText = "background:#16241b;color:#fbbf24;font-weight:800;border:1px solid #263b2c;border-radius:10px;padding:8px;cursor:pointer;font-size:12px;";
+        btn.onclick = () => { window.toggleSettings(); window.toggleCreditsPanel(true); };
+        settingsPanel.appendChild(btn);
     }
-}, 800);
+}, 600);
+
 
