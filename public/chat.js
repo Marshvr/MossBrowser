@@ -1,3 +1,11 @@
+(function injectFontAwesome() {
+    if (document.getElementById("moss-fa-css")) return;
+    const link = document.createElement("link");
+    link.id = "moss-fa-css";
+    link.rel = "stylesheet";
+    link.href = "https://" + "cdnjs.cloudflare." + "com/ajax/libs/font-awesome/6.5.1/css/all.min.css";
+    document.head.appendChild(link);
+})();
 
 const HUB_API = (location.hostname === "localhost" || location.hostname === "127.0.0.1" || location.hostname.endsWith(".onrender.com"))
     ? "/api/hub"
