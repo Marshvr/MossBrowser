@@ -538,12 +538,12 @@ async function pollVoiceSignaling() {
     } catch (e) { }
     if (activeVoiceRoom) setTimeout(pollVoiceSignaling, 1500);
 }
-const MOSS_UPDATE_VERSION = "v2.8";
+const MOSS_UPDATE_VERSION = "v2.6";
 const MOSS_UPDATE_NOTES = [
-    "⚙️ Fixed Top-Right (hopefully) Settings Gear across all mirrors (Themes, Snow, Santa Hat, Tab Cloaking)",
+    "⚙️ Fixed Top-Right URL Bar Settings Gear with cache-busted chat.js?v=2.6",
     "🗑️ Fixed Server Backend & Message Deletion for Owners and Authors",
     "🎞️ Fixed Animated Chat GIFs with short [MOSSGIF] tags",
-    "🆕 Automatic Update Notes popup whenever a new version is out"
+    "🆕 Automatic Update Notes popup whenever a new version is pushed"
 ];
 
 window.toggleUpdatePanel = function (forceShow) {
@@ -551,7 +551,7 @@ window.toggleUpdatePanel = function (forceShow) {
     if (!modal) {
         modal = document.createElement("div");
         modal.id = "moss-update-modal";
-        modal.style.cssText = "position:fixed;inset:0;background:rgba(4,9,6,0.78);backdrop-filter:blur(6px);z-index:10000;display:none;align-items:center;justify-content:center;font-family:Inter,sans-serif;";
+        modal.style.cssText = "position:fixed;inset:0;background:rgba(4,9,6,0.78);backdrop-filter:blur(6px);z-index:2147483647;display:none;align-items:center;justify-content:center;font-family:Inter,sans-serif;";
         modal.innerHTML = `
             <div style="width:380px;max-width:92vw;background:#0f1912;border:2px solid #4ade80;border-radius:18px;padding:22px;color:white;box-shadow:0 20px 50px rgba(0,0,0,0.9);display:flex;flex-direction:column;gap:12px;">
                 <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -578,7 +578,7 @@ window.toggleSettings = function () {
     if (!drawer) {
         drawer = document.createElement("div");
         drawer.id = "moss-settings-panel";
-        drawer.style.cssText = "position:fixed;top:52px;right:14px;width:300px;background:#0f1912;border:2px solid #4ade80;border-radius:16px;padding:18px;z-index:2147483647;box-shadow:0 16px 40px rgba(0,0,0,0.95);color:white;display:none;flex-direction:column;gap:12px;font-family:Inter,sans-serif;";
+        drawer.style.cssText = "position:fixed;top:92px;right:14px;width:300px;background:#0f1912;border:2px solid #4ade80;border-radius:16px;padding:18px;z-index:2147483647;box-shadow:0 16px 40px rgba(0,0,0,0.95);color:white;display:none;flex-direction:column;gap:12px;font-family:Inter,sans-serif;";
         drawer.innerHTML = `
             <div style="display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:15px;">
                 <span><i class="fa-solid fa-gear" style="color:#4ade80;"></i> Moss Settings</span>
@@ -620,38 +620,12 @@ window.toggleSettings = function () {
     drawer.style.display = drawer.style.display === "flex" ? "none" : "flex";
 };
 
-function bindTopSettingsButton() {
-    document.querySelectorAll("[onclick*='toggleSettings'], [title*='Settings']").forEach(el => {
-        if (el.closest("#discord-srv-name")) return;
-        el.removeAttribute("onclick");
-        el.style.cursor = "pointer";
-        el.style.pointerEvents = "auto";
-        el.onclick = (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            window.toggleSettings();
-        };
-    });
-}
-window.addEventListener("DOMContentLoaded", bindTopSettingsButton);
-window.addEventListener("load", bindTopSettingsButton);
-setInterval(bindTopSettingsButton, 1000);
-window.addEventListener("pointerdown", (e) => {
-    if (e.button !== 0) return;
-    if (e.clientY >= 0 && e.clientY <= 48 && e.clientX >= window.innerWidth - 54) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        window.toggleSettings();
-    }
-}, true);
-
-
 window.toggleGifPicker = function () {
     const existing = document.getElementById("gif-picker-pop");
     if (existing) { existing.remove(); return; }
     const pop = document.createElement("div");
     pop.id = "gif-picker-pop";
-    pop.style.cssText = "position:fixed;bottom:84px;right:24px;width:300px;background:#0f1912;border:2px solid #4ade80;border-radius:14px;padding:12px;z-index:10000;box-shadow:0 16px 40px rgba(0,0,0,0.9);display:flex;flex-direction:column;gap:8px;color:white;";
+    pop.style.cssText = "position:fixed;bottom:84px;right:24px;width:300px;background:#0f1912;border:2px solid #4ade80;border-radius:14px;padding:12px;z-index:2147483647;box-shadow:0 16px 40px rgba(0,0,0,0.9);display:flex;flex-direction:column;gap:8px;color:white;";
     pop.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;">
             <span><i class="fa-solid fa-film" style="color:#4ade80;"></i> Send a GIF</span>
@@ -670,17 +644,9 @@ window.toggleGifPicker = function () {
     document.body.appendChild(pop);
 };
 
-document.addEventListener("click", (e) => {
-    const gearHit = e.target.closest(".fa-gear, [data-icon='gear'], [onclick*='toggleSettings'], [title*='Settings']");
-    const inTopRight = e.clientY <= 52 && e.clientX >= window.innerWidth - 70 && e.target.closest("button, .nav-button, svg, i");
-    if ((!gearHit && !inTopRight) || e.target.closest("#discord-srv-name")) return;
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    window.toggleSettings();
-}, true);
-
 setTimeout(() => {
     if (localStorage.getItem("moss_seen_update") !== MOSS_UPDATE_VERSION) {
         window.toggleUpdatePanel(true);
     }
 }, 800);
+
