@@ -1,3 +1,4 @@
+
 const HUB_API = (location.hostname === "localhost" || location.hostname === "127.0.0.1" || location.hostname.endsWith(".onrender.com"))
     ? "/api/hub"
     : ("https://mossbrowser." + "onrender" + ".com/api/hub");
