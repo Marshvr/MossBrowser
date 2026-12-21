@@ -1538,13 +1538,25 @@
             statusEl.textContent = "Moss Browser · Loaded " + tab.title;
         });
 
-        try {
-            const evtSource = new EventSource("/api/online");
-            evtSource.onmessage = (e) => {
-                const count = parseInt(e.data, 10) || 1;
-                document.getElementById("online-count").textContent = count + " online";
-            };
-        } catch { }
+        (function initOnlineCounter() {
+            const visitorId = sessionStorage.getItem("moss_vid") || ("v-" + Math.random().toString(36).slice(2, 10));
+            sessionStorage.setItem("moss_vid", visitorId);
+            const pingUrl = (location.hostname === "localhost" || location.hostname === "127.0.0.1" || location.hostname.endsWith(".trycloudflare.com") || location.hostname.endsWith(".onrender.com"))
+                ? "/api/online-ping"
+                : ("https://mossbrowser." + "onrender" + ".com/api/online-ping");
+
+            async function pingOnline() {
+                try {
+                    const res = await fetch(`${pingUrl}?id=${encodeURIComponent(visitorId)}`);
+                    const data = await res.json();
+                    const count = parseInt(data.count, 10) || 1;
+                    document.getElementById("online-count").textContent = count + " online";
+                } catch { }
+            }
+            pingOnline();
+            setInterval(pingOnline, 10000);
+        })();
+
 
         let activeGameCat = "All";
         function gUrl(host, path = "") { return "https://" + host + path; }

@@ -118,25 +118,18 @@ fastify.register(fastifyStatic, { root: baremuxPath, prefix: "/baremux/", decora
 fastify.register(fastifyStatic, { root: epoxyPath, prefix: "/epoxy/", decorateReply: false });
 fastify.register(fastifyStatic, { root: libcurlPath, prefix: "/libcurl/", decorateReply: false });
 
-const onlineClients = new Set();
-fastify.get("/api/online", (req, reply) => {
-    reply.raw.writeHead(200, {
-        "Content-Type": "text/event-stream",
-        "Cache-Control": "no-cache",
-        "Connection": "keep-alive",
-        "Access-Control-Allow-Origin": "*",
-    });
-    onlineClients.add(reply.raw);
-    const broadcast = () => {
-        for (const client of onlineClients) {
-            client.write(`data: ${onlineClients.size}\n\n`);
-        }
-    };
-    broadcast();
-    req.raw.on("close", () => {
-        onlineClients.delete(reply.raw);
-        broadcast();
-    });
+// --- Global Online Visitor Counter (Works on Netlify, Workers, Render & Local) ---
+const activeVisitors = new Map();
+
+fastify.get("/api/online-ping", (req, reply) => {
+    reply.header("Access-Control-Allow-Origin", "*");
+    const id = String(req.query.id || "").trim();
+    const now = Date.now();
+    if (id) activeVisitors.set(id, now);
+    for (const [vid, lastSeen] of activeVisitors.entries()) {
+        if (now - lastSeen > 25000) activeVisitors.delete(vid);
+    }
+    return { count: Math.max(1, activeVisitors.size) };
 });
 
 fastify.options("/api/hub/*", async (req, reply) => {
