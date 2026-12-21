@@ -4,21 +4,20 @@ let html = readFileSync("public/index.html", "utf8");
 const chatJs = readFileSync("public/chat.js", "utf8").replace(/]]>/g, "]]]]><![CDATA[>");
 const gamesJs = readFileSync("public/games.js", "utf8").replace(/]]>/g, "]]]]><![CDATA[>");
 
-// Remove local baremux/scramjet scripts that don't exist on jsDelivr and inline chat.js + games.js safely in CDATA
 html = html
     .replace(/<script src="baremux\/index\.js"><\/script>/g, "")
     .replace(/<script src="scram\/scramjet\.all\.js"><\/script>/g, "")
     .replace(/<script src="chat\.js[^"]*"><\/script>/, `<script><![CDATA[\n${chatJs}\n]]></script>`)
     .replace(/<script src="games\.js[^"]*"><\/script>/, `<script><![CDATA[\n${gamesJs}\n]]></script>`);
 
-// Wrap any remaining inline <script> blocks in CDATA so XML never breaks on < or &
 html = html.replace(/<script>([\s\S]*?)<\/script>/g, (match, code) => {
     if (code.includes("<![CDATA[")) return match;
     return `<script><![CDATA[\n${code.replace(/]]>/g, "]]]]><![CDATA[>")}\n]]></script>`;
 });
 
-// Fix unclosed void HTML tags (<meta>, <link>, <input>) so XML parser accepts them
+// Convert HTML void tags and standalone boolean attributes (like readonly) into strict XML
 html = html
+    .replace(/\s(readonly|disabled|checked|autofocus|required)(?=[\s/>])/gi, ' $1="$1"')
     .replace(/<meta([^>]*[^/])>/gi, "<meta$1 />")
     .replace(/<link([^>]*[^/])>/gi, "<link$1 />")
     .replace(/<input([^>]*[^/])>/gi, "<input$1 />")

@@ -964,7 +964,7 @@
                         <span>Logged in as</span>
                         <button class="win-btn" onclick="logoutChatUser()" style="color:#f87171;font-size:11px;padding:0;">Log Out</button>
                     </div>
-                    <input id="discord-nickname" readonly />
+                    <input id="discord-nickname" readonly="readonly" />
                 </div>
             </div>
             <div class="discord-main">
@@ -1567,11 +1567,11 @@ window.toggleSettings = function () {
             </div>
             <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;">
                 <span>Winter Snowfall</span>
-                <input type="checkbox" checked onchange="if(typeof toggleSnow==='function') toggleSnow(this.checked)" />
+                <input type="checkbox" checked="checked" onchange="if(typeof toggleSnow==='function') toggleSnow(this.checked)" />
             </div>
             <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;">
                 <span>Logo Santa Hat</span>
-                <input type="checkbox" checked onchange="if(typeof toggleHat==='function') toggleHat(this.checked)" />
+                <input type="checkbox" checked="checked" onchange="if(typeof toggleHat==='function') toggleHat(this.checked)" />
             </div>
             <div style="font-size:12px;font-weight:700;color:#8ca193;">Tab Cloaking</div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
