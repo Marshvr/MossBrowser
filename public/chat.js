@@ -109,35 +109,6 @@ function renderHubUI() {
     const msgInput = document.getElementById("discord-input");
     if (!srvRail || !chList || !msgBox) return;
 
-    const inputBar = document.querySelector(".discord-input-bar");
-    if (inputBar && !document.getElementById("moss-gif-btn")) {
-        const gifBtn = document.createElement("button");
-        gifBtn.id = "moss-gif-btn";
-        gifBtn.type = "button";
-        gifBtn.textContent = "GIF";
-        gifBtn.title = "Send a GIF";
-        gifBtn.style.cssText = "background:var(--bg-panel);color:var(--accent);border:1px solid var(--border);font-weight:900;font-size:11px;padding:0 12px;border-radius:10px;cursor:pointer;";
-        gifBtn.onclick = function () { window.toggleGifPicker(); };
-        window.addEventListener("pointerdown", (e) => {
-            if (e.button !== 0) return;
-            if (e.target.closest("#moss-settings-panel, #discord-srv-name")) return;
-            const hitGear = e.target.closest(".fa-gear, [data-icon='gear'], [onclick*='toggleSettings'], [title*='Settings']");
-            const inUrlBarGearSpot = e.clientY >= 36 && e.clientY <= 115 && e.clientX >= window.innerWidth - 75;
-            if (hitGear || inUrlBarGearSpot) {
-                e.preventDefault();
-                e.stopImmediatePropagation();
-                window.toggleSettings();
-            }
-        }, true);
-
-        setTimeout(() => {
-            if (localStorage.getItem("moss_seen_update") !== MOSS_UPDATE_VERSION) {
-                window.toggleUpdatePanel(true);
-            }
-        }, 800);
-        inputBar.insertBefore(gifBtn, inputBar.lastElementChild);
-    }
-
     srvRail.innerHTML = hubState.servers.map(s => `
         <div class="srv-pill ${s.id === currentServerId ? 'active' : ''}" title="${esc(s.name)}" onclick="selectServer('${s.id}')">
             ${esc(s.icon || '🌿')}

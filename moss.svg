@@ -1099,35 +1099,6 @@ function renderHubUI() {
     const msgInput = document.getElementById(&quot;discord-input&quot;);
     if (!srvRail || !chList || !msgBox) return;
 
-    const inputBar = document.querySelector(&quot;.discord-input-bar&quot;);
-    if (inputBar &amp;&amp; !document.getElementById(&quot;moss-gif-btn&quot;)) {
-        const gifBtn = document.createElement(&quot;button&quot;);
-        gifBtn.id = &quot;moss-gif-btn&quot;;
-        gifBtn.type = &quot;button&quot;;
-        gifBtn.textContent = &quot;GIF&quot;;
-        gifBtn.title = &quot;Send a GIF&quot;;
-        gifBtn.style.cssText = &quot;background:var(--bg-panel);color:var(--accent);border:1px solid var(--border);font-weight:900;font-size:11px;padding:0 12px;border-radius:10px;cursor:pointer;&quot;;
-        gifBtn.onclick = function () { window.toggleGifPicker(); };
-        window.addEventListener(&quot;pointerdown&quot;, (e) =&gt; {
-            if (e.button !== 0) return;
-            if (e.target.closest(&quot;#moss-settings-panel, #discord-srv-name&quot;)) return;
-            const hitGear = e.target.closest(&quot;.fa-gear, [data-icon='gear'], [onclick*='toggleSettings'], [title*='Settings']&quot;);
-            const inUrlBarGearSpot = e.clientY &gt;= 36 &amp;&amp; e.clientY &lt;= 115 &amp;&amp; e.clientX &gt;= window.innerWidth - 75;
-            if (hitGear || inUrlBarGearSpot) {
-                e.preventDefault();
-                e.stopImmediatePropagation();
-                window.toggleSettings();
-            }
-        }, true);
-
-        setTimeout(() =&gt; {
-            if (localStorage.getItem(&quot;moss_seen_update&quot;) !== MOSS_UPDATE_VERSION) {
-                window.toggleUpdatePanel(true);
-            }
-        }, 800);
-        inputBar.insertBefore(gifBtn, inputBar.lastElementChild);
-    }
-
     srvRail.innerHTML = hubState.servers.map(s =&gt; `
         &lt;div class=&quot;srv-pill ${s.id === currentServerId ? 'active' : ''}&quot; title=&quot;${esc(s.name)}&quot; onclick=&quot;selectServer('${s.id}')&quot;&gt;
             ${esc(s.icon || '🌿')}
