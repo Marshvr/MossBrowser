@@ -67,7 +67,7 @@ html = html
     .replace(/<input([^>]*[^/])>/gi, "<input$1 />")
     .replace(/&nbsp;/g, "&#160;")
     .replace(/^<!DOCTYPE html>/i, "")
-    .replace("</head>", `<link rel="stylesheet" href="${faHref}" /><style>html, body { width: 100vw !important; height: 100vh !important; margin: 0; padding: 0; display: flex; flex-direction: column; overflow: hidden; } .content-area { flex: 1 !important; width: 100vw !important; height: calc(100vh - 112px) !important; position: relative !important; overflow: hidden !important; } .home-view, #games-view, #chat-view, #browser-view { position: relative !important; top: auto !important; left: auto !important; right: auto !important; bottom: auto !important; width: 100% !important; height: 100% !important; }</style></head>`);
+    .replace("</head>", `<link rel="stylesheet" href="${faHref}" /><style>html, body { width: 100vw !important; height: 100vh !important; margin: 0; padding: 0; display: flex; flex-direction: column; overflow: hidden; } .content-area { flex: 1 !important; display: flex !important; width: 100vw !important; height: calc(100vh - 112px) !important; position: relative !important; overflow: hidden !important; } .home-view, #games-view, #chat-view, #browser-view { position: relative !important; top: auto !important; left: auto !important; right: auto !important; bottom: auto !important; width: 100% !important; height: 100% !important; }</style></head>`);
 
 const svgNs = ["http:", "", "www.w3.org", "2000", "svg"].join("/");
 const xhtmlNs = ["http:", "", "www.w3.org", "1999", "xhtml"].join("/");
