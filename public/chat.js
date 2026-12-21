@@ -540,7 +540,7 @@ async function pollVoiceSignaling() {
 }
 const MOSS_UPDATE_VERSION = "v2.8";
 const MOSS_UPDATE_NOTES = [
-    "⚙️ Fixed Top-Right Settings Gear across all mirrors (Themes, Snow, Santa Hat, Tab Cloaking)",
+    "⚙️ Fixed Top-Right (hopefully) Settings Gear across all mirrors (Themes, Snow, Santa Hat, Tab Cloaking)",
     "🗑️ Fixed Server Backend & Message Deletion for Owners and Authors",
     "🎞️ Fixed Animated Chat GIFs with short [MOSSGIF] tags",
     "🆕 Automatic Update Notes popup whenever a new version is out"
