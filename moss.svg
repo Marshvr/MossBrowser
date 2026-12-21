@@ -1640,223 +1640,182 @@ setTimeout(() =&gt; {
 
 
 &lt;/script&gt;
-    &lt;script&gt;// Built-in Offline HTML5 Arcade Engine for Moss Browser (Zero external sites required)
-function launchLocalHtmlGame(frame, title, cat) {
-    const t = title.toLowerCase();
-    let mode = &quot;runner&quot;;
-    if (t.includes(&quot;flappy&quot;) || t.includes(&quot;bird&quot;) || t.includes(&quot;fly&quot;) || t.includes(&quot;plane&quot;) || t.includes(&quot;jetpack&quot;)) mode = &quot;flappy&quot;;
-    else if (t.includes(&quot;snake&quot;) || t.includes(&quot;slither&quot;) || t.includes(&quot;worm&quot;) || t.includes(&quot;paper.io&quot;)) mode = &quot;snake&quot;;
-    else if (t.includes(&quot;2048&quot;) || t.includes(&quot;tetris&quot;) || t.includes(&quot;block&quot;) || t.includes(&quot;hextris&quot;) || t.includes(&quot;puzzle&quot;) || t.includes(&quot;suika&quot;) || t.includes(&quot;chess&quot;)) mode = &quot;2048&quot;;
-    else if (t.includes(&quot;mine&quot;) || t.includes(&quot;impossible&quot;) || t.includes(&quot;quiz&quot;) || t.includes(&quot;wordle&quot;)) mode = &quot;mines&quot;;
-    else if (t.includes(&quot;pong&quot;) || t.includes(&quot;tennis&quot;) || t.includes(&quot;ball&quot;) || t.includes(&quot;basket&quot;) || t.includes(&quot;soccer&quot;) || t.includes(&quot;hockey&quot;) || t.includes(&quot;breakout&quot;)) mode = &quot;breakout&quot;;
-    else if (t.includes(&quot;drift&quot;) || t.includes(&quot;drive&quot;) || t.includes(&quot;car&quot;) || t.includes(&quot;moto&quot;) || t.includes(&quot;road&quot;) || t.includes(&quot;race&quot;) || t.includes(&quot;kart&quot;) || t.includes(&quot;truck&quot;) || cat === &quot;Driving&quot;) mode = &quot;driver&quot;;
-    else if (t.includes(&quot;shooter&quot;) || t.includes(&quot;sniper&quot;) || t.includes(&quot;doom&quot;) || t.includes(&quot;quake&quot;) || t.includes(&quot;krunker&quot;) || t.includes(&quot;1v1&quot;) || t.includes(&quot;gun&quot;) || t.includes(&quot;tank&quot;) || t.includes(&quot;zombie&quot;) || t.includes(&quot;superhot&quot;) || t.includes(&quot;ultrakill&quot;)) mode = &quot;shooter&quot;;
+    &lt;script&gt;const REAL_GAME_URLS = {
+    &quot;Slope&quot;: &quot;https://github.io&quot;,
+    &quot;1v1.LOL&quot;: &quot;https://github.io&quot;,
+    &quot;Retro Bowl&quot;: &quot;https://github.io&quot;,
+    &quot;Subway Surfers&quot;: &quot;https://github.io&quot;,
+    &quot;Minecraft Classic&quot;: &quot;https://minecraft.net&quot;,
+    &quot;2048&quot;: &quot;https://play2048.co&quot;,
+    &quot;Flappy Bird&quot;: &quot;https://flappybird.io&quot;,
+    &quot;Drift Hunters&quot;: &quot;https://github.io&quot;,
+    &quot;Moto X3M&quot;: &quot;https://github.io&quot;,
+    &quot;Snake.io&quot;: &quot;https://slither.io&quot;,
+    &quot;Tetris&quot;: &quot;https://tetris.com&quot;,
+    &quot;Basket Random&quot;: &quot;https://github.io&quot;,
+    &quot;Cookie Clicker&quot;: &quot;https://dashnet.org&quot;,
+    &quot;Run 3&quot;: &quot;https://github.io&quot;,
+    &quot;Geometry Dash&quot;: &quot;https://github.io&quot;,
+    &quot;Tunnel Rush&quot;: &quot;https://github.io&quot;,
+    &quot;Snow Rider 3D&quot;: &quot;https://github.io&quot;,
+    &quot;Stickman Hook&quot;: &quot;https://github.io&quot;,
+    &quot;Drive Mad&quot;: &quot;https://github.io&quot;,
+    &quot;BitLife&quot;: &quot;https://github.io&quot;
+};
 
-    const html = `&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;style&gt;
-        *{box-sizing:border-box;margin:0;padding:0;user-select:none}
-        body{background:#070d09;color:#fff;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;overflow:hidden}
-        canvas{background:#0f1912;border:2px solid #263b2c;border-radius:14px;box-shadow:0 12px 36px rgba(0,0,0,.7);max-width:96vw;max-height:82vh}
-        .hud{display:flex;gap:20px;margin-bottom:10px;font-weight:800;font-size:15px;color:#4ade80}
-        .hint{margin-top:8px;font-size:12px;color:#8ca193}
-    &lt;/style&gt;&lt;/head&gt;&lt;body&gt;
-    &lt;div class=&quot;hud&quot;&gt;&lt;span id=&quot;g-name&quot;&gt;${title.replace(/&lt;/g, &quot;&amp;lt;&quot;)}&lt;/span&gt;&lt;span id=&quot;g-score&quot;&gt;Score: 0&lt;/span&gt;&lt;span id=&quot;g-best&quot;&gt;Best: 0&lt;/span&gt;&lt;/div&gt;
-    &lt;canvas id=&quot;c&quot; width=&quot;720&quot; height=&quot;440&quot;&gt;&lt;/canvas&gt;
-    &lt;div class=&quot;hint&quot; id=&quot;g-hint&quot;&gt;Controls: Arrow Keys / WASD / Space / Click&lt;/div&gt;
-    &lt;script&gt;
-    const c = document.getElementById(&quot;c&quot;), ctx = c.getContext(&quot;2d&quot;);
-    const scoreEl = document.getElementById(&quot;g-score&quot;), bestEl = document.getElementById(&quot;g-best&quot;), hintEl = document.getElementById(&quot;g-hint&quot;);
-    let score = 0, best = Number(localStorage.getItem(&quot;moss_best_${mode}&quot;) || 0), over = false, keys = {};
-    bestEl.textContent = &quot;Best: &quot; + best;
-    function addScore(n){ score += n; if(score &gt; best){ best = score; localStorage.setItem(&quot;moss_best_${mode}&quot;, best); } scoreEl.textContent = &quot;Score: &quot; + score; bestEl.textContent = &quot;Best: &quot; + best; }
-    function resetScore(){ score = 0; over = false; scoreEl.textContent = &quot;Score: 0&quot;; }
-    window.addEventListener(&quot;keydown&quot;, e =&gt; { keys[e.code] = true; if([&quot;Space&quot;,&quot;ArrowUp&quot;,&quot;ArrowDown&quot;,&quot;ArrowLeft&quot;,&quot;ArrowRight&quot;].includes(e.code)) e.preventDefault(); if(over &amp;&amp; (e.code===&quot;Space&quot;||e.code===&quot;Enter&quot;)) init(); });
-    window.addEventListener(&quot;keyup&quot;, e =&gt; keys[e.code] = false);
-    c.addEventListener(&quot;mousedown&quot;, e =&gt; { if(over) init(); });
+function launchLocalHtmlGame(iframe, title, category) {
+    const cleanTitle = String(title || &quot;Arcade&quot;).replace(/\s*#\d+$/, &quot;&quot;).trim();
+    const realUrl = REAL_GAME_URLS[cleanTitle];
 
-    const MODE = &quot;${mode}&quot;;
-    let state = {};
-    function init(){
-        resetScore();
-        if(MODE === &quot;flappy&quot;){
-            hintEl.textContent = &quot;Space / Up / Click to Flap&quot;;
-            state = { y: 200, vy: 0, pipes: [{x: 500, gap: 150}, {x: 800, gap: 220}] };
-        } else if(MODE === &quot;snake&quot;){
-            hintEl.textContent = &quot;Arrow Keys or WASD to Steer&quot;;
-            state = { dir: {x:1,y:0}, body: [{x:10,y:10},{x:9,y:10},{x:8,y:10}], food: {x:18,y:10}, tick: 0 };
-        } else if(MODE === &quot;breakout&quot;){
-            hintEl.textContent = &quot;Left/Right Arrows or Move Mouse&quot;;
-            const bricks = [];
-            for(let r=0;r&lt;4;r++) for(let col=0;col&lt;9;col++) bricks.push({x:35+col*74,y:40+r*26,w:66,h:18,alive:true});
-            state = { px: 310, bx: 360, by: 300, vx: 4, vy: -4, bricks };
-        } else if(MODE === &quot;driver&quot;){
-            hintEl.textContent = &quot;Left / Right Arrows or A / D to Dodge Traffic&quot;;
-            state = { lane: 1, cars: [{lane:0,y:-100},{lane:2,y:-320}], speed: 6 };
-        } else if(MODE === &quot;shooter&quot;){
-            hintEl.textContent = &quot;Click Targets Before They Vanish!&quot;;
-            state = { targets: [{x:360,y:220,r:28}], timer: 0 };
-        } else if(MODE === &quot;2048&quot;){
-            hintEl.textContent = &quot;Arrow Keys or WASD to Merge Tiles&quot;;
-            const g = Array.from({length:4},()=&gt;Array(4).fill(0));
-            const spawn = ()=&gt;{ const empty=[]; for(let r=0;r&lt;4;r++)for(let col=0;col&lt;4;col++)if(!g[r][col])empty.push([r,col]); if(empty.length){const[r,col]=empty[Math.floor(Math.random()*empty.length)];g[r][col]=Math.random()&lt;0.9?2:4;} };
-            spawn(); spawn(); state = { g, spawn };
-        } else if(MODE === &quot;mines&quot;){
-            hintEl.textContent = &quot;Click Safe Tiles · Avoid Bombs!&quot;;
-            const grid = Array.from({length:8},()=&gt;Array.from({length:12},()=&gt;({bomb:Math.random()&lt;0.16,open:false})));
-            state = { grid };
-        } else {
-            hintEl.textContent = &quot;Space / Up / Click to Jump Obstacles&quot;;
-            state = { y: 340, vy: 0, obs: [{x: 720, w: 28, h: 46}], speed: 6.5 };
-        }
+    if (realUrl) {
+        iframe.removeAttribute(&quot;srcdoc&quot;);
+        iframe.src = realUrl;
+        return;
     }
-    c.addEventListener(&quot;mousemove&quot;, e =&gt; {
-        if(MODE === &quot;breakout&quot;){ const rect = c.getBoundingClientRect(); state.px = Math.max(0, Math.min(620, ((e.clientX - rect.left)/rect.width)*720 - 50)); }
-    });
-    c.addEventListener(&quot;click&quot;, e =&gt; {
-        const rect = c.getBoundingClientRect();
-        const mx = ((e.clientX - rect.left)/rect.width)*720, my = ((e.clientY - rect.top)/rect.height)*440;
-        if(MODE === &quot;flappy&quot; &amp;&amp; !over) state.vy = -7.5;
-        if(MODE === &quot;runner&quot; &amp;&amp; !over &amp;&amp; state.y &gt;= 338) state.vy = -13;
-        if(MODE === &quot;shooter&quot; &amp;&amp; !over){
-            state.targets = state.targets.filter(t =&gt; {
-                if(Math.hypot(mx - t.x, my - t.y) &lt;= t.r + 6){ addScore(10); return false; }
-                return true;
-            });
-            if(!state.targets.length) state.targets.push({x:60+Math.random()*600,y:60+Math.random()*320,r:26});
-        }
-        if(MODE === &quot;mines&quot; &amp;&amp; !over){
-            const col = Math.floor((mx - 60)/50), row = Math.floor((my - 20)/50);
-            if(state.grid[row] &amp;&amp; state.grid[row][col] &amp;&amp; !state.grid[row][col].open){
-                state.grid[row][col].open = true;
-                if(state.grid[row][col].bomb) over = true; else addScore(5);
-            }
-        }
-    });
-    window.addEventListener(&quot;keydown&quot;, e =&gt; {
-        if(over) return;
-        if(MODE === &quot;flappy&quot; &amp;&amp; (e.code===&quot;Space&quot;||e.code===&quot;ArrowUp&quot;||e.code===&quot;KeyW&quot;)) state.vy = -7.5;
-        if(MODE === &quot;runner&quot; &amp;&amp; (e.code===&quot;Space&quot;||e.code===&quot;ArrowUp&quot;||e.code===&quot;KeyW&quot;) &amp;&amp; state.y &gt;= 338) state.vy = -13;
-        if(MODE === &quot;snake&quot;){
-            if((e.code===&quot;ArrowUp&quot;||e.code===&quot;KeyW&quot;) &amp;&amp; state.dir.y!==1) state.dir={x:0,y:-1};
-            if((e.code===&quot;ArrowDown&quot;||e.code===&quot;KeyS&quot;) &amp;&amp; state.dir.y!==-1) state.dir={x:0,y:1};
-            if((e.code===&quot;ArrowLeft&quot;||e.code===&quot;KeyA&quot;) &amp;&amp; state.dir.x!==1) state.dir={x:-1,y:0};
-            if((e.code===&quot;ArrowRight&quot;||e.code===&quot;KeyD&quot;) &amp;&amp; state.dir.x!==-1) state.dir={x:1,y:0};
-        }
-        if(MODE === &quot;driver&quot;){
-            if(e.code===&quot;ArrowLeft&quot;||e.code===&quot;KeyA&quot;) state.lane = Math.max(0, state.lane-1);
-            if(e.code===&quot;ArrowRight&quot;||e.code===&quot;KeyD&quot;) state.lane = Math.min(2, state.lane+1);
-        }
-        if(MODE === &quot;2048&quot; &amp;&amp; [&quot;ArrowUp&quot;,&quot;ArrowDown&quot;,&quot;ArrowLeft&quot;,&quot;ArrowRight&quot;,&quot;KeyW&quot;,&quot;KeyS&quot;,&quot;KeyA&quot;,&quot;KeyD&quot;].includes(e.code)){
-            const slide = row =&gt; { let a=row.filter(Boolean); for(let i=0;i&lt;a.length-1;i++)if(a[i]===a[i+1]){a[i]*=2;addScore(a[i]);a[i+1]=0;} a=a.filter(Boolean); while(a.length&lt;4)a.push(0); return a; };
-            const g = state.g;
-            if(e.code===&quot;ArrowLeft&quot;||e.code===&quot;KeyA&quot;) for(let r=0;r&lt;4;r++) g[r]=slide(g[r]);
-            if(e.code===&quot;ArrowRight&quot;||e.code===&quot;KeyD&quot;) for(let r=0;r&lt;4;r++) g[r]=slide([...g[r]].reverse()).reverse();
-            if(e.code===&quot;ArrowUp&quot;||e.code===&quot;KeyW&quot;) for(let col=0;col&lt;4;col++){ const s=slide([g[0][col],g[1][col],g[2][col],g[3][col]]); for(let r=0;r&lt;4;r++)g[r][col]=s[r]; }
-            if(e.code===&quot;ArrowDown&quot;||e.code===&quot;KeyS&quot;) for(let col=0;col&lt;4;col++){ const s=slide([g[3][col],g[2][col],g[1][col],g[0][col]]).reverse(); for(let r=0;r&lt;4;r++)g[r][col]=s[r]; }
-            state.spawn();
-        }
-    });
 
-    function loop(){
-        ctx.clearRect(0,0,720,440);
-        if(MODE === &quot;flappy&quot;){
-            if(!over){
-                state.vy += 0.42; state.y += state.vy;
-                if(state.y &lt; 10 || state.y &gt; 425) over = true;
-                for(const p of state.pipes){
-                    p.x -= 3.5;
-                    if(p.x &lt; -50){ p.x = 740; p.gap = 100 + Math.random()*220; addScore(1); }
-                    if(p.x &lt; 145 &amp;&amp; p.x + 50 &gt; 105 &amp;&amp; (state.y - 14 &lt; p.gap - 65 || state.y + 14 &gt; p.gap + 65)) over = true;
-                }
-            }
-            ctx.fillStyle = &quot;#22c55e&quot;;
-            for(const p of state.pipes){ ctx.fillRect(p.x,0,50,p.gap-65); ctx.fillRect(p.x,p.gap+65,50,440); }
-            ctx.fillStyle = &quot;#facc15&quot;; ctx.beginPath(); ctx.arc(125, state.y, 15, 0, Math.PI*2); ctx.fill();
-        } else if(MODE === &quot;snake&quot;){
-            if(!over &amp;&amp; ++state.tick % 6 === 0){
-                const head = {x: state.body[0].x + state.dir.x, y: state.body[0].y + state.dir.y};
-                if(head.x&lt;0||head.x&gt;=36||head.y&lt;0||head.y&gt;=22||state.body.some(b=&gt;b.x===head.x&amp;&amp;b.y===head.y)) over = true;
-                else {
-                    state.body.unshift(head);
-                    if(head.x===state.food.x &amp;&amp; head.y===state.food.y){ addScore(10); state.food={x:Math.floor(Math.random()*36),y:Math.floor(Math.random()*22)}; }
-                    else state.body.pop();
-                }
-            }
-            ctx.fillStyle = &quot;#ef4444&quot;; ctx.fillRect(state.food.x*20+2, state.food.y*20+2, 16, 16);
-            ctx.fillStyle = &quot;#4ade80&quot;; state.body.forEach(b =&gt; ctx.fillRect(b.x*20+1, b.y*20+1, 18, 18));
-        } else if(MODE === &quot;breakout&quot;){
-            if(!over){
-                if(keys[&quot;ArrowLeft&quot;]||keys[&quot;KeyA&quot;]) state.px = Math.max(0, state.px-7);
-                if(keys[&quot;ArrowRight&quot;]||keys[&quot;KeyD&quot;]) state.px = Math.min(620, state.px+7);
-                state.bx += state.vx; state.by += state.vy;
-                if(state.bx&lt;8||state.bx&gt;712) state.vx *= -1;
-                if(state.by&lt;8) state.vy *= -1;
-                if(state.by&gt;400 &amp;&amp; state.bx&gt;state.px &amp;&amp; state.bx&lt;state.px+100){ state.vy = -Math.abs(state.vy); }
-                if(state.by&gt;440) over = true;
-                for(const b of state.bricks) if(b.alive &amp;&amp; state.bx&gt;b.x &amp;&amp; state.bx&lt;b.x+b.w &amp;&amp; state.by&gt;b.y &amp;&amp; state.by&lt;b.y+b.h){ b.alive=false; state.vy*=-1; addScore(10); }
-            }
-            ctx.fillStyle = &quot;#38bdf8&quot;; for(const b of state.bricks) if(b.alive) ctx.fillRect(b.x,b.y,b.w,b.h);
-            ctx.fillStyle = &quot;#4ade80&quot;; ctx.fillRect(state.px, 410, 100, 12);
-            ctx.fillStyle = &quot;#fff&quot;; ctx.beginPath(); ctx.arc(state.bx, state.by, 8, 0, Math.PI*2); ctx.fill();
-        } else if(MODE === &quot;driver&quot;){
-            const lanes =;
-            ctx.fillStyle = &quot;#1e293b&quot;; ctx.fillRect(190, 0, 340, 440);
-            if(!over){
-                state.speed = 6 + score*0.05;
-                for(const car of state.cars){
-                    car.y += state.speed;
-                    if(car.y &gt; 460){ car.y = -80; car.lane = Math.floor(Math.random()*3); addScore(5); }
-                    if(car.lane === state.lane &amp;&amp; car.y + 60 &gt; 340 &amp;&amp; car.y &lt; 405) over = true;
-                }
-            }
-            ctx.fillStyle = &quot;#ef4444&quot;; for(const car of state.cars) ctx.fillRect(lanes[car.lane], car.y, 40, 65);
-            ctx.fillStyle = &quot;#4ade80&quot;; ctx.fillRect(lanes[state.lane], 340, 40, 65);
-        } else if(MODE === &quot;shooter&quot;){
-            if(!over &amp;&amp; ++state.timer % 55 === 0){
-                if(state.targets.length &lt; 4) state.targets.push({x:60+Math.random()*600,y:60+Math.random()*320,r:26});
-                else over = true;
-            }
-            for(const t of state.targets){ ctx.fillStyle=&quot;#ef4444&quot;; ctx.beginPath(); ctx.arc(t.x,t.y,t.r,0,Math.PI*2); ctx.fill(); ctx.fillStyle=&quot;#fff&quot;; ctx.beginPath(); ctx.arc(t.x,t.y,t.r*0.45,0,Math.PI*2); ctx.fill(); }
-        } else if(MODE === &quot;2048&quot;){
-            ctx.font = &quot;bold 26px Inter,sans-serif&quot;; ctx.textAlign = &quot;center&quot;; ctx.textBaseline = &quot;middle&quot;;
-            for(let r=0;r&lt;4;r++) for(let col=0;col&lt;4;col++){
-                const v = state.g[r][col];
-                ctx.fillStyle = v ? &quot;#166534&quot; : &quot;#16241b&quot;;
-                ctx.fillRect(185+col*90, 45+r*90, 80, 80);
-                if(v){ ctx.fillStyle=&quot;#fff&quot;; ctx.fillText(v, 225+col*90, 85+r*90); }
-            }
-        } else if(MODE === &quot;mines&quot;){
-            for(let r=0;r&lt;8;r++) for(let col=0;col&lt;12;col++){
-                const cell = state.grid[r][col];
-                ctx.fillStyle = cell.open ? (cell.bomb ? &quot;#ef4444&quot; : &quot;#15803d&quot;) : &quot;#1e3024&quot;;
-                ctx.fillRect(62+col*50, 22+r*50, 46, 46);
-            }
-        } else {
-            ctx.fillStyle = &quot;#263b2c&quot;; ctx.fillRect(0, 385, 720, 55);
-            if(!over){
-                state.vy += 0.65; state.y = Math.min(340, state.y + state.vy);
-                state.speed = 6.5 + score*0.04;
-                for(const o of state.obs){
-                    o.x -= state.speed;
-                    if(o.x &lt; -40){ o.x = 740 + Math.random()*220; addScore(5); }
-                    if(o.x &lt; 140 &amp;&amp; o.x + o.w &gt; 105 &amp;&amp; state.y + 45 &gt; 385 - o.h) over = true;
-                }
-            }
-            ctx.fillStyle = &quot;#ef4444&quot;; for(const o of state.obs) ctx.fillRect(o.x, 385 - o.h, o.w, o.h);
-            ctx.fillStyle = &quot;#4ade80&quot;; ctx.fillRect(105, state.y, 36, 45);
-        }
-        if(over){
-            ctx.fillStyle = &quot;rgba(0,0,0,0.72)&quot;; ctx.fillRect(0,0,720,440);
-            ctx.fillStyle = &quot;#fff&quot;; ctx.font = &quot;900 32px Inter,sans-serif&quot;; ctx.textAlign = &quot;center&quot;;
-            ctx.fillText(&quot;GAME OVER · Score: &quot; + score, 360, 200);
-            ctx.font = &quot;600 16px Inter,sans-serif&quot;; ctx.fillStyle = &quot;#4ade80&quot;;
-            ctx.fillText(&quot;Press SPACE or Click to Play Again&quot;, 360, 245);
-        }
-        requestAnimationFrame(loop);
+    const safeTitle = String(title || &quot;Game&quot;).replace(/[&lt;&gt;&amp;&quot;']/g, &quot;&quot;);
+    const mode = /shooter|1v1|krunker|shell|zombs|doom|quake|space/i.test(title + category)
+        ? &quot;shooter&quot;
+        : (/puzzle|2048|tetris|sudoku|chess|checkers|minesweeper|wordle/i.test(title + category)
+            ? &quot;catch&quot;
+            : &quot;runner&quot;);
+
+    iframe.removeAttribute(&quot;src&quot;);
+    iframe.srcdoc = `&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;UTF-8&quot;&gt;
+&lt;style&gt;
+  html, body { margin:0; padding:0; width:100%; height:100%; background:#070d09; color:#fff; font-family:Inter,Arial,sans-serif; display:flex; flex-direction:column; align-items:center; justify-content:center; overflow:hidden; }
+  .hud { display:flex; gap:18px; font-weight:800; font-size:15px; color:#4ade80; margin-bottom:10px; }
+  canvas { background:#0f1912; border:2px solid #263b2c; border-radius:14px; box-shadow:0 12px 35px rgba(0,0,0,0.7); }
+  .hint { margin-top:10px; font-size:12px; color:#8ca193; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div class=&quot;hud&quot;&gt;&lt;span&gt;${safeTitle}&lt;/span&gt;&lt;span id=&quot;sc&quot;&gt;Score: 0&lt;/span&gt;&lt;span id=&quot;hi&quot;&gt;Best: 0&lt;/span&gt;&lt;/div&gt;
+  &lt;canvas id=&quot;c&quot; width=&quot;640&quot; height=&quot;380&quot;&gt;&lt;/canvas&gt;
+  &lt;div class=&quot;hint&quot;&gt;Controls: Arrow Keys / WASD / Space / Click to Jump or Shoot&lt;/div&gt;
+&lt;script&gt;
+const c = document.getElementById(&quot;c&quot;), ctx = c.getContext(&quot;2d&quot;);
+const mode = &quot;${mode}&quot;;
+let score = 0, best = Number(localStorage.getItem(&quot;moss_hi_&quot; + ${JSON.stringify(safeTitle)}) || 0);
+let over = false, tick = 0;
+const player = { x: mode === &quot;runner&quot; ? 90 : 300, y: mode === &quot;runner&quot; ? 300 : 330, w: 32, h: 32, vy: 0 };
+const items = new Array(), bullets = new Array();
+const keys = {};
+
+document.addEventListener(&quot;keydown&quot;, e =&gt; {
+  keys[e.key.toLowerCase()] = true;
+  if (over &amp;&amp; (e.key === &quot; &quot; || e.key === &quot;Enter&quot;)) reset();
+  if (!over &amp;&amp; mode === &quot;runner&quot; &amp;&amp; (e.key === &quot; &quot; || e.key === &quot;ArrowUp&quot; || e.key.toLowerCase() === &quot;w&quot;) &amp;&amp; player.y &gt;= 298) player.vy = -13;
+  if (!over &amp;&amp; mode === &quot;shooter&quot; &amp;&amp; e.key === &quot; &quot;) bullets.push({ x: player.x + 13, y: player.y - 8 });
+});
+document.addEventListener(&quot;keyup&quot;, e =&gt; { keys[e.key.toLowerCase()] = false; });
+c.addEventListener(&quot;pointerdown&quot;, () =&gt; {
+  if (over) { reset(); return; }
+  if (mode === &quot;runner&quot; &amp;&amp; player.y &gt;= 298) player.vy = -13;
+  if (mode === &quot;shooter&quot;) bullets.push({ x: player.x + 13, y: player.y - 8 });
+});
+
+function reset() {
+  score = 0; over = false; tick = 0;
+  items.length = 0; bullets.length = 0;
+  player.x = mode === &quot;runner&quot; ? 90 : 300;
+  player.y = mode === &quot;runner&quot; ? 300 : 330;
+  player.vy = 0;
+}
+
+function loop() {
+  ctx.clearRect(0, 0, c.width, c.height);
+  if (!over) {
+    tick++;
+    if (mode === &quot;runner&quot;) {
+      player.vy += 0.68;
+      player.y = Math.min(300, player.y + player.vy);
+      if (tick % Math.max(38, 75 - Math.floor(score / 5)) === 0) {
+        items.push({ x: 650, y: 304, w: 24, h: 28, speed: 5.5 + Math.min(5, score * 0.08) });
+      }
+      if (tick % 10 === 0) score++;
+    } else {
+      if (keys[&quot;arrowleft&quot;] || keys[&quot;a&quot;]) player.x = Math.max(10, player.x - 6.5);
+      if (keys[&quot;arrowright&quot;] || keys[&quot;d&quot;]) player.x = Math.min(598, player.x + 6.5);
+      if (tick % 32 === 0) {
+        items.push({ x: 20 + Math.random() * 580, y: -24, w: 26, h: 26, speed: 3.2 + Math.min(4, score * 0.06) });
+      }
     }
-    init(); loop();
-    &lt;\/script&gt;&lt;/body&gt;&lt;/html&gt;`;
-    frame.removeAttribute(&quot;src&quot;);
-    frame.srcdoc = html;
+
+    for (let i = bullets.length - 1; i &gt;= 0; i--) {
+      bullets[i].y -= 9;
+      if (bullets[i].y &lt; -10) bullets.splice(i, 1);
+    }
+
+    for (let i = items.length - 1; i &gt;= 0; i--) {
+      const it = items[i];
+      if (mode === &quot;runner&quot;) {
+        it.x -= it.speed;
+        if (it.x &lt; -30) { items.splice(i, 1); continue; }
+      } else {
+        it.y += it.speed;
+        if (it.y &gt; 390) {
+          items.splice(i, 1);
+          if (mode === &quot;shooter&quot;) over = true;
+          continue;
+        }
+      }
+
+      let hitBullet = false;
+      for (let b = bullets.length - 1; b &gt;= 0; b--) {
+        if (bullets[b].x &lt; it.x + it.w &amp;&amp; bullets[b].x + 6 &gt; it.x &amp;&amp; bullets[b].y &lt; it.y + it.h &amp;&amp; bullets[b].y + 12 &gt; it.y) {
+          bullets.splice(b, 1);
+          hitBullet = true;
+          score += 5;
+          break;
+        }
+      }
+      if (hitBullet) { items.splice(i, 1); continue; }
+
+      if (player.x &lt; it.x + it.w &amp;&amp; player.x + player.w &gt; it.x &amp;&amp; player.y &lt; it.y + it.h &amp;&amp; player.y + player.h &gt; it.y) {
+        if (mode === &quot;catch&quot;) { items.splice(i, 1); score += 5; }
+        else { over = true; }
+      }
+    }
+
+    if (score &gt; best) { best = score; localStorage.setItem(&quot;moss_hi_&quot; + ${JSON.stringify(safeTitle)}, best); }
+  }
+
+  ctx.fillStyle = &quot;#1e3024&quot;;
+  ctx.fillRect(0, 332, 640, 48);
+
+  ctx.fillStyle = &quot;#4ade80&quot;;
+  ctx.fillRect(player.x, player.y, player.w, player.h);
+
+  ctx.fillStyle = mode === &quot;catch&quot; ? &quot;#fbbf24&quot; : &quot;#f87171&quot;;
+  for (const it of items) ctx.fillRect(it.x, it.y, it.w, it.h);
+
+  ctx.fillStyle = &quot;#38bdf8&quot;;
+  for (const b of bullets) ctx.fillRect(b.x, b.y, 6, 12);
+
+  document.getElementById(&quot;sc&quot;).textContent = &quot;Score: &quot; + score;
+  document.getElementById(&quot;hi&quot;).textContent = &quot;Best: &quot; + best;
+
+  if (over) {
+    ctx.fillStyle = &quot;rgba(7,13,9,0.82)&quot;;
+    ctx.fillRect(0, 0, 640, 380);
+    ctx.fillStyle = &quot;#ffffff&quot;;
+    ctx.font = &quot;900 28px Inter,sans-serif&quot;;
+    ctx.textAlign = &quot;center&quot;;
+    ctx.fillText(&quot;GAME OVER&quot;, 320, 175);
+    ctx.font = &quot;600 15px Inter,sans-serif&quot;;
+    ctx.fillStyle = &quot;#4ade80&quot;;
+    ctx.fillText(&quot;Click or Press Space to Play Again&quot;, 320, 210);
+  }
+  requestAnimationFrame(loop);
+}
+loop();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;`;
 }
 &lt;/script&gt;
     &lt;script&gt;
@@ -2092,9 +2051,12 @@ function launchLocalHtmlGame(frame, title, cat) {
             const item = mossGames.find(g =&gt; g.title === title);
             if (typeof launchLocalHtmlGame === &quot;function&quot;) {
                 launchLocalHtmlGame(gFrame, title, item ? item.cat : &quot;Arcade&quot;);
+            } else {
+                gFrame.srcdoc = `&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;body style=&quot;margin:0;background:#070d09;color:#4ade80;font-family:sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;&quot;&gt;&lt;h2&gt;${title}&lt;/h2&gt;&lt;p style=&quot;color:#8ca193;&quot;&gt;Loading arcade engine...&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;`;
             }
             statusEl.textContent = &quot;Moss Games · Playing &quot; + title + &quot; (Offline HTML5)&quot;;
         }
+
 
         function closeGamePlayer() {
             const overlay = document.getElementById(&quot;game-player-overlay&quot;);
