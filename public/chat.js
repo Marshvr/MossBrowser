@@ -627,15 +627,13 @@ window.toggleGifPicker = function () {
 };
 
 document.addEventListener("click", (e) => {
-    const btn = e.target.closest("button");
-    if (!btn) return;
-    const isTopGear = btn.querySelector(".fa-gear") && !btn.closest("#discord-srv-name");
-    if (isTopGear || (btn.getAttribute("onclick") || "").includes("toggleSettings")) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        window.toggleSettings();
-    }
+    const gearHit = e.target.closest(".fa-gear, [onclick*='toggleSettings'], [title*='Settings']");
+    if (!gearHit || gearHit.closest("#discord-srv-name")) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    window.toggleSettings();
 }, true);
+
 
 setTimeout(() => {
     if (localStorage.getItem("moss_seen_update") !== MOSS_UPDATE_VERSION) {

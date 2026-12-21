@@ -94,6 +94,7 @@ function isUserBanned(srv, user) {
     if (srv && Array.isArray(srv.banned) && srv.banned.some(b => b.toLowerCase() === u)) return true;
     return false;
 }
+
 const fastify = Fastify({
     serverFactory: (handler) => {
         return createServer()
@@ -118,25 +119,73 @@ fastify.register(fastifyStatic, { root: baremuxPath, prefix: "/baremux/", decora
 fastify.register(fastifyStatic, { root: epoxyPath, prefix: "/epoxy/", decorateReply: false });
 fastify.register(fastifyStatic, { root: libcurlPath, prefix: "/libcurl/", decorateReply: false });
 
-// --- Global Online Visitor Counter (Works on Netlify, Workers, Render & Local) ---
-(function initOnlineCounter() {
-    const visitorId = "v-" + Math.random().toString(36).slice(2, 10) + "-" + Date.now();
-    const pingUrl = (location.hostname === "localhost" || location.hostname === "127.0.0.1" || location.hostname.endsWith(".trycloudflare.com") || location.hostname.endsWith(".onrender.com"))
-        ? "/api/online-ping"
-        : ("https://mossbrowser." + "onrender" + ".com/api/online-ping");
-
-    async function pingOnline() {
-        try {
-            const res = await fetch(`${pingUrl}?id=${encodeURIComponent(visitorId)}`);
-            const data = await res.json();
-            const count = parseInt(data.count, 10) || 1;
-            document.getElementById("online-count").textContent = count + " online";
-        } catch { }
+const activeVisitors = new Map();
+fastify.get("/api/online-ping", (req, reply) => {
+    reply.header("Access-Control-Allow-Origin", "*");
+    const id = String(req.query.id || "").trim();
+    const now = Date.now();
+    if (id) activeVisitors.set(id, now);
+    for (const [vid, lastSeen] of activeVisitors.entries()) {
+        if (now - lastSeen > 25000) activeVisitors.delete(vid);
     }
-    pingOnline();
-    setInterval(pingOnline, 10000);
-})();
+    return { count: Math.max(1, activeVisitors.size) };
+});
 
+fastify.options("/api/hub/*", async (req, reply) => {
+    reply.header("Access-Control-Allow-Origin", "*");
+    reply.header("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+    reply.header("Access-Control-Allow-Headers", "Content-Type");
+    return reply.send();
+});
+
+fastify.get("/api/hub/state", async (req, reply) => {
+    reply.header("Access-Control-Allow-Origin", "*");
+    const room = String(req.query.room || "moss-official:general");
+    const user = String(req.query.user || "");
+    const dms = mossHub.servers.filter(s => s.isDm && s.members && s.members.includes(user));
+    const publicServers = mossHub.servers.filter(s => !s.isDm);
+    return {
+        servers: [...publicServers, ...dms],
+        messages: mossHub.messages[room] || [],
+        voicePeers: mossHub.voicePeers[room] || {},
+        globalBans: mossHub.globalBans || []
+    };
+});
+const fastify = Fastify({
+    serverFactory: (handler) => {
+        return createServer()
+            .on("request", (req, res) => {
+                res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
+                res.setHeader("Cross-Origin-Embedder-Policy", "require-corp");
+                handler(req, res);
+            })
+            .on("upgrade", (req, socket, head) => {
+                if (req.url.endsWith("/wisp/")) {
+                    wisp.routeRequest(req, socket, head);
+                } else {
+                    socket.end();
+                }
+            });
+    },
+});
+
+fastify.register(fastifyStatic, { root: publicPath, decorateReply: true });
+fastify.register(fastifyStatic, { root: scramjetPath, prefix: "/scram/", decorateReply: false });
+fastify.register(fastifyStatic, { root: baremuxPath, prefix: "/baremux/", decorateReply: false });
+fastify.register(fastifyStatic, { root: epoxyPath, prefix: "/epoxy/", decorateReply: false });
+fastify.register(fastifyStatic, { root: libcurlPath, prefix: "/libcurl/", decorateReply: false });
+
+const activeVisitors = new Map();
+fastify.get("/api/online-ping", (req, reply) => {
+    reply.header("Access-Control-Allow-Origin", "*");
+    const id = String(req.query.id || "").trim();
+    const now = Date.now();
+    if (id) activeVisitors.set(id, now);
+    for (const [vid, lastSeen] of activeVisitors.entries()) {
+        if (now - lastSeen > 25000) activeVisitors.delete(vid);
+    }
+    return { count: Math.max(1, activeVisitors.size) };
+});
 
 fastify.options("/api/hub/*", async (req, reply) => {
     reply.header("Access-Control-Allow-Origin", "*");
@@ -200,6 +249,23 @@ fastify.post("/api/hub/action", async (req, reply) => {
         }
     }
 
+    if (action === "delete_msg") {
+        const room = String(body.room || "");
+        const [serverId] = room.split(":");
+        const srv = mossHub.servers.find(s => s.id === serverId);
+        const list = mossHub.messages[room] || [];
+        const idx = list.findIndex(m => String(m.id) === String(body.msgId));
+        if (idx === -1) return { ok: false };
+        const msg = list[idx];
+        const isAuthor = String(msg.user || "").toLowerCase() === String(body.user || "").toLowerCase();
+        if (!isAuthor && !isServerOwner(srv, body.user)) {
+            return { ok: false, error: "Only the message author or Server Owner can delete messages." };
+        }
+        list.splice(idx, 1);
+        saveHub();
+        return { ok: true };
+    }
+
     if (action === "ban_user") {
         const srv = mossHub.servers.find(s => s.id === body.serverId);
         if (!srv) return { ok: false };
@@ -241,23 +307,6 @@ fastify.post("/api/hub/action", async (req, reply) => {
         saveHub();
         return { ok: true };
     }
-    if (action === "delete_msg") {
-        const room = String(body.room || "");
-        const [serverId] = room.split(":");
-        const srv = mossHub.servers.find(s => s.id === serverId);
-        const list = mossHub.messages[room] || [];
-        const idx = list.findIndex(m => String(m.id) === String(body.msgId));
-        if (idx === -1) return { ok: false };
-        const msg = list[idx];
-        const isAuthor = String(msg.user || "").toLowerCase() === String(body.user || "").toLowerCase();
-        if (!isAuthor && !isServerOwner(srv, body.user)) {
-            return { ok: false, error: "Only the message author or Server Owner can delete messages." };
-        }
-        list.splice(idx, 1);
-        saveHub();
-        return { ok: true };
-    }
-
     if (action === "toggle_pin") {
         const room = String(body.room || "");
         const [serverId] = room.split(":");
@@ -435,20 +484,6 @@ fastify.post("/api/hub/action", async (req, reply) => {
     }
 
     return { ok: false };
-});
-fastify.get("/api/gif", async (req, reply) => {
-    const target = String(req.query.url || "");
-    if (!target.startsWith("http")) return reply.code(400).send();
-    try {
-        const res = await fetch(target);
-        const buf = Buffer.from(await res.arrayBuffer());
-        reply.header("Access-Control-Allow-Origin", "*");
-        reply.header("Cross-Origin-Resource-Policy", "cross-origin");
-        reply.header("Content-Type", res.headers.get("content-type") || "image/gif");
-        return reply.send(buf);
-    } catch {
-        return reply.code(502).send();
-    }
 });
 
 const port = parseInt(process.env.PORT || "8080", 10);
