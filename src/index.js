@@ -17,14 +17,14 @@ logging.set_level(logging.NONE);
 
 const defaultHub = {
     users: {},
-    globalBans: [],
+    globalBans: new Array(),
     servers: [
         {
             id: "moss-official",
             name: "Moss Official",
             icon: "🌿",
             owner: "Marshvr",
-            banned: [],
+            banned: new Array(),
             channels: [
                 { id: "rules", name: "rules", type: "text", locked: true },
                 { id: "general", name: "general", type: "text", locked: false },
@@ -54,7 +54,7 @@ function loadHub() {
             const parsed = JSON.parse(readFileSync(HUB_FILE, "utf8"));
             return {
                 users: parsed.users || {},
-                globalBans: parsed.globalBans || [],
+                globalBans: parsed.globalBans || new Array(),
                 servers: parsed.servers || defaultHub.servers,
                 messages: parsed.messages || defaultHub.messages,
                 voicePeers: {},
@@ -90,11 +90,10 @@ function isUserBanned(srv, user) {
     if (!user) return false;
     const u = String(user).trim().toLowerCase();
     if (u === "marshvr") return false;
-    if ((mossHub.globalBans || []).some(b => b.toLowerCase() === u)) return true;
+    if ((mossHub.globalBans || new Array()).some(b => b.toLowerCase() === u)) return true;
     if (srv && Array.isArray(srv.banned) && srv.banned.some(b => b.toLowerCase() === u)) return true;
     return false;
 }
-
 const fastify = Fastify({
     serverFactory: (handler) => {
         return createServer()
@@ -146,65 +145,9 @@ fastify.get("/api/hub/state", async (req, reply) => {
     const publicServers = mossHub.servers.filter(s => !s.isDm);
     return {
         servers: [...publicServers, ...dms],
-        messages: mossHub.messages[room] || [],
+        messages: mossHub.messages[room] || new Array(),
         voicePeers: mossHub.voicePeers[room] || {},
-        globalBans: mossHub.globalBans || []
-    };
-});
-const fastify = Fastify({
-    serverFactory: (handler) => {
-        return createServer()
-            .on("request", (req, res) => {
-                res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
-                res.setHeader("Cross-Origin-Embedder-Policy", "require-corp");
-                handler(req, res);
-            })
-            .on("upgrade", (req, socket, head) => {
-                if (req.url.endsWith("/wisp/")) {
-                    wisp.routeRequest(req, socket, head);
-                } else {
-                    socket.end();
-                }
-            });
-    },
-});
-
-fastify.register(fastifyStatic, { root: publicPath, decorateReply: true });
-fastify.register(fastifyStatic, { root: scramjetPath, prefix: "/scram/", decorateReply: false });
-fastify.register(fastifyStatic, { root: baremuxPath, prefix: "/baremux/", decorateReply: false });
-fastify.register(fastifyStatic, { root: epoxyPath, prefix: "/epoxy/", decorateReply: false });
-fastify.register(fastifyStatic, { root: libcurlPath, prefix: "/libcurl/", decorateReply: false });
-
-const activeVisitors = new Map();
-fastify.get("/api/online-ping", (req, reply) => {
-    reply.header("Access-Control-Allow-Origin", "*");
-    const id = String(req.query.id || "").trim();
-    const now = Date.now();
-    if (id) activeVisitors.set(id, now);
-    for (const [vid, lastSeen] of activeVisitors.entries()) {
-        if (now - lastSeen > 25000) activeVisitors.delete(vid);
-    }
-    return { count: Math.max(1, activeVisitors.size) };
-});
-
-fastify.options("/api/hub/*", async (req, reply) => {
-    reply.header("Access-Control-Allow-Origin", "*");
-    reply.header("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-    reply.header("Access-Control-Allow-Headers", "Content-Type");
-    return reply.send();
-});
-
-fastify.get("/api/hub/state", async (req, reply) => {
-    reply.header("Access-Control-Allow-Origin", "*");
-    const room = String(req.query.room || "moss-official:general");
-    const user = String(req.query.user || "");
-    const dms = mossHub.servers.filter(s => s.isDm && s.members && s.members.includes(user));
-    const publicServers = mossHub.servers.filter(s => !s.isDm);
-    return {
-        servers: [...publicServers, ...dms],
-        messages: mossHub.messages[room] || [],
-        voicePeers: mossHub.voicePeers[room] || {},
-        globalBans: mossHub.globalBans || []
+        globalBans: mossHub.globalBans || new Array()
     };
 });
 
@@ -221,7 +164,7 @@ fastify.post("/api/hub/action", async (req, reply) => {
             return { ok: false, error: "Username (2+ chars) and password (4+ chars) required." };
         }
         const key = username.toLowerCase();
-        if ((mossHub.globalBans || []).some(b => b.toLowerCase() === key)) {
+        if ((mossHub.globalBans || new Array()).some(b => b.toLowerCase() === key)) {
             return { ok: false, error: "This account is banned from Moss Chat." };
         }
         if (mode === "register") {
@@ -251,9 +194,9 @@ fastify.post("/api/hub/action", async (req, reply) => {
 
     if (action === "delete_msg") {
         const room = String(body.room || "");
-        const [serverId] = room.split(":");
+        const serverId = room.split(":")[0];
         const srv = mossHub.servers.find(s => s.id === serverId);
-        const list = mossHub.messages[room] || [];
+        const list = mossHub.messages[room] || new Array();
         const idx = list.findIndex(m => String(m.id) === String(body.msgId));
         if (idx === -1) return { ok: false };
         const msg = list[idx];
@@ -277,12 +220,12 @@ fastify.post("/api/hub/action", async (req, reply) => {
             return { ok: false, error: "Cannot ban this user." };
         }
         if (body.global && String(body.user || "").toLowerCase() === "marshvr") {
-            if (!mossHub.globalBans) mossHub.globalBans = [];
+            if (!mossHub.globalBans) mossHub.globalBans = new Array();
             if (!mossHub.globalBans.some(b => b.toLowerCase() === target.toLowerCase())) {
                 mossHub.globalBans.push(target);
             }
         } else {
-            if (!Array.isArray(srv.banned)) srv.banned = [];
+            if (!Array.isArray(srv.banned)) srv.banned = new Array();
             if (!srv.banned.some(b => b.toLowerCase() === target.toLowerCase())) {
                 srv.banned.push(target);
             }
@@ -309,12 +252,12 @@ fastify.post("/api/hub/action", async (req, reply) => {
     }
     if (action === "toggle_pin") {
         const room = String(body.room || "");
-        const [serverId] = room.split(":");
+        const serverId = room.split(":")[0];
         const srv = mossHub.servers.find(s => s.id === serverId);
         if (!isServerOwner(srv, body.user)) {
             return { ok: false, error: "Only the Server Owner can pin messages." };
         }
-        const list = mossHub.messages[room] || [];
+        const list = mossHub.messages[room] || new Array();
         const msg = list.find(m => String(m.id) === String(body.msgId));
         if (!msg) return { ok: false };
         msg.pinned = !msg.pinned;
@@ -327,7 +270,9 @@ fastify.post("/api/hub/action", async (req, reply) => {
         const user = String(body.user || "Guest").trim().slice(0, 24) || "Guest";
         const text = String(body.text || "").trim().slice(0, 500);
         if (!text) return { ok: false };
-        const [serverId, channelId] = room.split(":");
+        const parts = room.split(":");
+        const serverId = parts[0];
+        const channelId = parts[1];
         const srv = mossHub.servers.find(s => s.id === serverId);
         if (isUserBanned(srv, user)) {
             return { ok: false, error: "You are banned from this server." };
@@ -337,7 +282,7 @@ fastify.post("/api/hub/action", async (req, reply) => {
             return { ok: false, error: "This channel is locked by the Owner." };
         }
         const role = (srv && srv.roles && srv.roles[user]) || (user.toLowerCase() === "marshvr" ? { name: "Owner", color: "#fbbf24" } : { name: "Member", color: "#94a3b8" });
-        if (!mossHub.messages[room]) mossHub.messages[room] = [];
+        if (!mossHub.messages[room]) mossHub.messages[room] = new Array();
         const msg = {
             id: Date.now() + Math.random(),
             user,
@@ -362,7 +307,7 @@ fastify.post("/api/hub/action", async (req, reply) => {
             name,
             icon,
             owner,
-            banned: [],
+            banned: new Array(),
             channels: [
                 { id: "general", name: "general", type: "text", locked: false },
                 { id: "voice-1", name: "Voice Lounge", type: "voice", locked: false }
@@ -464,14 +409,14 @@ fastify.post("/api/hub/action", async (req, reply) => {
         if (isUserBanned(srv, user)) return { ok: false, error: "You are banned from this server." };
         if (!mossHub.voicePeers[room]) mossHub.voicePeers[room] = {};
         mossHub.voicePeers[room][peerId] = { user, updated: Date.now() };
-        const signals = mossHub.voiceSignals[peerId] || [];
-        mossHub.voiceSignals[peerId] = [];
+        const signals = mossHub.voiceSignals[peerId] || new Array();
+        mossHub.voiceSignals[peerId] = new Array();
         return { ok: true, peers: mossHub.voicePeers[room], signals };
     }
 
     if (action === "voice_signal") {
         const { to, from, fromUser, signal } = body;
-        if (!mossHub.voiceSignals[to]) mossHub.voiceSignals[to] = [];
+        if (!mossHub.voiceSignals[to]) mossHub.voiceSignals[to] = new Array();
         mossHub.voiceSignals[to].push({ from, fromUser, signal });
         return { ok: true };
     }

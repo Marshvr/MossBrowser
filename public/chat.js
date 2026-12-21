@@ -2,7 +2,7 @@ const HUB_API = (location.hostname === "localhost" || location.hostname === "127
     ? "/api/hub"
     : ("https://mossbrowser." + "onrender" + ".com/api/hub");
 
-let hubState = { servers: [], messages: [], voicePeers: {}, globalBans: [] };
+let hubState = { servers: new Array(), messages: new Array(), voicePeers: {}, globalBans: new Array() };
 let currentServerId = "moss-official";
 let currentChannelId = "general";
 let hubPollTimer = null;
@@ -69,7 +69,7 @@ function canManageServer(srv) {
 function amIBannedHere(srv) {
     const me = getChatUser().toLowerCase();
     if (!me || me === "marshvr") return false;
-    if ((hubState.globalBans || []).some(b => b.toLowerCase() === me)) return true;
+    if ((hubState.globalBans || new Array()).some(b => b.toLowerCase() === me)) return true;
     if (srv && Array.isArray(srv.banned) && srv.banned.some(b => b.toLowerCase() === me)) return true;
     return false;
 }
@@ -168,7 +168,7 @@ function renderHubUI() {
         }
     }
 
-    const allMsgs = hubState.messages || [];
+    const allMsgs = hubState.messages || new Array();
     const orderedMsgs = [...allMsgs.filter(m => m.pinned), ...allMsgs.filter(m => !m.pinned)];
     const atBottom = msgBox.scrollHeight - msgBox.scrollTop - msgBox.clientHeight < 70;
     msgBox.innerHTML = orderedMsgs.map(m => {
@@ -331,8 +331,8 @@ async function banUser(targetUser) {
 
 async function promptManageBans() {
     const activeSrv = hubState.servers.find(s => s.id === currentServerId);
-    const srvBans = (activeSrv && activeSrv.banned) || [];
-    const gBans = hubState.globalBans || [];
+    const srvBans = (activeSrv && activeSrv.banned) || new Array();
+    const gBans = hubState.globalBans || new Array();
     const listText = `Server Bans: ${srvBans.length ? srvBans.join(", ") : "None"}\nGlobal Bans: ${gBans.length ? gBans.join(", ") : "None"}`;
     const mode = prompt(`${listText}\n\nType BAN to ban a user, or UNBAN to unban a user:`);
     if (!mode) return;
@@ -499,7 +499,7 @@ async function pollVoiceSignaling() {
                 });
             }
         }
-        for (const msg of (res.signals || [])) {
+        for (const msg of (res.signals || new Array())) {
             let pc = peerConnections[msg.from] || createPeerConnection(msg.from);
             if (msg.signal.sdp) {
                 await pc.setRemoteDescription(new RTCSessionDescription(msg.signal.sdp));
@@ -521,12 +521,12 @@ async function pollVoiceSignaling() {
     } catch (e) { }
     if (activeVoiceRoom) setTimeout(pollVoiceSignaling, 1500);
 }
-const MOSS_UPDATE_VERSION = "v2.4";
+const MOSS_UPDATE_VERSION = "v2.5";
 const MOSS_UPDATE_NOTES = [
-    "⚙️ Fixed Top-Right Settings Menu (Themes, Snow, Santa Hat, Tab Cloaking & about:blank)",
-    "🎞️ Fixed Animated Chat GIFs with short [MOSSGIF] tags so they never cut off",
-    "🛡️ Added Owner Controls: Pin Messages, Delete Messages, Lock Channels & Ban/Unban",
-    "🎮 Offline HTML5 Arcade Engine + Unified Live Online Counter across all mirrors"
+    "⚙️ Fixed Top-Right Settings Gear across all mirrors (Themes, Snow, Santa Hat, Tab Cloaking)",
+    "🗑️ Fixed Server Backend & Message Deletion for Owners and Authors",
+    "🎞️ Fixed Animated Chat GIFs with short [MOSSGIF] tags",
+    "🆕 Automatic Update Notes popup whenever a new version is pushed"
 ];
 
 window.toggleUpdatePanel = function (forceShow) {
@@ -633,7 +633,6 @@ document.addEventListener("click", (e) => {
     e.stopImmediatePropagation();
     window.toggleSettings();
 }, true);
-
 
 setTimeout(() => {
     if (localStorage.getItem("moss_seen_update") !== MOSS_UPDATE_VERSION) {
