@@ -854,7 +854,7 @@
             z-index: 20;
         }
     </style>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" /><style>html, body { width: 100vw !important; height: 100vh !important; margin: 0; padding: 0; display: flex; flex-direction: column; overflow: hidden; } .content-area { flex: 1 !important; width: 100vw !important; height: calc(100vh - 112px) !important; position: relative !important; } .home-view, #games-view, #chat-view, #browser-view { position: absolute; top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; }</style></head>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" /><style>html, body { width: 100vw !important; height: 100vh !important; margin: 0; padding: 0; display: flex; flex-direction: column; overflow: hidden; } .content-area { flex: 1 !important; width: 100vw !important; height: calc(100vh - 112px) !important; position: relative !important; overflow: hidden !important; } .home-view, #games-view, #chat-view, #browser-view { position: relative !important; top: auto !important; left: auto !important; right: auto !important; bottom: auto !important; width: 100% !important; height: 100% !important; }</style></head>
 <body>
     <canvas id="snow-canvas"></canvas>
 
@@ -1486,7 +1486,7 @@ function createPeerConnection(remotePeerId) {
             audio = document.createElement("audio");
             audio.id = "audio-" + remotePeerId;
             audio.autoplay = true;
-            (document.querySelector('.content-area') || document.documentElement).appendChild(audio);
+            document.body.appendChild(audio);
         }
         audio.srcObject = e.streams[0];
     };
@@ -1592,7 +1592,7 @@ window.toggleSettings = function () {
                 </button>
             </div>
         `;
-        (document.querySelector('.content-area') || document.documentElement).appendChild(drawer);
+        document.body.appendChild(drawer);
         document.getElementById("close-moss-settings").onclick = window.toggleSettings;
     }
     drawer.style.display = drawer.style.display === "flex" ? "none" : "flex";
@@ -1619,7 +1619,7 @@ window.toggleGifPicker = function () {
         </div>
         <button class="cloak-btn" onclick="const u=prompt('Paste any .gif URL:'); if(u) sendGifId(u.trim());">Paste Custom GIF URL</button>
     `;
-    (document.querySelector('.content-area') || document.documentElement).appendChild(pop);
+    document.body.appendChild(pop);
 };
 
 window.toggleCreditsPanel = function (forceShow) {
@@ -1648,7 +1648,7 @@ window.toggleCreditsPanel = function (forceShow) {
                 </button>
             </div>
         `;
-        (document.querySelector('.content-area') || document.documentElement).appendChild(modal);
+        document.body.appendChild(modal);
     }
     const show = typeof forceShow === "boolean" ? forceShow : modal.style.display !== "flex";
     modal.style.display = show ? "flex" : "none";
@@ -1669,6 +1669,48 @@ setTimeout(() => {
 
 
 
+
+
+window.toggleSettings = function () {
+  var host = document.querySelector(".content-area") || document.documentElement;
+  var panel = document.getElementById("moss-settings-panel");
+  if (!panel) {
+    panel = document.createElement("div");
+    panel.id = "moss-settings-panel";
+    panel.style.cssText = "position:fixed;top:92px;right:14px;width:290px;background:#0f1912;border:2px solid #4ade80;border-radius:16px;padding:16px;z-index:2147483647;box-shadow:0 16px 40px rgba(0,0,0,0.95);color:white;display:none;flex-direction:column;gap:10px;font-family:Inter,sans-serif;";
+    var titleRow = document.createElement("div");
+    titleRow.style.cssText = "display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:15px;";
+    var titleSpan = document.createElement("span");
+    titleSpan.textContent = "Moss Settings";
+    var closeBtn = document.createElement("button");
+    closeBtn.textContent = "X";
+    closeBtn.style.cssText = "background:transparent;border:none;color:#8ca193;font-weight:900;cursor:pointer;font-size:14px;";
+    closeBtn.onclick = function () { panel.style.display = "none"; };
+    titleRow.appendChild(titleSpan);
+    titleRow.appendChild(closeBtn);
+    panel.appendChild(titleRow);
+
+    var colorsRow = document.createElement("div");
+    colorsRow.style.cssText = "display:flex;gap:6px;";
+    ["#4ade80", "#38bdf8", "#f87171", "#c084fc", "#fbbf24"].forEach(function (hex) {
+      var b = document.createElement("button");
+      b.style.cssText = "flex:1;height:26px;border-radius:8px;border:none;background:" + hex + ";cursor:pointer;";
+      b.onclick = function () { document.documentElement.style.setProperty("--accent", hex); };
+      colorsRow.appendChild(b);
+    });
+    panel.appendChild(colorsRow);
+
+    [["Default Moss", "default"], ["Classroom", "classroom"], ["Google Drive", "drive"], ["Wikipedia", "wikipedia"]].forEach(function (pair) {
+      var cb = document.createElement("button");
+      cb.textContent = "Cloak: " + pair[0];
+      cb.style.cssText = "background:#16241b;border:1px solid #263b2c;color:white;border-radius:8px;padding:7px;font-size:12px;font-weight:700;cursor:pointer;";
+      cb.onclick = function () { if (typeof applyTabCloak === "function") applyTabCloak(pair[1]); };
+      panel.appendChild(cb);
+    });
+    host.appendChild(panel);
+  }
+  panel.style.display = panel.style.display === "flex" ? "none" : "flex";
+};
 
 ]]></script>
     <script><![CDATA[
