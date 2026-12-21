@@ -176,9 +176,9 @@ function renderHubUI() {
         const rName = (m.role && m.role.name) || "Member";
         const canBanTarget = isOwner && m.user && m.user.toLowerCase() !== "marshvr" && m.user !== "MossBot" && m.user !== getChatUser();
         const canDeleteMsg = isOwner || (m.user && m.user.toLowerCase() === getChatUser().toLowerCase());
-        const isGif = /^\[GIF\]\((https?:\/\/[^\s)]+)\)$/i.exec(m.text || "");
+        const isGif = /^\[GIF\]\(((?:data:image\/|https?:\/\/)[^\s)]+)\)$/i.exec(m.text || "");
         const renderedBody = isGif
-            ? `<img src="${esc(isGif[1])}" alt="GIF" style="max-width:240px;max-height:180px;border-radius:10px;margin-top:4px;border:1px solid var(--border);">`
+            ? `<img src="${esc(isGif[1])}" alt="GIF" style="max-width:220px;max-height:140px;border-radius:12px;margin-top:4px;border:1px solid var(--border);display:block;">`
             : esc(m.text);
 
         return `
@@ -255,19 +255,28 @@ async function deleteChatMessage(msgId) {
     refreshHub();
 }
 
-function giphyGif(id) {
-    const raw = "https://" + "media." + "giphy" + ".com/media/" + id + "/giphy.gif";
-    const apiOrigin = HUB_API.replace("/api/hub", "");
-    return `${apiOrigin}/api/gif?url=${encodeURIComponent(raw)}`;
+function makeAnimGif(emoji, label, bg1, bg2) {
+    const svgNs = ["http:", "", "www.w3.org", "2000", "svg"].join("/");
+    const svg = `<svg xmlns="${svgNs}" width="220" height="140" viewBox="0 0 220 140">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></linearGradient></defs>
+        <rect width="220" height="140" rx="14" fill="url(#g)"/>
+        <text x="110" y="72" font-size="48" text-anchor="middle" dominant-baseline="middle">
+            ${emoji}
+            <animateTransform attributeName="transform" type="scale" values="1;1.22;1" dur="0.9s" repeatCount="indefinite" additive="sum"/>
+        </text>
+        <rect x="24" y="104" width="172" height="24" rx="8" fill="rgba(0,0,0,0.55)"/>
+        <text x="110" y="120" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="13" fill="#ffffff" text-anchor="middle">${label}</text>
+    </svg>`;
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
 }
 
 const MOSS_GIFS = [
-    { label: "GG / Win", url: giphyGif("3o7abKhOpu0NwenH3O") },
-    { label: "Hype Dance", url: giphyGif("l0MYt5jPR6QX5pnqM") },
-    { label: "Mind Blown", url: giphyGif("xT0xeJpnrWC4XWblEk") },
-    { label: "Cat Typing", url: giphyGif("JIX9t2j0ZTN9S") },
-    { label: "Thumbs Up", url: giphyGif("111ebonMs90YLu") },
-    { label: "Facepalm", url: giphyGif("3og0INyCmHlNylks9O") }
+    { label: "GG / WIN!", url: makeAnimGif("🏆", "GG / EASY WIN!", "#16a34a", "#064e3b") },
+    { label: "HYPE FIRE", url: makeAnimGif("🔥", "LETS GOOOO!", "#ea580c", "#7f1d1d") },
+    { label: "MIND BLOWN", url: makeAnimGif("🤯", "MIND BLOWN", "#7c3aed", "#312e81") },
+    { label: "CAT JAM", url: makeAnimGif("🐱", "VIBING...", "#0284c7", "#1e3a8a") },
+    { label: "BIG W", url: makeAnimGif("👑", "MASSIVE W", "#d97706", "#78350f") },
+    { label: "BRUH / RIP", url: makeAnimGif("💀", "BRUH MOMENT", "#475569", "#0f172a") }
 ];
 
 async function sendGifUrl(url) {
@@ -517,12 +526,49 @@ async function pollVoiceSignaling() {
     } catch (e) { }
     if (activeVoiceRoom) setTimeout(pollVoiceSignaling, 1500);
 }
-
 window.toggleSettings = function () {
-    const drawer = document.getElementById("settings-drawer");
-    if (!drawer) return;
-    drawer.style.zIndex = "9999";
-    drawer.classList.toggle("open");
+    let drawer = document.getElementById("settings-drawer");
+    if (!drawer) {
+        drawer = document.createElement("div");
+        drawer.id = "settings-drawer";
+        drawer.style.cssText = "position:fixed;top:48px;right:12px;width:300px;background:#0f1912;border:1px solid #263b2c;border-radius:16px;padding:18px;z-index:9999;box-shadow:0 16px 40px rgba(0,0,0,0.85);color:white;display:none;flex-direction:column;gap:14px;font-family:Inter,sans-serif;";
+        drawer.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:15px;">
+                <span><i class="fa-solid fa-gear" style="color:var(--accent);"></i> Moss Settings</span>
+                <button class="win-btn" onclick="window.toggleSettings()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div style="font-size:12px;font-weight:700;color:#8ca193;">Theme Accent</div>
+            <div style="display:flex;gap:8px;">
+                <button onclick="document.documentElement.style.setProperty('--accent','#4ade80')" style="flex:1;height:28px;border-radius:8px;border:none;background:#4ade80;cursor:pointer;"></button>
+                <button onclick="document.documentElement.style.setProperty('--accent','#38bdf8')" style="flex:1;height:28px;border-radius:8px;border:none;background:#38bdf8;cursor:pointer;"></button>
+                <button onclick="document.documentElement.style.setProperty('--accent','#f87171')" style="flex:1;height:28px;border-radius:8px;border:none;background:#f87171;cursor:pointer;"></button>
+                <button onclick="document.documentElement.style.setProperty('--accent','#c084fc')" style="flex:1;height:28px;border-radius:8px;border:none;background:#c084fc;cursor:pointer;"></button>
+                <button onclick="document.documentElement.style.setProperty('--accent','#fbbf24')" style="flex:1;height:28px;border-radius:8px;border:none;background:#fbbf24;cursor:pointer;"></button>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;">
+                <span>Winter Snowfall</span>
+                <input type="checkbox" checked onchange="if(typeof toggleSnow==='function') toggleSnow(this.checked)">
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;">
+                <span>Logo Santa Hat</span>
+                <input type="checkbox" checked onchange="if(typeof toggleHat==='function') toggleHat(this.checked)">
+            </div>
+            <div style="font-size:12px;font-weight:700;color:#8ca193;">Tab Cloaking</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                <button class="cloak-btn" onclick="if(typeof applyTabCloak==='function') applyTabCloak('default')">Default Moss</button>
+                <button class="cloak-btn" onclick="if(typeof applyTabCloak==='function') applyTabCloak('classroom')">Classroom</button>
+                <button class="cloak-btn" onclick="if(typeof applyTabCloak==='function') applyTabCloak('drive')">Google Drive</button>
+                <button class="cloak-btn" onclick="if(typeof applyTabCloak==='function') applyTabCloak('wikipedia')">Wikipedia</button>
+            </div>
+            <button onclick="if(typeof openAboutBlankCloak==='function') openAboutBlankCloak()" style="background:var(--accent);color:#071b0d;font-weight:800;border:none;border-radius:10px;padding:10px;cursor:pointer;font-size:12px;">
+                Open in about:blank Cloak
+            </button>
+        `;
+        document.body.appendChild(drawer);
+    }
+    const isOpen = drawer.style.display === "flex" || drawer.classList.contains("open");
+    drawer.style.display = isOpen ? "none" : "flex";
+    drawer.classList.toggle("open", !isOpen);
 };
 
 window.toggleGifPicker = function () {
@@ -539,7 +585,7 @@ window.toggleGifPicker = function () {
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:220px;overflow-y:auto;">
             ${MOSS_GIFS.map(g => `
                 <div onclick="sendGifUrl('${g.url}')" style="background:#16241b;border:1px solid #263b2c;border-radius:8px;padding:6px;cursor:pointer;text-align:center;">
-                    <img src="${g.url}" alt="${g.label}" onerror="this.style.display='none'" style="width:100%;height:68px;object-fit:cover;border-radius:6px;display:block;margin-bottom:4px;">
+                    <img src="${g.url}" alt="${g.label}" style="width:100%;height:68px;object-fit:cover;border-radius:6px;display:block;margin-bottom:4px;">
                     <span style="font-size:11px;font-weight:700;color:#cbd5ce;">${g.label}</span>
                 </div>
             `).join("")}
@@ -548,3 +594,10 @@ window.toggleGifPicker = function () {
     `;
     document.body.appendChild(pop);
 };
+
+setInterval(() => {
+    const gearBtn = document.querySelector(".top-bar button[title*='Settings'], .top-bar .fa-gear")?.closest("button");
+    if (gearBtn && gearBtn.onclick !== window.toggleSettings) {
+        gearBtn.onclick = window.toggleSettings;
+    }
+}, 500);
