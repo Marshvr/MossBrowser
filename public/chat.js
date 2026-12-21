@@ -98,7 +98,8 @@ function renderHubUI() {
     const chList = document.getElementById("discord-channels");
     const msgBox = document.getElementById("discord-messages");
     const msgInput = document.getElementById("discord-input");
-    if (!srvRail || !chList || !msgBox) return;    // Ensure GIF button exists next to send button
+    if (!srvRail || !chList || !msgBox) return;
+
     const inputBar = document.querySelector(".discord-input-bar");
     if (inputBar && !document.getElementById("moss-gif-btn")) {
         const gifBtn = document.createElement("button");
@@ -107,7 +108,7 @@ function renderHubUI() {
         gifBtn.textContent = "GIF";
         gifBtn.title = "Send a GIF";
         gifBtn.style.cssText = "background:var(--bg-panel);color:var(--accent);border:1px solid var(--border);font-weight:900;font-size:11px;padding:0 12px;border-radius:10px;cursor:pointer;";
-        gifBtn.onclick = toggleGifPicker;
+        gifBtn.onclick = function () { window.toggleGifPicker(); };
         inputBar.insertBefore(gifBtn, inputBar.lastElementChild);
     }
 
@@ -260,7 +261,6 @@ function giphyGif(id) {
     return `${apiOrigin}/api/gif?url=${encodeURIComponent(raw)}`;
 }
 
-
 const MOSS_GIFS = [
     { label: "GG / Win", url: giphyGif("3o7abKhOpu0NwenH3O") },
     { label: "Hype Dance", url: giphyGif("l0MYt5jPR6QX5pnqM") },
@@ -269,7 +269,6 @@ const MOSS_GIFS = [
     { label: "Thumbs Up", url: giphyGif("111ebonMs90YLu") },
     { label: "Facepalm", url: giphyGif("3og0INyCmHlNylks9O") }
 ];
-
 
 async function sendGifUrl(url) {
     if (!checkChatAuth() || !url) return;
@@ -282,27 +281,6 @@ async function sendGifUrl(url) {
     });
     if (res && res.error) alert(res.error);
     refreshHub();
-}
-
-function toggleGifPicker() {
-    const existing = document.getElementById("gif-picker-pop");
-    if (existing) { existing.remove(); return; }
-    const chatView = document.getElementById("chat-view");
-    if (!chatView) return;
-    const pop = document.createElement("div");
-    pop.id = "gif-picker-pop";
-    pop.style.cssText = "position:absolute;bottom:64px;right:18px;width:290px;background:var(--bg-bar);border:1px solid var(--border);border-radius:12px;padding:12px;z-index:45;box-shadow:0 12px 30px rgba(0,0,0,0.7);display:flex;flex-direction:column;gap:8px;";
-    pop.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;">
-            <span>Send a GIF</span>
-            <button class="win-btn" onclick="document.getElementById('gif-picker-pop').remove()"><i class="fa-solid fa-xmark"></i></button>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:200px;overflow-y:auto;">
-            ${MOSS_GIFS.map(g => `<img src="${g.url}" title="${g.label}" onclick="sendGifUrl('${g.url}')" style="width:100%;height:72px;object-fit:cover;border-radius:8px;cursor:pointer;border:1px solid var(--border);">`).join("")}
-        </div>
-        <button class="cloak-btn" onclick="const u=prompt('Paste any .gif URL:'); if(u) sendGifUrl(u.trim());">Paste Custom GIF URL</button>
-    `;
-    chatView.appendChild(pop);
 }
 
 async function promptCreateServer() {
@@ -539,17 +517,17 @@ async function pollVoiceSignaling() {
     } catch (e) { }
     if (activeVoiceRoom) setTimeout(pollVoiceSignaling, 1500);
 }
+
 window.toggleSettings = function () {
     const drawer = document.getElementById("settings-drawer");
     if (!drawer) return;
-    drawer.style.zIndex = "1005";
+    drawer.style.zIndex = "9999";
     drawer.classList.toggle("open");
 };
+
 window.toggleGifPicker = function () {
     const existing = document.getElementById("gif-picker-pop");
     if (existing) { existing.remove(); return; }
-    const chatView = document.getElementById("chat-view");
-    if (!chatView) return;
     const pop = document.createElement("div");
     pop.id = "gif-picker-pop";
     pop.style.cssText = "position:fixed;bottom:84px;right:24px;width:300px;background:#0f1912;border:2px solid #4ade80;border-radius:14px;padding:12px;z-index:9999;box-shadow:0 16px 40px rgba(0,0,0,0.85);display:flex;flex-direction:column;gap:8px;color:white;";
@@ -570,11 +548,3 @@ window.toggleGifPicker = function () {
     `;
     document.body.appendChild(pop);
 };
-
-// Re-bind the GIF button click handler so it always calls window.toggleGifPicker
-setInterval(() => {
-    const btn = document.getElementById("moss-gif-btn");
-    if (btn && btn.onclick !== window.toggleGifPicker) {
-        btn.onclick = window.toggleGifPicker;
-    }
-}, 500);
