@@ -627,8 +627,9 @@ window.toggleGifPicker = function () {
 };
 
 document.addEventListener("click", (e) => {
-    const gearHit = e.target.closest(".fa-gear, [onclick*='toggleSettings'], [title*='Settings']");
-    if (!gearHit || gearHit.closest("#discord-srv-name")) return;
+    const gearHit = e.target.closest(".fa-gear, [data-icon='gear'], [onclick*='toggleSettings'], [title*='Settings']");
+    const inTopRight = e.clientY <= 52 && e.clientX >= window.innerWidth - 70 && e.target.closest("button, .nav-button, svg, i");
+    if ((!gearHit && !inTopRight) || e.target.closest("#discord-srv-name")) return;
     e.preventDefault();
     e.stopImmediatePropagation();
     window.toggleSettings();
