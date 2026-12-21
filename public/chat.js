@@ -521,12 +521,12 @@ async function pollVoiceSignaling() {
     } catch (e) { }
     if (activeVoiceRoom) setTimeout(pollVoiceSignaling, 1500);
 }
-const MOSS_UPDATE_VERSION = "v2.5";
+const MOSS_UPDATE_VERSION = "v2.8";
 const MOSS_UPDATE_NOTES = [
     "⚙️ Fixed Top-Right Settings Gear across all mirrors (Themes, Snow, Santa Hat, Tab Cloaking)",
     "🗑️ Fixed Server Backend & Message Deletion for Owners and Authors",
     "🎞️ Fixed Animated Chat GIFs with short [MOSSGIF] tags",
-    "🆕 Automatic Update Notes popup whenever a new version is pushed"
+    "🆕 Automatic Update Notes popup whenever a new version is out"
 ];
 
 window.toggleUpdatePanel = function (forceShow) {
@@ -561,11 +561,11 @@ window.toggleSettings = function () {
     if (!drawer) {
         drawer = document.createElement("div");
         drawer.id = "moss-settings-panel";
-        drawer.style.cssText = "position:fixed;top:52px;right:14px;width:300px;background:#0f1912;border:2px solid #4ade80;border-radius:16px;padding:18px;z-index:10000;box-shadow:0 16px 40px rgba(0,0,0,0.9);color:white;display:none;flex-direction:column;gap:12px;font-family:Inter,sans-serif;";
+        drawer.style.cssText = "position:fixed;top:52px;right:14px;width:300px;background:#0f1912;border:2px solid #4ade80;border-radius:16px;padding:18px;z-index:2147483647;box-shadow:0 16px 40px rgba(0,0,0,0.95);color:white;display:none;flex-direction:column;gap:12px;font-family:Inter,sans-serif;";
         drawer.innerHTML = `
             <div style="display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:15px;">
                 <span><i class="fa-solid fa-gear" style="color:#4ade80;"></i> Moss Settings</span>
-                <button class="win-btn" onclick="window.toggleSettings()"><i class="fa-solid fa-xmark"></i></button>
+                <button class="win-btn" id="close-moss-settings"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div style="font-size:12px;font-weight:700;color:#8ca193;">Theme Accent</div>
             <div style="display:flex;gap:8px;">
@@ -598,9 +598,28 @@ window.toggleSettings = function () {
             </button>
         `;
         document.body.appendChild(drawer);
+        document.getElementById("close-moss-settings").onclick = window.toggleSettings;
     }
     drawer.style.display = drawer.style.display === "flex" ? "none" : "flex";
 };
+
+function bindTopSettingsButton() {
+    document.querySelectorAll("[onclick*='toggleSettings'], [title*='Settings']").forEach(el => {
+        if (el.closest("#discord-srv-name")) return;
+        el.removeAttribute("onclick");
+        el.style.cursor = "pointer";
+        el.style.pointerEvents = "auto";
+        el.onclick = (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            window.toggleSettings();
+        };
+    });
+}
+window.addEventListener("DOMContentLoaded", bindTopSettingsButton);
+window.addEventListener("load", bindTopSettingsButton);
+setInterval(bindTopSettingsButton, 1000);
+
 
 window.toggleGifPicker = function () {
     const existing = document.getElementById("gif-picker-pop");
