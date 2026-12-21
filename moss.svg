@@ -854,7 +854,7 @@
             z-index: 20;
         }
     </style>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" /><style>html, body { width: 100vw !important; height: 100vh !important; margin: 0; padding: 0; display: flex; flex-direction: column; overflow: hidden; } .content-area { flex: 1 !important; width: 100vw !important; height: calc(100vh - 112px) !important; position: relative !important; display: flex !important; } .home-view { position: relative !important; width: 100% !important; height: 100% !important; display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; } #games-view, #chat-view, #browser-view { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; }</style></head>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" /><style>html, body { width: 100vw !important; height: 100vh !important; margin: 0; padding: 0; display: flex; flex-direction: column; overflow: hidden; } .content-area { flex: 1 !important; width: 100vw !important; height: calc(100vh - 112px) !important; position: relative !important; } .home-view, #games-view, #chat-view, #browser-view { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; }</style></head>
 <body>
     <canvas id="snow-canvas"></canvas>
 
@@ -1486,7 +1486,7 @@ function createPeerConnection(remotePeerId) {
             audio = document.createElement("audio");
             audio.id = "audio-" + remotePeerId;
             audio.autoplay = true;
-            (document.body || document.documentElement).appendChild(audio);
+            (document.querySelector('.content-area') || document.body).appendChild(audio);
         }
         audio.srcObject = e.streams[0];
     };
@@ -1592,7 +1592,7 @@ window.toggleSettings = function () {
                 </button>
             </div>
         `;
-        (document.body || document.documentElement).appendChild(drawer);
+        (document.querySelector('.content-area') || document.body).appendChild(drawer);
         document.getElementById("close-moss-settings").onclick = window.toggleSettings;
     }
     drawer.style.display = drawer.style.display === "flex" ? "none" : "flex";
@@ -1619,7 +1619,7 @@ window.toggleGifPicker = function () {
         </div>
         <button class="cloak-btn" onclick="const u=prompt('Paste any .gif URL:'); if(u) sendGifId(u.trim());">Paste Custom GIF URL</button>
     `;
-    (document.body || document.documentElement).appendChild(pop);
+    (document.querySelector('.content-area') || document.body).appendChild(pop);
 };
 
 window.toggleCreditsPanel = function (forceShow) {
@@ -1648,7 +1648,7 @@ window.toggleCreditsPanel = function (forceShow) {
                 </button>
             </div>
         `;
-        (document.body || document.documentElement).appendChild(modal);
+        (document.querySelector('.content-area') || document.body).appendChild(modal);
     }
     const show = typeof forceShow === "boolean" ? forceShow : modal.style.display !== "flex";
     modal.style.display = show ? "flex" : "none";
