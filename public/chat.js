@@ -98,7 +98,18 @@ function renderHubUI() {
     const chList = document.getElementById("discord-channels");
     const msgBox = document.getElementById("discord-messages");
     const msgInput = document.getElementById("discord-input");
-    if (!srvRail || !chList || !msgBox) return;
+    if (!srvRail || !chList || !msgBox) return;    // Ensure GIF button exists next to send button
+    const inputBar = document.querySelector(".discord-input-bar");
+    if (inputBar && !document.getElementById("moss-gif-btn")) {
+        const gifBtn = document.createElement("button");
+        gifBtn.id = "moss-gif-btn";
+        gifBtn.type = "button";
+        gifBtn.textContent = "GIF";
+        gifBtn.title = "Send a GIF";
+        gifBtn.style.cssText = "background:var(--bg-panel);color:var(--accent);border:1px solid var(--border);font-weight:900;font-size:11px;padding:0 12px;border-radius:10px;cursor:pointer;";
+        gifBtn.onclick = toggleGifPicker;
+        inputBar.insertBefore(gifBtn, inputBar.lastElementChild);
+    }
 
     srvRail.innerHTML = hubState.servers.map(s => `
         <div class="srv-pill ${s.id === currentServerId ? 'active' : ''}" title="${esc(s.name)}" onclick="selectServer('${s.id}')">
@@ -245,7 +256,7 @@ async function deleteChatMessage(msgId) {
 
 function giphyGif(id) {
     return "https://" + "media." + "giphy" + ".com/media/" + id + "/giphy.gif";
-}
+}F
 
 const MOSS_GIFS = [
     { label: "GG / Win", url: giphyGif("3o7abKhOpu0NwenH3O") },
@@ -525,3 +536,9 @@ async function pollVoiceSignaling() {
     } catch (e) { }
     if (activeVoiceRoom) setTimeout(pollVoiceSignaling, 1500);
 }
+window.toggleSettings = function () {
+    const drawer = document.getElementById("settings-drawer");
+    if (!drawer) return;
+    drawer.style.zIndex = "1005";
+    drawer.classList.toggle("open");
+};
