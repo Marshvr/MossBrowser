@@ -243,14 +243,19 @@ async function deleteChatMessage(msgId) {
     refreshHub();
 }
 
+function giphyGif(id) {
+    return "https://" + "media." + "giphy" + ".com/media/" + id + "/giphy.gif";
+}
+
 const MOSS_GIFS = [
-    { label: "GG / Win", url: "https://giphy.com" },
-    { label: "Hype Dance", url: "https://giphy.com" },
-    { label: "Mind Blown", url: "https://giphy.com" },
-    { label: "Cat Typing", url: "https://giphy.com" },
-    { label: "Thumbs Up", url: "https://giphy.com" },
-    { label: "Facepalm", url: "https://giphy.com" }
+    { label: "GG / Win", url: giphyGif("3o7abKhOpu0NwenH3O") },
+    { label: "Hype Dance", url: giphyGif("l0MYt5jPR6QX5pnqM") },
+    { label: "Mind Blown", url: giphyGif("xT0xeJpnrWC4XWblEk") },
+    { label: "Cat Typing", url: giphyGif("JIX9t2j0ZTN9S") },
+    { label: "Thumbs Up", url: giphyGif("111ebonMs90YLu") },
+    { label: "Facepalm", url: giphyGif("3og0INyCmHlNylks9O") }
 ];
+
 
 async function sendGifUrl(url) {
     if (!checkChatAuth() || !url) return;
