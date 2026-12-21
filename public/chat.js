@@ -255,8 +255,11 @@ async function deleteChatMessage(msgId) {
 }
 
 function giphyGif(id) {
-    return "https://" + "media." + "giphy" + ".com/media/" + id + "/giphy.gif";
-}F
+    const raw = "https://" + "media." + "giphy" + ".com/media/" + id + "/giphy.gif";
+    const apiOrigin = HUB_API.replace("/api/hub", "");
+    return `${apiOrigin}/api/gif?url=${encodeURIComponent(raw)}`;
+}
+
 
 const MOSS_GIFS = [
     { label: "GG / Win", url: giphyGif("3o7abKhOpu0NwenH3O") },
@@ -542,3 +545,36 @@ window.toggleSettings = function () {
     drawer.style.zIndex = "1005";
     drawer.classList.toggle("open");
 };
+window.toggleGifPicker = function () {
+    const existing = document.getElementById("gif-picker-pop");
+    if (existing) { existing.remove(); return; }
+    const chatView = document.getElementById("chat-view");
+    if (!chatView) return;
+    const pop = document.createElement("div");
+    pop.id = "gif-picker-pop";
+    pop.style.cssText = "position:fixed;bottom:84px;right:24px;width:300px;background:#0f1912;border:2px solid #4ade80;border-radius:14px;padding:12px;z-index:9999;box-shadow:0 16px 40px rgba(0,0,0,0.85);display:flex;flex-direction:column;gap:8px;color:white;";
+    pop.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;">
+            <span><i class="fa-solid fa-film" style="color:var(--accent);"></i> Send a GIF</span>
+            <button class="win-btn" onclick="document.getElementById('gif-picker-pop').remove()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:220px;overflow-y:auto;">
+            ${MOSS_GIFS.map(g => `
+                <div onclick="sendGifUrl('${g.url}')" style="background:#16241b;border:1px solid #263b2c;border-radius:8px;padding:6px;cursor:pointer;text-align:center;">
+                    <img src="${g.url}" alt="${g.label}" onerror="this.style.display='none'" style="width:100%;height:68px;object-fit:cover;border-radius:6px;display:block;margin-bottom:4px;">
+                    <span style="font-size:11px;font-weight:700;color:#cbd5ce;">${g.label}</span>
+                </div>
+            `).join("")}
+        </div>
+        <button class="cloak-btn" onclick="const u=prompt('Paste any .gif URL:'); if(u) sendGifUrl(u.trim());">Paste Custom GIF URL</button>
+    `;
+    document.body.appendChild(pop);
+};
+
+// Re-bind the GIF button click handler so it always calls window.toggleGifPicker
+setInterval(() => {
+    const btn = document.getElementById("moss-gif-btn");
+    if (btn && btn.onclick !== window.toggleGifPicker) {
+        btn.onclick = window.toggleGifPicker;
+    }
+}, 500);

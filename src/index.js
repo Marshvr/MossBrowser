@@ -436,6 +436,20 @@ fastify.post("/api/hub/action", async (req, reply) => {
 
     return { ok: false };
 });
+fastify.get("/api/gif", async (req, reply) => {
+    const target = String(req.query.url || "");
+    if (!target.startsWith("http")) return reply.code(400).send();
+    try {
+        const res = await fetch(target);
+        const buf = Buffer.from(await res.arrayBuffer());
+        reply.header("Access-Control-Allow-Origin", "*");
+        reply.header("Cross-Origin-Resource-Policy", "cross-origin");
+        reply.header("Content-Type", res.headers.get("content-type") || "image/gif");
+        return reply.send(buf);
+    } catch {
+        return reply.code(502).send();
+    }
+});
 
 const port = parseInt(process.env.PORT || "8080", 10);
 fastify.listen({ port, host: "0.0.0.0" }, (err, address) => {
