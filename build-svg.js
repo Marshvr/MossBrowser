@@ -1,0 +1,40 @@
+import { readFileSync, writeFileSync } from "node:fs";
+
+let html = readFileSync("public/index.html", "utf8");
+const chatJs = readFileSync("public/chat.js", "utf8").replace(/]]>/g, "]]]]><![CDATA[>");
+const gamesJs = readFileSync("public/games.js", "utf8").replace(/]]>/g, "]]]]><![CDATA[>");
+
+// Remove local baremux/scramjet scripts that don't exist on jsDelivr and inline chat.js + games.js safely in CDATA
+html = html
+    .replace(/<script src="baremux\/index\.js"><\/script>/g, "")
+    .replace(/<script src="scram\/scramjet\.all\.js"><\/script>/g, "")
+    .replace(/<script src="chat\.js[^"]*"><\/script>/, `<script><![CDATA[\n${chatJs}\n]]></script>`)
+    .replace(/<script src="games\.js[^"]*"><\/script>/, `<script><![CDATA[\n${gamesJs}\n]]></script>`);
+
+// Wrap any remaining inline <script> blocks in CDATA so XML never breaks on < or &
+html = html.replace(/<script>([\s\S]*?)<\/script>/g, (match, code) => {
+    if (code.includes("<![CDATA[")) return match;
+    return `<script><![CDATA[\n${code.replace(/]]>/g, "]]]]><![CDATA[>")}\n]]></script>`;
+});
+
+// Fix unclosed void HTML tags (<meta>, <link>, <input>) so XML parser accepts them
+html = html
+    .replace(/<meta([^>]*[^/])>/gi, "<meta$1 />")
+    .replace(/<link([^>]*[^/])>/gi, "<link$1 />")
+    .replace(/<input([^>]*[^/])>/gi, "<input$1 />")
+    .replace(/&nbsp;/g, "&#160;");
+
+const svgNs = ["http:", "", "www.w3.org", "2000", "svg"].join("/");
+const xhtmlNs = ["http:", "", "www.w3.org", "1999", "xhtml"].join("/");
+
+const svg = `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="${svgNs}" width="100%" height="100%">
+  <foreignObject width="100%" height="100%">
+    <div xmlns="${xhtmlNs}" style="width:100vw;height:100vh;margin:0;padding:0;overflow:hidden;">
+      ${html.replace(/^<!DOCTYPE html>/i, "")}
+    </div>
+  </foreignObject>
+</svg>`;
+
+writeFileSync("moss.svg", svg, "utf8");
+console.log("Built valid XML moss.svg (" + Math.round(svg.length / 1024) + " KB)");
