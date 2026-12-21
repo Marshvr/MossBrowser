@@ -176,9 +176,12 @@ function renderHubUI() {
         const rName = (m.role && m.role.name) || "Member";
         const canBanTarget = isOwner && m.user && m.user.toLowerCase() !== "marshvr" && m.user !== "MossBot" && m.user !== getChatUser();
         const canDeleteMsg = isOwner || (m.user && m.user.toLowerCase() === getChatUser().toLowerCase());
-        const isGif = /^\[GIF\]\(((?:data:image\/|https?:\/\/)[^\s)]+)\)$/i.exec(m.text || "");
-        const renderedBody = isGif
-            ? `<img src="${esc(isGif[1])}" alt="GIF" style="max-width:220px;max-height:140px;border-radius:12px;margin-top:4px;border:1px solid var(--border);display:block;">`
+        const gifTag = /^\[MOSSGIF:([a-z0-9_-]+)\]$/i.exec((m.text || "").trim());
+        const urlGif = /^\[GIF\]\((https?:\/\/[^\s)]+)\)$/i.exec((m.text || "").trim());
+        const foundPreset = gifTag ? MOSS_GIFS.find(g => g.id === gifTag[1]) : null;
+        const gifSrc = foundPreset ? foundPreset.url : (urlGif ? urlGif[1] : "");
+        const renderedBody = gifSrc
+            ? `<img src="${esc(gifSrc)}" alt="GIF" style="max-width:220px;max-height:140px;border-radius:12px;margin-top:4px;border:1px solid var(--border);display:block;">`
             : esc(m.text);
 
         return `
@@ -257,36 +260,28 @@ async function deleteChatMessage(msgId) {
 
 function makeAnimGif(emoji, label, bg1, bg2) {
     const svgNs = ["http:", "", "www.w3.org", "2000", "svg"].join("/");
-    const svg = `<svg xmlns="${svgNs}" width="220" height="140" viewBox="0 0 220 140">
-        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></linearGradient></defs>
-        <rect width="220" height="140" rx="14" fill="url(#g)"/>
-        <text x="110" y="72" font-size="48" text-anchor="middle" dominant-baseline="middle">
-            ${emoji}
-            <animateTransform attributeName="transform" type="scale" values="1;1.22;1" dur="0.9s" repeatCount="indefinite" additive="sum"/>
-        </text>
-        <rect x="24" y="104" width="172" height="24" rx="8" fill="rgba(0,0,0,0.55)"/>
-        <text x="110" y="120" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="13" fill="#ffffff" text-anchor="middle">${label}</text>
-    </svg>`;
+    const svg = `<svg xmlns="${svgNs}" width="220" height="140" viewBox="0 0 220 140"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></linearGradient></defs><rect width="220" height="140" rx="14" fill="url(#g)"/><text x="110" y="68" font-size="46" text-anchor="middle" dominant-baseline="middle">${emoji}<animateTransform attributeName="transform" type="scale" values="1;1.2;1" dur="0.9s" repeatCount="indefinite" additive="sum"/></text><rect x="20" y="102" width="180" height="24" rx="8" fill="rgba(0,0,0,0.55)"/><text x="110" y="118" font-family="Arial,sans-serif" font-weight="900" font-size="13" fill="#ffffff" text-anchor="middle">${label}</text></svg>`;
     return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
 }
 
 const MOSS_GIFS = [
-    { label: "GG / WIN!", url: makeAnimGif("🏆", "GG / EASY WIN!", "#16a34a", "#064e3b") },
-    { label: "HYPE FIRE", url: makeAnimGif("🔥", "LETS GOOOO!", "#ea580c", "#7f1d1d") },
-    { label: "MIND BLOWN", url: makeAnimGif("🤯", "MIND BLOWN", "#7c3aed", "#312e81") },
-    { label: "CAT JAM", url: makeAnimGif("🐱", "VIBING...", "#0284c7", "#1e3a8a") },
-    { label: "BIG W", url: makeAnimGif("👑", "MASSIVE W", "#d97706", "#78350f") },
-    { label: "BRUH / RIP", url: makeAnimGif("💀", "BRUH MOMENT", "#475569", "#0f172a") }
+    { id: "win", label: "GG / WIN!", url: makeAnimGif("🏆", "GG / EASY WIN!", "#16a34a", "#064e3b") },
+    { id: "fire", label: "HYPE FIRE", url: makeAnimGif("🔥", "LETS GOOOO!", "#ea580c", "#7f1d1d") },
+    { id: "mind", label: "MIND BLOWN", url: makeAnimGif("🤯", "MIND BLOWN", "#7c3aed", "#312e81") },
+    { id: "cat", label: "CAT JAM", url: makeAnimGif("🐱", "VIBING...", "#0284c7", "#1e3a8a") },
+    { id: "bigw", label: "BIG W", url: makeAnimGif("👑", "MASSIVE W", "#d97706", "#78350f") },
+    { id: "rip", label: "BRUH / RIP", url: makeAnimGif("💀", "BRUH MOMENT", "#475569", "#0f172a") }
 ];
 
-async function sendGifUrl(url) {
-    if (!checkChatAuth() || !url) return;
+async function sendGifId(idOrUrl) {
+    if (!checkChatAuth() || !idOrUrl) return;
     document.getElementById("gif-picker-pop")?.remove();
+    const payloadText = idOrUrl.startsWith("http") ? `[GIF](${idOrUrl})` : `[MOSSGIF:${idOrUrl}]`;
     const res = await hubPost({
         action: "send_msg",
         room: `${currentServerId}:${currentChannelId}`,
         user: getChatUser(),
-        text: `[GIF](${url})`
+        text: payloadText
     });
     if (res && res.error) alert(res.error);
     refreshHub();
@@ -526,15 +521,50 @@ async function pollVoiceSignaling() {
     } catch (e) { }
     if (activeVoiceRoom) setTimeout(pollVoiceSignaling, 1500);
 }
+const MOSS_UPDATE_VERSION = "v2.4";
+const MOSS_UPDATE_NOTES = [
+    "⚙️ Fixed Top-Right Settings Menu (Themes, Snow, Santa Hat, Tab Cloaking & about:blank)",
+    "🎞️ Fixed Animated Chat GIFs with short [MOSSGIF] tags so they never cut off",
+    "🛡️ Added Owner Controls: Pin Messages, Delete Messages, Lock Channels & Ban/Unban",
+    "🎮 Offline HTML5 Arcade Engine + Unified Live Online Counter across all mirrors"
+];
+
+window.toggleUpdatePanel = function (forceShow) {
+    let modal = document.getElementById("moss-update-modal");
+    if (!modal) {
+        modal = document.createElement("div");
+        modal.id = "moss-update-modal";
+        modal.style.cssText = "position:fixed;inset:0;background:rgba(4,9,6,0.78);backdrop-filter:blur(6px);z-index:10000;display:none;align-items:center;justify-content:center;font-family:Inter,sans-serif;";
+        modal.innerHTML = `
+            <div style="width:380px;max-width:92vw;background:#0f1912;border:2px solid #4ade80;border-radius:18px;padding:22px;color:white;box-shadow:0 20px 50px rgba(0,0,0,0.9);display:flex;flex-direction:column;gap:12px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span style="font-size:17px;font-weight:900;color:#4ade80;"><i class="fa-solid fa-sparkles"></i> Moss Update ${MOSS_UPDATE_VERSION}</span>
+                    <button class="win-btn" onclick="window.toggleUpdatePanel(false)"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div style="font-size:12px;color:#8ca193;">Here is what's new in the latest Moss Browser update:</div>
+                <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:13px;color:#e2ebe5;line-height:1.4;">
+                    ${MOSS_UPDATE_NOTES.map(n => `<li>${n}</li>`).join("")}
+                </ul>
+                <button onclick="localStorage.setItem('moss_seen_update','${MOSS_UPDATE_VERSION}'); window.toggleUpdatePanel(false);" style="margin-top:6px;background:#4ade80;color:#071b0d;font-weight:900;border:none;border-radius:10px;padding:10px;cursor:pointer;font-size:13px;">
+                    Got It!
+                </button>
+            </div>
+        `;
+        document.body.appendChild(modal);
+    }
+    const show = typeof forceShow === "boolean" ? forceShow : modal.style.display !== "flex";
+    modal.style.display = show ? "flex" : "none";
+};
+
 window.toggleSettings = function () {
-    let drawer = document.getElementById("settings-drawer");
+    let drawer = document.getElementById("moss-settings-panel");
     if (!drawer) {
         drawer = document.createElement("div");
-        drawer.id = "settings-drawer";
-        drawer.style.cssText = "position:fixed;top:48px;right:12px;width:300px;background:#0f1912;border:1px solid #263b2c;border-radius:16px;padding:18px;z-index:9999;box-shadow:0 16px 40px rgba(0,0,0,0.85);color:white;display:none;flex-direction:column;gap:14px;font-family:Inter,sans-serif;";
+        drawer.id = "moss-settings-panel";
+        drawer.style.cssText = "position:fixed;top:52px;right:14px;width:300px;background:#0f1912;border:2px solid #4ade80;border-radius:16px;padding:18px;z-index:10000;box-shadow:0 16px 40px rgba(0,0,0,0.9);color:white;display:none;flex-direction:column;gap:12px;font-family:Inter,sans-serif;";
         drawer.innerHTML = `
             <div style="display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:15px;">
-                <span><i class="fa-solid fa-gear" style="color:var(--accent);"></i> Moss Settings</span>
+                <span><i class="fa-solid fa-gear" style="color:#4ade80;"></i> Moss Settings</span>
                 <button class="win-btn" onclick="window.toggleSettings()"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div style="font-size:12px;font-weight:700;color:#8ca193;">Theme Accent</div>
@@ -560,15 +590,16 @@ window.toggleSettings = function () {
                 <button class="cloak-btn" onclick="if(typeof applyTabCloak==='function') applyTabCloak('drive')">Google Drive</button>
                 <button class="cloak-btn" onclick="if(typeof applyTabCloak==='function') applyTabCloak('wikipedia')">Wikipedia</button>
             </div>
-            <button onclick="if(typeof openAboutBlankCloak==='function') openAboutBlankCloak()" style="background:var(--accent);color:#071b0d;font-weight:800;border:none;border-radius:10px;padding:10px;cursor:pointer;font-size:12px;">
+            <button onclick="if(typeof openAboutBlankCloak==='function') openAboutBlankCloak()" style="background:#4ade80;color:#071b0d;font-weight:800;border:none;border-radius:10px;padding:10px;cursor:pointer;font-size:12px;">
                 Open in about:blank Cloak
+            </button>
+            <button onclick="window.toggleSettings(); window.toggleUpdatePanel(true);" style="background:#16241b;color:#4ade80;font-weight:800;border:1px solid #263b2c;border-radius:10px;padding:8px;cursor:pointer;font-size:12px;">
+                View Update Notes (${MOSS_UPDATE_VERSION})
             </button>
         `;
         document.body.appendChild(drawer);
     }
-    const isOpen = drawer.style.display === "flex" || drawer.classList.contains("open");
-    drawer.style.display = isOpen ? "none" : "flex";
-    drawer.classList.toggle("open", !isOpen);
+    drawer.style.display = drawer.style.display === "flex" ? "none" : "flex";
 };
 
 window.toggleGifPicker = function () {
@@ -576,28 +607,38 @@ window.toggleGifPicker = function () {
     if (existing) { existing.remove(); return; }
     const pop = document.createElement("div");
     pop.id = "gif-picker-pop";
-    pop.style.cssText = "position:fixed;bottom:84px;right:24px;width:300px;background:#0f1912;border:2px solid #4ade80;border-radius:14px;padding:12px;z-index:9999;box-shadow:0 16px 40px rgba(0,0,0,0.85);display:flex;flex-direction:column;gap:8px;color:white;";
+    pop.style.cssText = "position:fixed;bottom:84px;right:24px;width:300px;background:#0f1912;border:2px solid #4ade80;border-radius:14px;padding:12px;z-index:10000;box-shadow:0 16px 40px rgba(0,0,0,0.9);display:flex;flex-direction:column;gap:8px;color:white;";
     pop.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;">
-            <span><i class="fa-solid fa-film" style="color:var(--accent);"></i> Send a GIF</span>
+            <span><i class="fa-solid fa-film" style="color:#4ade80;"></i> Send a GIF</span>
             <button class="win-btn" onclick="document.getElementById('gif-picker-pop').remove()"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:220px;overflow-y:auto;">
             ${MOSS_GIFS.map(g => `
-                <div onclick="sendGifUrl('${g.url}')" style="background:#16241b;border:1px solid #263b2c;border-radius:8px;padding:6px;cursor:pointer;text-align:center;">
+                <div onclick="sendGifId('${g.id}')" style="background:#16241b;border:1px solid #263b2c;border-radius:8px;padding:6px;cursor:pointer;text-align:center;">
                     <img src="${g.url}" alt="${g.label}" style="width:100%;height:68px;object-fit:cover;border-radius:6px;display:block;margin-bottom:4px;">
                     <span style="font-size:11px;font-weight:700;color:#cbd5ce;">${g.label}</span>
                 </div>
             `).join("")}
         </div>
-        <button class="cloak-btn" onclick="const u=prompt('Paste any .gif URL:'); if(u) sendGifUrl(u.trim());">Paste Custom GIF URL</button>
+        <button class="cloak-btn" onclick="const u=prompt('Paste any .gif URL:'); if(u) sendGifId(u.trim());">Paste Custom GIF URL</button>
     `;
     document.body.appendChild(pop);
 };
 
-setInterval(() => {
-    const gearBtn = document.querySelector(".top-bar button[title*='Settings'], .top-bar .fa-gear")?.closest("button");
-    if (gearBtn && gearBtn.onclick !== window.toggleSettings) {
-        gearBtn.onclick = window.toggleSettings;
+document.addEventListener("click", (e) => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    const isTopGear = btn.querySelector(".fa-gear") && !btn.closest("#discord-srv-name");
+    if (isTopGear || (btn.getAttribute("onclick") || "").includes("toggleSettings")) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        window.toggleSettings();
     }
-}, 500);
+}, true);
+
+setTimeout(() => {
+    if (localStorage.getItem("moss_seen_update") !== MOSS_UPDATE_VERSION) {
+        window.toggleUpdatePanel(true);
+    }
+}, 800);
