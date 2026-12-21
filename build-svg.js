@@ -20,7 +20,12 @@ html = html
     .replace(/<meta([^>]*[^/])>/gi, "<meta$1 />")
     .replace(/<link([^>]*[^/])>/gi, "<link$1 />")
     .replace(/<input([^>]*[^/])>/gi, "<input$1 />")
-    .replace(/&nbsp;/g, "&#160;");
+    .replace(/&nbsp;/g, "&#160;")
+    .replace(/^<!DOCTYPE html>/i, "")
+    .replace(/<html[^>]*>/i, "")
+    .replace(/<\/html>/i, "")
+    .replace(/<body([^>]*)>/i, '<div id="svg-body"$1 style="width:100vw;height:100vh;display:flex;flex-direction:column;overflow:hidden;">')
+    .replace(/<\/body>/i, "</div>");
 
 const svgNs = ["http:", "", "www.w3.org", "2000", "svg"].join("/");
 const xhtmlNs = ["http:", "", "www.w3.org", "1999", "xhtml"].join("/");
@@ -28,8 +33,8 @@ const xhtmlNs = ["http:", "", "www.w3.org", "1999", "xhtml"].join("/");
 const svg = `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="${svgNs}" width="100%" height="100%">
   <foreignObject width="100%" height="100%">
-    <div xmlns="${xhtmlNs}" style="width:100vw;height:100vh;margin:0;padding:0;overflow:hidden;">
-      ${html.replace(/^<!DOCTYPE html>/i, "")}
+    <div xmlns="${xhtmlNs}" style="width:100vw;height:100vh;margin:0;padding:0;overflow:hidden;display:flex;flex-direction:column;">
+      ${html}
     </div>
   </foreignObject>
 </svg>`;

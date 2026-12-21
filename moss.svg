@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
   <foreignObject width="100%" height="100%">
-    <div xmlns="http://www.w3.org/1999/xhtml" style="width:100vw;height:100vh;margin:0;padding:0;overflow:hidden;">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="width:100vw;height:100vh;margin:0;padding:0;overflow:hidden;display:flex;flex-direction:column;">
       
-<html lang="en">
+
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -855,7 +855,7 @@
         }
     </style>
 </head>
-<body>
+<div id="svg-body" style="width:100vw;height:100vh;display:flex;flex-direction:column;overflow:hidden;">
     <canvas id="snow-canvas"></canvas>
 
     <div class="tab-bar">
@@ -1886,7 +1886,7 @@ function launchLocalHtmlGame(frame, title, cat) {
         requestAnimationFrame(loop);
     }
     init(); loop();
-    <\/script></body></html>`;
+    <\/script></div>`;
     frame.removeAttribute("src");
     frame.srcdoc = html;
 }
