@@ -619,6 +619,14 @@ function bindTopSettingsButton() {
 window.addEventListener("DOMContentLoaded", bindTopSettingsButton);
 window.addEventListener("load", bindTopSettingsButton);
 setInterval(bindTopSettingsButton, 1000);
+window.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0) return;
+    if (e.clientY >= 0 && e.clientY <= 48 && e.clientX >= window.innerWidth - 54) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        window.toggleSettings();
+    }
+}, true);
 
 
 window.toggleGifPicker = function () {
