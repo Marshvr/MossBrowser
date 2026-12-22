@@ -1801,6 +1801,8 @@ function launchLocalHtmlGame(iframe, title, category) {
         const browserView = document.getElementById(&quot;browser-view&quot;);
         const RENDER_BACKEND = &quot;https://&quot; + &quot;mossbrowser.&quot; + &quot;onrender&quot; + &quot;.com&quot;;
 
+        let tabs = new Array();
+        let activeTabId = null;
         let scramjetController = null;
         let bareMuxReady = false;
         let proxyReadyPromise = null;
@@ -1886,13 +1888,14 @@ function launchLocalHtmlGame(iframe, title, category) {
         function renderTabs() {
             const container = document.getElementById(&quot;tabs-container&quot;);
             container.innerHTML = tabs.map(t =&gt; `
-                        &lt;div class=&quot;tab ${t.id === activeTabId ? 'active' : ''}&quot; onclick=&quot;switchTab('${t.id}')&quot;&gt;
-                            &lt;i class=&quot;fa-solid ${t.mode === 'games' ? 'fa-gamepad' : (t.mode === 'chat' ? 'fa-comments' : 'fa-leaf')}&quot; style=&quot;color:var(--accent);font-size:11px;&quot;&gt;&lt;/i&gt;
-                            &lt;span class=&quot;tab-title&quot;&gt;${t.title}&lt;/span&gt;
-                            &lt;span class=&quot;tab-close&quot; onclick=&quot;closeTab('${t.id}', event)&quot;&gt;&lt;i class=&quot;fa-solid fa-xmark&quot;&gt;&lt;/i&gt;&lt;/span&gt;
-                        &lt;/div&gt;
-                    `).join(&quot;&quot;);
+                    &lt;div class=&quot;tab ${t.id === activeTabId ? 'active' : ''}&quot; onclick=&quot;switchTab('${t.id}')&quot;&gt;
+                        &lt;i class=&quot;fa-solid ${t.mode === 'games' ? 'fa-gamepad' : (t.mode === 'chat' ? 'fa-comments' : 'fa-leaf')}&quot; style=&quot;color:var(--accent);font-size:11px;&quot;&gt;&lt;/i&gt;
+                        &lt;span class=&quot;tab-title&quot;&gt;${t.title}&lt;/span&gt;
+                        &lt;span class=&quot;tab-close&quot; onclick=&quot;closeTab('${t.id}', event)&quot;&gt;&lt;i class=&quot;fa-solid fa-xmark&quot;&gt;&lt;/i&gt;&lt;/span&gt;
+                    &lt;/div&gt;
+                `).join(&quot;&quot;);
         }
+
         function openHome() {
             const tab = tabs.find(t =&gt; t.id === activeTabId);
             if (tab) { tab.mode = &quot;home&quot;; tab.title = &quot;Moss Home&quot;; tab.url = &quot;&quot;; switchTab(tab.id); }
@@ -1916,7 +1919,7 @@ function launchLocalHtmlGame(iframe, title, category) {
             return ddg + &quot;?&quot; + params.toString();
         }
 
-        function navigateTo(raw) {
+        async function navigateTo(raw) {
             const target = normalizeUrl(raw);
             if (!target) return;
             const tab = tabs.find(t =&gt; t.id === activeTabId);
@@ -1926,13 +1929,15 @@ function launchLocalHtmlGame(iframe, title, category) {
                 try { tab.title = new URL(target).hostname.replace(&quot;www.&quot;, &quot;&quot;); } catch { tab.title = &quot;Web&quot;; }
                 switchTab(tab.id);
             }
+            if (proxyReadyPromise) await proxyReadyPromise;
             if (scramjetController &amp;&amp; bareMuxReady) {
                 browserView.src = scramjetController.encodeUrl(target);
             } else {
-                const p = new URLSearchParams({ url: target });
+                const p = new URLSearchParams({ url: target, embed: &quot;1&quot; });
                 browserView.src = RENDER_BACKEND + &quot;/&quot; + &quot;?&quot; + p.toString();
             }
         }
+
 
         function handleUrlSubmit(e) { e.preventDefault(); navigateTo(urlInput.value); }
         function handleHomeSearch(e) { e.preventDefault(); navigateTo(document.getElementById(&quot;home-search-input&quot;).value); }
@@ -2020,12 +2025,12 @@ function launchLocalHtmlGame(iframe, title, category) {
             const list = mossGames.filter(g =&gt; (selectedGameCat === &quot;All&quot; || g.cat === selectedGameCat) &amp;&amp; g.title.toLowerCase().includes(q));
             if (badgeEl) badgeEl.textContent = list.length + &quot; Games&quot;;
             gridEl.innerHTML = list.map(g =&gt; `
-                        &lt;div class=&quot;game-card&quot; onclick=&quot;launchGame('', '${g.title.replace(/'/g, &quot;\\'&quot;)}')&quot;&gt;
-                            &lt;div class=&quot;game-emoji&quot;&gt;${g.icon}&lt;/div&gt;
-                            &lt;div class=&quot;game-title&quot;&gt;${g.title}&lt;/div&gt;
-                            &lt;div class=&quot;game-tag&quot;&gt;${g.cat}&lt;/div&gt;
-                        &lt;/div&gt;
-                    `).join(&quot;&quot;);
+                            &lt;div class=&quot;game-card&quot; onclick=&quot;launchGame('', '${g.title.replace(/'/g, &quot;\\'&quot;)}')&quot;&gt;
+                                &lt;div class=&quot;game-emoji&quot;&gt;${g.icon}&lt;/div&gt;
+                                &lt;div class=&quot;game-title&quot;&gt;${g.title}&lt;/div&gt;
+                                &lt;div class=&quot;game-tag&quot;&gt;${g.cat}&lt;/div&gt;
+                            &lt;/div&gt;
+                        `).join(&quot;&quot;);
         }
 
         function launchGame(url, title) {

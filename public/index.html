@@ -985,8 +985,8 @@
         <span id="status-text">Moss Ready · Scramjet Engine</span>
         <span>Christmas Edition</span>
     </div>
-    <script src="chat.js?v=2.8"></script>
-    <script src="games.js?v=2.8"></script>
+    <script src="chat.js?v=2.9"></script>
+    <script src="games.js?v=2.9"></script>
     <script>
         const statusEl = document.getElementById("status-text");
         const urlInput = document.getElementById("url-input");
@@ -996,6 +996,8 @@
         const browserView = document.getElementById("browser-view");
         const RENDER_BACKEND = "https://" + "mossbrowser." + "onrender" + ".com";
 
+        let tabs = new Array();
+        let activeTabId = null;
         let scramjetController = null;
         let bareMuxReady = false;
         let proxyReadyPromise = null;
@@ -1081,13 +1083,14 @@
         function renderTabs() {
             const container = document.getElementById("tabs-container");
             container.innerHTML = tabs.map(t => `
-                        <div class="tab ${t.id === activeTabId ? 'active' : ''}" onclick="switchTab('${t.id}')">
-                            <i class="fa-solid ${t.mode === 'games' ? 'fa-gamepad' : (t.mode === 'chat' ? 'fa-comments' : 'fa-leaf')}" style="color:var(--accent);font-size:11px;"></i>
-                            <span class="tab-title">${t.title}</span>
-                            <span class="tab-close" onclick="closeTab('${t.id}', event)"><i class="fa-solid fa-xmark"></i></span>
-                        </div>
-                    `).join("");
+                    <div class="tab ${t.id === activeTabId ? 'active' : ''}" onclick="switchTab('${t.id}')">
+                        <i class="fa-solid ${t.mode === 'games' ? 'fa-gamepad' : (t.mode === 'chat' ? 'fa-comments' : 'fa-leaf')}" style="color:var(--accent);font-size:11px;"></i>
+                        <span class="tab-title">${t.title}</span>
+                        <span class="tab-close" onclick="closeTab('${t.id}', event)"><i class="fa-solid fa-xmark"></i></span>
+                    </div>
+                `).join("");
         }
+
         function openHome() {
             const tab = tabs.find(t => t.id === activeTabId);
             if (tab) { tab.mode = "home"; tab.title = "Moss Home"; tab.url = ""; switchTab(tab.id); }
@@ -1111,7 +1114,7 @@
             return ddg + "?" + params.toString();
         }
 
-        function navigateTo(raw) {
+        async function navigateTo(raw) {
             const target = normalizeUrl(raw);
             if (!target) return;
             const tab = tabs.find(t => t.id === activeTabId);
@@ -1121,13 +1124,15 @@
                 try { tab.title = new URL(target).hostname.replace("www.", ""); } catch { tab.title = "Web"; }
                 switchTab(tab.id);
             }
+            if (proxyReadyPromise) await proxyReadyPromise;
             if (scramjetController && bareMuxReady) {
                 browserView.src = scramjetController.encodeUrl(target);
             } else {
-                const p = new URLSearchParams({ url: target });
+                const p = new URLSearchParams({ url: target, embed: "1" });
                 browserView.src = RENDER_BACKEND + "/" + "?" + p.toString();
             }
         }
+
 
         function handleUrlSubmit(e) { e.preventDefault(); navigateTo(urlInput.value); }
         function handleHomeSearch(e) { e.preventDefault(); navigateTo(document.getElementById("home-search-input").value); }
@@ -1215,12 +1220,12 @@
             const list = mossGames.filter(g => (selectedGameCat === "All" || g.cat === selectedGameCat) && g.title.toLowerCase().includes(q));
             if (badgeEl) badgeEl.textContent = list.length + " Games";
             gridEl.innerHTML = list.map(g => `
-                        <div class="game-card" onclick="launchGame('', '${g.title.replace(/'/g, "\\'")}')">
-                            <div class="game-emoji">${g.icon}</div>
-                            <div class="game-title">${g.title}</div>
-                            <div class="game-tag">${g.cat}</div>
-                        </div>
-                    `).join("");
+                            <div class="game-card" onclick="launchGame('', '${g.title.replace(/'/g, "\\'")}')">
+                                <div class="game-emoji">${g.icon}</div>
+                                <div class="game-title">${g.title}</div>
+                                <div class="game-tag">${g.cat}</div>
+                            </div>
+                        `).join("");
         }
 
         function launchGame(url, title) {
