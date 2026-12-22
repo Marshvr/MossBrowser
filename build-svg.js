@@ -10,7 +10,7 @@ const gamesJs = readFileSync("public/games.js", "utf8").replace(/]]>/g, "]]]]><!
 const faHref = "https://" + "cdnjs.cloudflare." + "com/ajax/libs/font-awesome/6.5.1/css/all.min.css";
 
 html = html
-    .replace(/<link rel="icon"[^>]*>/gi, "")
+    .replace(/<link[^>]*dynamic-favicon[^\n]*/gi, "")
     .replace(/<script src="baremux\/index\.js"><\/script>/g, "")
     .replace(/<script src="scram\/scramjet\.all\.js"><\/script>/g, "")
     .replace(/<script src="chat\.js[^"]*"><\/script>/, () => `<script><![CDATA[\n${chatJs}\n]]></script>`)
