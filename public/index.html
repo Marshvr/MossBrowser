@@ -999,10 +999,12 @@
         let scramjetController = null;
         let bareMuxReady = false;
 
+        const RENDER_BACKEND = "https://" + "mossbrowser." + "onrender" + ".com";
+
         async function initProxy() {
             try {
                 if ("serviceWorker" in navigator) {
-                    await navigator.serviceWorker.register("sw.js", { scope: "/scram/" });
+                    await navigator.serviceWorker.register("/sw.js", { scope: "/scram/" });
                 }
                 const { ScramjetController } = $scramjetLoadController();
                 scramjetController = new ScramjetController({
@@ -1014,20 +1016,24 @@
                 });
                 await scramjetController.init();
                 const conn = new BareMux.BareMuxConnection("/baremux/worker.js");
-                const wispUrl = (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/wisp/";
+                const isLocalOrRender = location.hostname === "localhost" || location.hostname === "127.0.0.1" || location.hostname.endsWith(".onrender.com");
+                const wispUrl = isLocalOrRender
+                    ? ((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/wisp/")
+                    : ("wss://" + "mossbrowser." + "onrender" + ".com/wisp/");
                 await conn.setTransport("/epoxy/index.mjs", [{ wisp: wispUrl }]);
                 bareMuxReady = true;
                 statusEl.textContent = "Moss Ready · Scramjet + Epoxy Connected";
             } catch (e) {
-                statusEl.textContent = "Moss Ready · Local / Cloud Mirror Mode";
+                statusEl.textContent = "Moss Ready · Cloud Mirror Mode";
             }
         }
         initProxy();
-        function createNewTab(initialMode = "home", initialUrl = "", initialTitle = "Moss Home") {
-            const id = "tab-" + Date.now() + Math.random().toString(36).slice(2, 5);
-            tabs.push({ id, mode: initialMode, url: initialUrl, title: initialTitle });
-            switchTab(id);
-        }
+
+        setTimeout(() => {
+            const autoUrl = new URLSearchParams(location.search).get("url");
+            if (autoUrl) navigateTo(autoUrl);
+        }, 700);
+
 
         function closeTab(id, e) {
             if (e) e.stopPropagation();
@@ -1114,9 +1120,10 @@
             if (scramjetController && bareMuxReady) {
                 browserView.src = scramjetController.encodeUrl(target);
             } else {
-                browserView.src = target;
+                browserView.src = `${RENDER_BACKEND}/?url=${encodeURIComponent(target)}`;
             }
         }
+
 
         function handleUrlSubmit(e) { e.preventDefault(); navigateTo(urlInput.value); }
         function handleHomeSearch(e) { e.preventDefault(); navigateTo(document.getElementById("home-search-input").value); }
@@ -1219,9 +1226,12 @@
             const item = mossGames.find(g => g.title === title);
             if (typeof launchLocalHtmlGame === "function") {
                 launchLocalHtmlGame(gFrame, title, item ? item.cat : "Arcade");
+            } else {
+                gFrame.srcdoc = `<!DOCTYPE html><html><body style="margin:0;background:#070d09;color:#4ade80;font-family:sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;"><h2>${title}</h2><p style="color:#8ca193;">Loading arcade engine...</p></body></html>`;
             }
             statusEl.textContent = "Moss Games · Playing " + title + " (Offline HTML5)";
         }
+
 
         function closeGamePlayer() {
             const overlay = document.getElementById("game-player-overlay");

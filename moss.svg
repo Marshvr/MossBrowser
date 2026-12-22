@@ -1831,10 +1831,12 @@ loop();
         let scramjetController = null;
         let bareMuxReady = false;
 
+        const RENDER_BACKEND = &quot;https://&quot; + &quot;mossbrowser.&quot; + &quot;onrender&quot; + &quot;.com&quot;;
+
         async function initProxy() {
             try {
                 if (&quot;serviceWorker&quot; in navigator) {
-                    await navigator.serviceWorker.register(&quot;sw.js&quot;, { scope: &quot;/scram/&quot; });
+                    await navigator.serviceWorker.register(&quot;/sw.js&quot;, { scope: &quot;/scram/&quot; });
                 }
                 const { ScramjetController } = $scramjetLoadController();
                 scramjetController = new ScramjetController({
@@ -1846,20 +1848,24 @@ loop();
                 });
                 await scramjetController.init();
                 const conn = new BareMux.BareMuxConnection(&quot;/baremux/worker.js&quot;);
-                const wispUrl = (location.protocol === &quot;https:&quot; ? &quot;wss://&quot; : &quot;ws://&quot;) + location.host + &quot;/wisp/&quot;;
+                const isLocalOrRender = location.hostname === &quot;localhost&quot; || location.hostname === &quot;127.0.0.1&quot; || location.hostname.endsWith(&quot;.onrender.com&quot;);
+                const wispUrl = isLocalOrRender
+                    ? ((location.protocol === &quot;https:&quot; ? &quot;wss://&quot; : &quot;ws://&quot;) + location.host + &quot;/wisp/&quot;)
+                    : (&quot;wss://&quot; + &quot;mossbrowser.&quot; + &quot;onrender&quot; + &quot;.com/wisp/&quot;);
                 await conn.setTransport(&quot;/epoxy/index.mjs&quot;, [{ wisp: wispUrl }]);
                 bareMuxReady = true;
                 statusEl.textContent = &quot;Moss Ready · Scramjet + Epoxy Connected&quot;;
             } catch (e) {
-                statusEl.textContent = &quot;Moss Ready · Local / Cloud Mirror Mode&quot;;
+                statusEl.textContent = &quot;Moss Ready · Cloud Mirror Mode&quot;;
             }
         }
         initProxy();
-        function createNewTab(initialMode = &quot;home&quot;, initialUrl = &quot;&quot;, initialTitle = &quot;Moss Home&quot;) {
-            const id = &quot;tab-&quot; + Date.now() + Math.random().toString(36).slice(2, 5);
-            tabs.push({ id, mode: initialMode, url: initialUrl, title: initialTitle });
-            switchTab(id);
-        }
+
+        setTimeout(() =&gt; {
+            const autoUrl = new URLSearchParams(location.search).get(&quot;url&quot;);
+            if (autoUrl) navigateTo(autoUrl);
+        }, 700);
+
 
         function closeTab(id, e) {
             if (e) e.stopPropagation();
@@ -1946,9 +1952,10 @@ loop();
             if (scramjetController &amp;&amp; bareMuxReady) {
                 browserView.src = scramjetController.encodeUrl(target);
             } else {
-                browserView.src = target;
+                browserView.src = `${RENDER_BACKEND}/?url=${encodeURIComponent(target)}`;
             }
         }
+
 
         function handleUrlSubmit(e) { e.preventDefault(); navigateTo(urlInput.value); }
         function handleHomeSearch(e) { e.preventDefault(); navigateTo(document.getElementById(&quot;home-search-input&quot;).value); }
