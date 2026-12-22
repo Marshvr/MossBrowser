@@ -1915,25 +1915,27 @@ loop();
             return ddg + &quot;?&quot; + params.toString();
 
 
-        function navigateTo(raw) {
-            const target = normalizeUrl(raw);
-            if (!target) return;
-            if (scramjetController &amp;&amp; bareMuxReady) {
-                const tab = tabs.find(t =&gt; t.id === activeTabId);
-                if (tab) {
-                    tab.mode = &quot;web&quot;;
-                    tab.url = target;
-                    try { tab.title = new URL(target).hostname.replace(&quot;www.&quot;, &quot;&quot;); } catch { tab.title = &quot;Web&quot;; }
-                    switchTab(tab.id);
+
+            function navigateTo(raw) {
+                const target = normalizeUrl(raw);
+                if (!target) return;
+                if (scramjetController &amp;&amp; bareMuxReady) {
+                    const tab = tabs.find(t =&gt; t.id === activeTabId);
+                    if (tab) {
+                        tab.mode = &quot;web&quot;;
+                        tab.url = target;
+                        try { tab.title = new URL(target).hostname.replace(&quot;www.&quot;, &quot;&quot;); } catch { tab.title = &quot;Web&quot;; }
+                        switchTab(tab.id);
+                    }
+                    browserView.src = scramjetController.encodeUrl(target);
+                } else {
+                    const p = new URLSearchParams({ url: target });
+                    window.open(RENDER_BACKEND + &quot;/&quot; + &quot;?&quot; + p.toString(), &quot;_blank&quot;);
+                    statusEl.textContent = &quot;Opened &quot; + target + &quot; in Moss Proxy Tab&quot;;
                 }
-                browserView.src = scramjetController.encodeUrl(target);
-            } else {
-                const p = new URLSearchParams({ url: target });
-                window.open(RENDER_BACKEND + &quot;/&quot; + &quot;?&quot; + p.toString(), &quot;_blank&quot;);
-                statusEl.textContent = &quot;Opened &quot; + target + &quot; in Moss Proxy Tab&quot;;
             }
-        }
-        s
+
+        
 
 
 
