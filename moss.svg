@@ -1886,12 +1886,12 @@ function launchLocalHtmlGame(iframe, title, category) {
         function renderTabs() {
             const container = document.getElementById(&quot;tabs-container&quot;);
             container.innerHTML = tabs.map(t =&gt; `
-                    &lt;div class=&quot;tab ${t.id === activeTabId ? 'active' : ''}&quot; onclick=&quot;switchTab('${t.id}')&quot;&gt;
-                        &lt;i class=&quot;fa-solid ${t.mode === 'games' ? 'fa-gamepad' : (t.mode === 'chat' ? 'fa-comments' : 'fa-leaf')}&quot; style=&quot;color:var(--accent);font-size:11px;&quot;&gt;&lt;/i&gt;
-                        &lt;span class=&quot;tab-title&quot;&gt;${t.title}&lt;/span&gt;
-                        &lt;span class=&quot;tab-close&quot; onclick=&quot;closeTab('${t.id}', event)&quot;&gt;&lt;i class=&quot;fa-solid fa-xmark&quot;&gt;&lt;/i&gt;&lt;/span&gt;
-                    &lt;/div&gt;
-                `).join(&quot;&quot;);
+                        &lt;div class=&quot;tab ${t.id === activeTabId ? 'active' : ''}&quot; onclick=&quot;switchTab('${t.id}')&quot;&gt;
+                            &lt;i class=&quot;fa-solid ${t.mode === 'games' ? 'fa-gamepad' : (t.mode === 'chat' ? 'fa-comments' : 'fa-leaf')}&quot; style=&quot;color:var(--accent);font-size:11px;&quot;&gt;&lt;/i&gt;
+                            &lt;span class=&quot;tab-title&quot;&gt;${t.title}&lt;/span&gt;
+                            &lt;span class=&quot;tab-close&quot; onclick=&quot;closeTab('${t.id}', event)&quot;&gt;&lt;i class=&quot;fa-solid fa-xmark&quot;&gt;&lt;/i&gt;&lt;/span&gt;
+                        &lt;/div&gt;
+                    `).join(&quot;&quot;);
         }
         function openHome() {
             const tab = tabs.find(t =&gt; t.id === activeTabId);
@@ -2020,12 +2020,12 @@ function launchLocalHtmlGame(iframe, title, category) {
             const list = mossGames.filter(g =&gt; (selectedGameCat === &quot;All&quot; || g.cat === selectedGameCat) &amp;&amp; g.title.toLowerCase().includes(q));
             if (badgeEl) badgeEl.textContent = list.length + &quot; Games&quot;;
             gridEl.innerHTML = list.map(g =&gt; `
-                    &lt;div class=&quot;game-card&quot; onclick=&quot;launchGame('', '${g.title.replace(/'/g, &quot;\\'&quot;)}')&quot;&gt;
-                        &lt;div class=&quot;game-emoji&quot;&gt;${g.icon}&lt;/div&gt;
-                        &lt;div class=&quot;game-title&quot;&gt;${g.title}&lt;/div&gt;
-                        &lt;div class=&quot;game-tag&quot;&gt;${g.cat}&lt;/div&gt;
-                    &lt;/div&gt;
-                `).join(&quot;&quot;);
+                        &lt;div class=&quot;game-card&quot; onclick=&quot;launchGame('', '${g.title.replace(/'/g, &quot;\\'&quot;)}')&quot;&gt;
+                            &lt;div class=&quot;game-emoji&quot;&gt;${g.icon}&lt;/div&gt;
+                            &lt;div class=&quot;game-title&quot;&gt;${g.title}&lt;/div&gt;
+                            &lt;div class=&quot;game-tag&quot;&gt;${g.cat}&lt;/div&gt;
+                        &lt;/div&gt;
+                    `).join(&quot;&quot;);
         }
 
         function launchGame(url, title) {
@@ -2088,13 +2088,19 @@ function launchLocalHtmlGame(iframe, title, category) {
             draw();
         })();
         createNewTab(&quot;home&quot;, &quot;&quot;, &quot;Moss Home&quot;);
-        setTimeout(() =&gt; {
-            const autoUrl = new URLSearchParams(location.search).get(&quot;url&quot;);
-            if (autoUrl) navigateTo(autoUrl);
-        }, 900);
+
+        const urlParams = new URLSearchParams(location.search);
+        if (urlParams.get(&quot;embed&quot;) === &quot;1&quot;) {
+            document.querySelector(&quot;.tab-bar&quot;).style.display = &quot;none&quot;;
+            document.querySelector(&quot;.nav-bar&quot;).style.display = &quot;none&quot;;
+            document.querySelector(&quot;.status-bar&quot;).style.display = &quot;none&quot;;
+        }
+        const autoUrl = urlParams.get(&quot;url&quot;);
+        if (autoUrl) navigateTo(autoUrl);
     &lt;/script&gt;
 &lt;/body&gt;
 &lt;/html&gt;
+
 " style="position:fixed;inset:0;width:100vw;height:100vh;border:none;margin:0;padding:0;" allowfullscreen="allowfullscreen"></iframe>
     </div>
   </foreignObject>
