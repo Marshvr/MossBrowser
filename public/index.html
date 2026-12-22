@@ -1079,12 +1079,12 @@
         function renderTabs() {
             const container = document.getElementById("tabs-container");
             container.innerHTML = tabs.map(t => `
-                    <div class="tab ${t.id === activeTabId ? 'active' : ''}" onclick="switchTab('${t.id}')">
-                        <i class="fa-solid ${t.mode === 'games' ? 'fa-gamepad' : (t.mode === 'chat' ? 'fa-comments' : 'fa-leaf')}" style="color:var(--accent);font-size:11px;"></i>
-                        <span class="tab-title">${t.title}</span>
-                        <span class="tab-close" onclick="closeTab('${t.id}', event)"><i class="fa-solid fa-xmark"></i></span>
-                    </div>
-                `).join("");
+                        <div class="tab ${t.id === activeTabId ? 'active' : ''}" onclick="switchTab('${t.id}')">
+                            <i class="fa-solid ${t.mode === 'games' ? 'fa-gamepad' : (t.mode === 'chat' ? 'fa-comments' : 'fa-leaf')}" style="color:var(--accent);font-size:11px;"></i>
+                            <span class="tab-title">${t.title}</span>
+                            <span class="tab-close" onclick="closeTab('${t.id}', event)"><i class="fa-solid fa-xmark"></i></span>
+                        </div>
+                    `).join("");
         }
         function openHome() {
             const tab = tabs.find(t => t.id === activeTabId);
@@ -1104,8 +1104,10 @@
             if (!s) return "";
             if (/^https?:\/\//i.test(s)) return s;
             if (s.includes(".") && !s.includes(" ")) return "https://" + s;
-            return "https://duckduckgo.com" + encodeURIComponent(s);
-        }
+            const params = new URLSearchParams({ q: s });
+            const ddg = ["https:", "", "duckduckgo.com"].join("/");
+            return ddg + "?" + params.toString();
+
 
         function navigateTo(raw) {
             const target = normalizeUrl(raw);
@@ -1120,10 +1122,12 @@
                 }
                 browserView.src = scramjetController.encodeUrl(target);
             } else {
-                window.open(`${RENDER_BACKEND}/?url=${encodeURIComponent(target)}`, "_blank");
+                const p = new URLSearchParams({ url: target });
+                window.open(RENDER_BACKEND + "/" + "?" + p.toString(), "_blank");
                 statusEl.textContent = "Opened " + target + " in Moss Proxy Tab";
             }
         }
+        s
 
 
 
@@ -1212,12 +1216,12 @@
             const list = mossGames.filter(g => (selectedGameCat === "All" || g.cat === selectedGameCat) && g.title.toLowerCase().includes(q));
             if (badgeEl) badgeEl.textContent = list.length + " Games";
             gridEl.innerHTML = list.map(g => `
-                    <div class="game-card" onclick="launchGame('', '${g.title.replace(/'/g, "\\'")}')">
-                        <div class="game-emoji">${g.icon}</div>
-                        <div class="game-title">${g.title}</div>
-                        <div class="game-tag">${g.cat}</div>
-                    </div>
-                `).join("");
+                        <div class="game-card" onclick="launchGame('', '${g.title.replace(/'/g, "\\'")}')">
+                            <div class="game-emoji">${g.icon}</div>
+                            <div class="game-title">${g.title}</div>
+                            <div class="game-tag">${g.cat}</div>
+                        </div>
+                    `).join("");
         }
 
         function launchGame(url, title) {

@@ -1885,12 +1885,12 @@ loop();
         function renderTabs() {
             const container = document.getElementById(&quot;tabs-container&quot;);
             container.innerHTML = tabs.map(t =&gt; `
-                    &lt;div class=&quot;tab ${t.id === activeTabId ? 'active' : ''}&quot; onclick=&quot;switchTab('${t.id}')&quot;&gt;
-                        &lt;i class=&quot;fa-solid ${t.mode === 'games' ? 'fa-gamepad' : (t.mode === 'chat' ? 'fa-comments' : 'fa-leaf')}&quot; style=&quot;color:var(--accent);font-size:11px;&quot;&gt;&lt;/i&gt;
-                        &lt;span class=&quot;tab-title&quot;&gt;${t.title}&lt;/span&gt;
-                        &lt;span class=&quot;tab-close&quot; onclick=&quot;closeTab('${t.id}', event)&quot;&gt;&lt;i class=&quot;fa-solid fa-xmark&quot;&gt;&lt;/i&gt;&lt;/span&gt;
-                    &lt;/div&gt;
-                `).join(&quot;&quot;);
+                        &lt;div class=&quot;tab ${t.id === activeTabId ? 'active' : ''}&quot; onclick=&quot;switchTab('${t.id}')&quot;&gt;
+                            &lt;i class=&quot;fa-solid ${t.mode === 'games' ? 'fa-gamepad' : (t.mode === 'chat' ? 'fa-comments' : 'fa-leaf')}&quot; style=&quot;color:var(--accent);font-size:11px;&quot;&gt;&lt;/i&gt;
+                            &lt;span class=&quot;tab-title&quot;&gt;${t.title}&lt;/span&gt;
+                            &lt;span class=&quot;tab-close&quot; onclick=&quot;closeTab('${t.id}', event)&quot;&gt;&lt;i class=&quot;fa-solid fa-xmark&quot;&gt;&lt;/i&gt;&lt;/span&gt;
+                        &lt;/div&gt;
+                    `).join(&quot;&quot;);
         }
         function openHome() {
             const tab = tabs.find(t =&gt; t.id === activeTabId);
@@ -1910,8 +1910,10 @@ loop();
             if (!s) return &quot;&quot;;
             if (/^https?:\/\//i.test(s)) return s;
             if (s.includes(&quot;.&quot;) &amp;&amp; !s.includes(&quot; &quot;)) return &quot;https://&quot; + s;
-            return &quot;https://duckduckgo.com&quot; + encodeURIComponent(s);
-        }
+            const params = new URLSearchParams({ q: s });
+            const ddg = [&quot;https:&quot;, &quot;&quot;, &quot;duckduckgo.com&quot;].join(&quot;/&quot;);
+            return ddg + &quot;?&quot; + params.toString();
+
 
         function navigateTo(raw) {
             const target = normalizeUrl(raw);
@@ -1926,10 +1928,12 @@ loop();
                 }
                 browserView.src = scramjetController.encodeUrl(target);
             } else {
-                window.open(`${RENDER_BACKEND}/?url=${encodeURIComponent(target)}`, &quot;_blank&quot;);
+                const p = new URLSearchParams({ url: target });
+                window.open(RENDER_BACKEND + &quot;/&quot; + &quot;?&quot; + p.toString(), &quot;_blank&quot;);
                 statusEl.textContent = &quot;Opened &quot; + target + &quot; in Moss Proxy Tab&quot;;
             }
         }
+        s
 
 
 
@@ -2018,12 +2022,12 @@ loop();
             const list = mossGames.filter(g =&gt; (selectedGameCat === &quot;All&quot; || g.cat === selectedGameCat) &amp;&amp; g.title.toLowerCase().includes(q));
             if (badgeEl) badgeEl.textContent = list.length + &quot; Games&quot;;
             gridEl.innerHTML = list.map(g =&gt; `
-                    &lt;div class=&quot;game-card&quot; onclick=&quot;launchGame('', '${g.title.replace(/'/g, &quot;\\'&quot;)}')&quot;&gt;
-                        &lt;div class=&quot;game-emoji&quot;&gt;${g.icon}&lt;/div&gt;
-                        &lt;div class=&quot;game-title&quot;&gt;${g.title}&lt;/div&gt;
-                        &lt;div class=&quot;game-tag&quot;&gt;${g.cat}&lt;/div&gt;
-                    &lt;/div&gt;
-                `).join(&quot;&quot;);
+                        &lt;div class=&quot;game-card&quot; onclick=&quot;launchGame('', '${g.title.replace(/'/g, &quot;\\'&quot;)}')&quot;&gt;
+                            &lt;div class=&quot;game-emoji&quot;&gt;${g.icon}&lt;/div&gt;
+                            &lt;div class=&quot;game-title&quot;&gt;${g.title}&lt;/div&gt;
+                            &lt;div class=&quot;game-tag&quot;&gt;${g.cat}&lt;/div&gt;
+                        &lt;/div&gt;
+                    `).join(&quot;&quot;);
         }
 
         function launchGame(url, title) {
@@ -2092,7 +2096,8 @@ loop();
         createNewTab(&quot;home&quot;, &quot;&quot;, &quot;Moss Home&quot;);
     &lt;/script&gt;
 &lt;/body&gt;
-&lt;/html&gt;" style="position:fixed;inset:0;width:100vw;height:100vh;border:none;margin:0;padding:0;" allowfullscreen="allowfullscreen"></iframe>
+&lt;/html&gt;
+" style="position:fixed;inset:0;width:100vw;height:100vh;border:none;margin:0;padding:0;" allowfullscreen="allowfullscreen"></iframe>
     </div>
   </foreignObject>
 </svg>
