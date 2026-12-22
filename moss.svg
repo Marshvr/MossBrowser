@@ -1681,47 +1681,103 @@ setTimeout(() =&gt; {
     }
 }, 800);
 &lt;/script&gt;
-    &lt;script&gt;function launchLocalHtmlGame(iframe, title, category) {
-    const safeTitle = String(title || &quot;Game&quot;).replace(/[&lt;&gt;&amp;&quot;']/g, &quot;&quot;);
-    const mode = /shooter|1v1|krunker|shell|zombs|doom|quake|space|galaga|invaders/i.test(title + category)
-        ? &quot;shooter&quot;
-        : (/puzzle|2048|tetris|sudoku|chess|checkers|minesweeper|wordle|suika|cookie/i.test(title + category)
-            ? &quot;catch&quot;
-            : &quot;runner&quot;);
+    &lt;script&gt;function getGameEmbedUrl(rawTitle) {
+    const clean = String(rawTitle || &quot;&quot;).replace(/\s*#\d+$/, &quot;&quot;).trim().toLowerCase();
+    const gh = &quot;.github.io/&quot;;
+    const slugMap = {
+        &quot;slope&quot;: &quot;slope-game&quot;,
+        &quot;1v1.lol&quot;: &quot;1v1lol-unblocked&quot;,
+        &quot;retro bowl&quot;: &quot;retrobowl-unblocked&quot;,
+        &quot;subway surfers&quot;: &quot;subwaysurfers-unblocked&quot;,
+        &quot;2048&quot;: &quot;2048-unblocked&quot;,
+        &quot;flappy bird&quot;: &quot;flappybird-unblocked&quot;,
+        &quot;drift hunters&quot;: &quot;drifthunters-unblocked&quot;,
+        &quot;moto x3m&quot;: &quot;motox3m-unblocked&quot;,
+        &quot;snake.io&quot;: &quot;snakeio-unblocked&quot;,
+        &quot;krunker&quot;: &quot;krunker-unblocked&quot;,
+        &quot;tetris&quot;: &quot;tetris-unblocked&quot;,
+        &quot;basket random&quot;: &quot;basketrandom-unblocked&quot;,
+        &quot;minesweeper&quot;: &quot;minesweeper-unblocked&quot;,
+        &quot;breakout&quot;: &quot;breakout-unblocked&quot;,
+        &quot;superhot&quot;: &quot;superhot-unblocked&quot;,
+        &quot;run 3&quot;: &quot;run3-unblocked&quot;,
+        &quot;geometry dash&quot;: &quot;geometrydash-unblocked&quot;,
+        &quot;cookie clicker&quot;: &quot;cookieclicker-unblocked&quot;,
+        &quot;bitlife&quot;: &quot;bitlife-unblocked&quot;,
+        &quot;among us&quot;: &quot;amongus-unblocked&quot;,
+        &quot;tunnel rush&quot;: &quot;tunnelrush-unblocked&quot;,
+        &quot;snow rider 3d&quot;: &quot;snowrider3d-unblocked&quot;,
+        &quot;stickman hook&quot;: &quot;stickmanhook-unblocked&quot;,
+        &quot;happy wheels&quot;: &quot;happywheels-unblocked&quot;,
+        &quot;paper.io 2&quot;: &quot;paperio2-unblocked&quot;,
+        &quot;hole.io&quot;: &quot;holeio-unblocked&quot;,
+        &quot;temple run 2&quot;: &quot;templerun2-unblocked&quot;,
+        &quot;crossy road&quot;: &quot;crossyroad-unblocked&quot;,
+        &quot;jetpack joyride&quot;: &quot;jetpackjoyride-unblocked&quot;,
+        &quot;fruit ninja&quot;: &quot;fruitninja-unblocked&quot;,
+        &quot;cut the rope&quot;: &quot;cuttherope-unblocked&quot;,
+        &quot;angry birds&quot;: &quot;angrybirds-unblocked&quot;,
+        &quot;bad ice cream&quot;: &quot;badicecream-unblocked&quot;,
+        &quot;fireboy and watergirl&quot;: &quot;fireboyandwatergirl-unblocked&quot;,
+        &quot;vex 7&quot;: &quot;vex7-unblocked&quot;,
+        &quot;ovo&quot;: &quot;ovo-unblocked&quot;,
+        &quot;rooftop snipers&quot;: &quot;rooftopsnipers-unblocked&quot;,
+        &quot;getaway shootout&quot;: &quot;getawayshootout-unblocked&quot;,
+        &quot;soccer random&quot;: &quot;soccerrandom-unblocked&quot;,
+        &quot;volley random&quot;: &quot;volleyrandom-unblocked&quot;,
+        &quot;boxing random&quot;: &quot;boxingrandom-unblocked&quot;,
+        &quot;drive mad&quot;: &quot;drivemad-unblocked&quot;,
+        &quot;eggy car&quot;: &quot;eggycar-unblocked&quot;,
+        &quot;hill climb racing&quot;: &quot;hillclimbracing-unblocked&quot;,
+        &quot;madalin stunt cars&quot;: &quot;madalinstuntcars-unblocked&quot;,
+        &quot;polytrack&quot;: &quot;polytrack-unblocked&quot;,
+        &quot;cluster rush&quot;: &quot;clusterrush-unblocked&quot;,
+        &quot;shell shockers&quot;: &quot;shellshockers-unblocked&quot;,
+        &quot;zombsroyale&quot;: &quot;zombsroyale-unblocked&quot;,
+        &quot;surviv.io&quot;: &quot;survivio-unblocked&quot;,
+        &quot;agar.io&quot;: &quot;agario-unblocked&quot;,
+        &quot;slither.io&quot;: &quot;slitherio-unblocked&quot;,
+        &quot;diep.io&quot;: &quot;diepio-unblocked&quot;,
+        &quot;wings.io&quot;: &quot;wingsio-unblocked&quot;,
+        &quot;smash karts&quot;: &quot;smashkarts-unblocked&quot;,
+        &quot;kart bros&quot;: &quot;kartbros-unblocked&quot;,
+        &quot;time shooter 3&quot;: &quot;timeshooter3-unblocked&quot;,
+        &quot;funny shooter 2&quot;: &quot;funnyshooter2-unblocked&quot;,
+        &quot;pixel gun&quot;: &quot;pixelgun-unblocked&quot;,
+        &quot;doom&quot;: &quot;doom-unblocked&quot;,
+        &quot;quake&quot;: &quot;quake-unblocked&quot;,
+        &quot;world's hardest game&quot;: &quot;worldshardestgame-unblocked&quot;,
+        &quot;the impossible quiz&quot;: &quot;theimpossiblequiz-unblocked&quot;,
+        &quot;wordle&quot;: &quot;wordle-unblocked&quot;,
+        &quot;chess&quot;: &quot;chess-unblocked&quot;,
+        &quot;checkers&quot;: &quot;checkers-unblocked&quot;,
+        &quot;connect 4&quot;: &quot;connect4-unblocked&quot;,
+        &quot;sudoku&quot;: &quot;sudoku-unblocked&quot;,
+        &quot;hextris&quot;: &quot;hextris-unblocked&quot;,
+        &quot;suika game&quot;: &quot;suikagame-unblocked&quot;,
+        &quot;pac-man&quot;: &quot;pacman-unblocked&quot;,
+        &quot;space invaders&quot;: &quot;spaceinvaders-unblocked&quot;,
+        &quot;asteroids&quot;: &quot;asteroids-unblocked&quot;,
+        &quot;galaga&quot;: &quot;galaga-unblocked&quot;,
+        &quot;pong&quot;: &quot;pong-unblocked&quot;,
+        &quot;frogger&quot;: &quot;frogger-unblocked&quot;
+    };
 
-    const gameHtml = [
-        &quot;&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset='UTF-8'&gt;&lt;style&gt;&quot;,
-        &quot;html,body{margin:0;padding:0;width:100%;height:100%;background:#070d09;color:#fff;font-family:Inter,Arial,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;}&quot;,
-        &quot;.hud{display:flex;gap:18px;font-weight:800;font-size:15px;color:#4ade80;margin-bottom:10px;}&quot;,
-        &quot;canvas{background:#0f1912;border:2px solid #263b2c;border-radius:14px;box-shadow:0 12px 35px rgba(0,0,0,0.7);cursor:pointer;}&quot;,
-        &quot;.hint{margin-top:10px;font-size:12px;color:#8ca193;}&quot;,
-        &quot;&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&quot;,
-        &quot;&lt;div class='hud'&gt;&lt;span&gt;&quot; + safeTitle + &quot;&lt;/span&gt;&lt;span id='sc'&gt;Score: 0&lt;/span&gt;&lt;span id='hi'&gt;Best: 0&lt;/span&gt;&lt;/div&gt;&quot;,
-        &quot;&lt;canvas id='c' width='640' height='380'&gt;&lt;/canvas&gt;&quot;,
-        &quot;&lt;div class='hint'&gt;Controls: Arrow Keys / WASD / Space / Click&lt;/div&gt;&quot;,
-        &quot;&lt;script&gt;&quot;,
-        &quot;const c=document.getElementById('c'),ctx=c.getContext('2d'),mode='&quot; + mode + &quot;';&quot;,
-        &quot;let score=0,best=Number(localStorage.getItem('moss_hi_'+&quot; + JSON.stringify(safeTitle) + &quot;)||0),over=false,tick=0;&quot;,
-        &quot;const player={x:mode==='runner'?90:300,y:mode==='runner'?300:330,w:32,h:32,vy:0};&quot;,
-        &quot;const items=new Array(),bullets=new Array(),keys={};&quot;,
-        &quot;document.addEventListener('keydown',e=&gt;{keys[e.key.toLowerCase()]=true;if(over&amp;&amp;(e.key===' '||e.key==='Enter'))reset();if(!over&amp;&amp;mode==='runner'&amp;&amp;(e.key===' '||e.key==='ArrowUp'||e.key.toLowerCase()==='w')&amp;&amp;player.y&gt;=298)player.vy=-13.2;if(!over&amp;&amp;mode==='shooter'&amp;&amp;e.key===' ')bullets.push({x:player.x+13,y:player.y-8});});&quot;,
-        &quot;document.addEventListener('keyup',e=&gt;{keys[e.key.toLowerCase()]=false;});&quot;,
-        &quot;c.addEventListener('mousemove',e=&gt;{if(mode!=='runner'&amp;&amp;!over){const r=c.getBoundingClientRect();player.x=Math.max(10,Math.min(598,(e.clientX-r.left)*(c.width/r.width)-16));}});&quot;,
-        &quot;c.addEventListener('pointerdown',()=&gt;{if(over){reset();return;}if(mode==='runner'&amp;&amp;player.y&gt;=298)player.vy=-13.2;if(mode==='shooter')bullets.push({x:player.x+13,y:player.y-8});});&quot;,
-        &quot;function reset(){score=0;over=false;tick=0;items.length=0;bullets.length=0;player.x=mode==='runner'?90:300;player.y=mode==='runner'?300:330;player.vy=0;}&quot;,
-        &quot;function loop(){ctx.clearRect(0,0,c.width,c.height);if(!over){tick++;if(mode==='runner'){player.vy+=0.68;player.y=Math.min(300,player.y+player.vy);if(tick%Math.max(38,75-Math.floor(score/5))===0)items.push({x:650,y:304,w:24,h:28,speed:5.5+Math.min(5,score*0.08)});if(tick%10===0)score++;}else{if(keys['arrowleft']||keys['a'])player.x=Math.max(10,player.x-6.5);if(keys['arrowright']||keys['d'])player.x=Math.min(598,player.x+6.5);if(tick%32===0)items.push({x:20+Math.random()*580,y:-24,w:26,h:26,speed:3.2+Math.min(4,score*0.06)});}&quot;,
-        &quot;for(let i=bullets.length-1;i&gt;=0;i--){bullets[i].y-=9;if(bullets[i].y&lt;-10)bullets.splice(i,1);}&quot;,
-        &quot;for(let i=items.length-1;i&gt;=0;i--){const it=items[i];if(mode==='runner'){it.x-=it.speed;if(it.x&lt;-30){items.splice(i,1);continue;}}else{it.y+=it.speed;if(it.y&gt;390){items.splice(i,1);if(mode==='shooter')over=true;continue;}}let hit=false;for(let b=bullets.length-1;b&gt;=0;b--){if(bullets[b].x&lt;it.x+it.w&amp;&amp;bullets[b].x+6&gt;it.x&amp;&amp;bullets[b].y&lt;it.y+it.h&amp;&amp;bullets[b].y+12&gt;it.y){bullets.splice(b,1);hit=true;score+=5;break;}}if(hit){items.splice(i,1);continue;}if(player.x&lt;it.x+it.w&amp;&amp;player.x+player.w&gt;it.x&amp;&amp;player.y&lt;it.y+it.h&amp;&amp;player.y+player.h&gt;it.y){if(mode==='catch'){items.splice(i,1);score+=5;}else{over=true;}}}&quot;,
-        &quot;if(score&gt;best){best=score;localStorage.setItem('moss_hi_'+&quot; + JSON.stringify(safeTitle) + &quot;,best);}}&quot;,
-        &quot;ctx.fillStyle='#1e3024';ctx.fillRect(0,332,640,48);ctx.fillStyle='#4ade80';ctx.fillRect(player.x,player.y,player.w,player.h);ctx.fillStyle=mode==='catch'?'#fbbf24':'#f87171';for(const it of items)ctx.fillRect(it.x,it.y,it.w,it.h);ctx.fillStyle='#38bdf8';for(const b of bullets)ctx.fillRect(b.x,b.y,6,12);&quot;,
-        &quot;document.getElementById('sc').textContent='Score: '+score;document.getElementById('hi').textContent='Best: '+best;&quot;,
-        &quot;if(over){ctx.fillStyle='rgba(7,13,9,0.82)';ctx.fillRect(0,0,640,380);ctx.fillStyle='#fff';ctx.font='900 28px Inter,sans-serif';ctx.textAlign='center';ctx.fillText('GAME OVER',320,175);ctx.font='600 15px Inter,sans-serif';ctx.fillStyle='#4ade80';ctx.fillText('Click or Press Space to Play Again',320,210);}&quot;,
-        &quot;requestAnimationFrame(loop);}loop();&quot;,
-        &quot;&lt;\/script&gt;&lt;/body&gt;&lt;/html&gt;&quot;
-    ].join(&quot;&quot;);
+    if (clean === &quot;minecraft classic&quot;) {
+        return [&quot;https:&quot;, &quot;&quot;, &quot;classic.minecraft.net&quot;].join(&quot;/&quot;) + &quot;/&quot;;
+    }
+    const slug = slugMap[clean] || (clean.replace(/[^a-z0-9]+/g, &quot;&quot;) + &quot;-unblocked&quot;);
+    return &quot;https://&quot; + slug + gh + &quot;file/&quot;;
+}
 
-    iframe.removeAttribute(&quot;src&quot;);
-    iframe.srcdoc = gameHtml;
+function launchLocalHtmlGame(iframe, title, category) {
+    const targetUrl = getGameEmbedUrl(title);
+    iframe.removeAttribute(&quot;srcdoc&quot;);
+    if (typeof scramjetController !== &quot;undefined&quot; &amp;&amp; scramjetController &amp;&amp; typeof bareMuxReady !== &quot;undefined&quot; &amp;&amp; bareMuxReady) {
+        iframe.src = scramjetController.encodeUrl(targetUrl);
+    } else {
+        iframe.src = targetUrl;
+    }
 }
 &lt;/script&gt;
     &lt;script&gt;
@@ -1850,21 +1906,21 @@ setTimeout(() =&gt; {
         function navigateTo(raw) {
             const target = normalizeUrl(raw);
             if (!target) return;
+            const tab = tabs.find(t =&gt; t.id === activeTabId);
+            if (tab) {
+                tab.mode = &quot;web&quot;;
+                tab.url = target;
+                try { tab.title = new URL(target).hostname.replace(&quot;www.&quot;, &quot;&quot;); } catch { tab.title = &quot;Web&quot;; }
+                switchTab(tab.id);
+            }
             if (scramjetController &amp;&amp; bareMuxReady) {
-                const tab = tabs.find(t =&gt; t.id === activeTabId);
-                if (tab) {
-                    tab.mode = &quot;web&quot;;
-                    tab.url = target;
-                    try { tab.title = new URL(target).hostname.replace(&quot;www.&quot;, &quot;&quot;); } catch { tab.title = &quot;Web&quot;; }
-                    switchTab(tab.id);
-                }
                 browserView.src = scramjetController.encodeUrl(target);
             } else {
                 const p = new URLSearchParams({ url: target });
-                window.open(RENDER_BACKEND + &quot;/&quot; + &quot;?&quot; + p.toString(), &quot;_blank&quot;);
-                statusEl.textContent = &quot;Opened &quot; + target + &quot; in Moss Proxy Tab&quot;;
+                browserView.src = RENDER_BACKEND + &quot;/&quot; + &quot;?&quot; + p.toString();
             }
         }
+
         function handleUrlSubmit(e) { e.preventDefault(); navigateTo(urlInput.value); }
         function handleHomeSearch(e) { e.preventDefault(); navigateTo(document.getElementById(&quot;home-search-input&quot;).value); }
         function goBack() { try { browserView.contentWindow.history.back(); } catch { } }
