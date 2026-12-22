@@ -1004,7 +1004,8 @@
         async function initProxy() {
             try {
                 if ("serviceWorker" in navigator) {
-                    await navigator.serviceWorker.register("/sw.js", { scope: "/scram/" });
+                    await navigator.serviceWorker.register("/sw.js", { scope: "/" });
+                    await navigator.serviceWorker.ready;
                 }
                 const { ScramjetController } = $scramjetLoadController();
                 scramjetController = new ScramjetController({
@@ -1027,6 +1028,7 @@
                 statusEl.textContent = "Moss Ready · Cloud Mirror Mode";
             }
         }
+
         initProxy();
         function createNewTab(initialMode = "home", initialUrl = "", initialTitle = "Moss Home") {
             const id = "tab-" + Date.now() + Math.random().toString(36).slice(2, 5);
@@ -1113,21 +1115,21 @@
         function navigateTo(raw) {
             const target = normalizeUrl(raw);
             if (!target) return;
+            const tab = tabs.find(t => t.id === activeTabId);
+            if (tab) {
+                tab.mode = "web";
+                tab.url = target;
+                try { tab.title = new URL(target).hostname.replace("www.", ""); } catch { tab.title = "Web"; }
+                switchTab(tab.id);
+            }
             if (scramjetController && bareMuxReady) {
-                const tab = tabs.find(t => t.id === activeTabId);
-                if (tab) {
-                    tab.mode = "web";
-                    tab.url = target;
-                    try { tab.title = new URL(target).hostname.replace("www.", ""); } catch { tab.title = "Web"; }
-                    switchTab(tab.id);
-                }
                 browserView.src = scramjetController.encodeUrl(target);
             } else {
                 const p = new URLSearchParams({ url: target });
-                window.open(RENDER_BACKEND + "/" + "?" + p.toString(), "_blank");
-                statusEl.textContent = "Opened " + target + " in Moss Proxy Tab";
+                browserView.src = RENDER_BACKEND + "/" + "?" + p.toString();
             }
         }
+
         function handleUrlSubmit(e) { e.preventDefault(); navigateTo(urlInput.value); }
         function handleHomeSearch(e) { e.preventDefault(); navigateTo(document.getElementById("home-search-input").value); }
         function goBack() { try { browserView.contentWindow.history.back(); } catch { } }
