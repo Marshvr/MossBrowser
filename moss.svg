@@ -1681,125 +1681,33 @@ setTimeout(() =&gt; {
     }
 }, 800);
 &lt;/script&gt;
-    &lt;script&gt;function getVerifiedGameUrl(rawTitle) {
-    const clean = String(rawTitle || &quot;&quot;).replace(/\s*#\d+$/, &quot;&quot;).trim().toLowerCase();
-    const base = [&quot;https:&quot;, &quot;&quot;, &quot;gnhustgames.github.io&quot;].join(&quot;/&quot;) + &quot;/&quot;;
-    const gameMap = {
-        &quot;slope&quot;: &quot;slope/&quot;,
-        &quot;1v1.lol&quot;: &quot;1v1-lol/&quot;,
-        &quot;retro bowl&quot;: &quot;retro-bowl/&quot;,
-        &quot;subway surfers&quot;: &quot;subway-surfers/&quot;,
-        &quot;drift hunters&quot;: &quot;drift-hunters/&quot;,
-        &quot;moto x3m&quot;: &quot;moto-x3m/&quot;,
-        &quot;basket random&quot;: &quot;basket-random/&quot;,
-        &quot;run 3&quot;: &quot;run-3/&quot;,
-        &quot;geometry dash&quot;: &quot;geometry-dash/&quot;,
-        &quot;cookie clicker&quot;: &quot;cookie-clicker/&quot;,
-        &quot;bitlife&quot;: &quot;bitlife/&quot;,
-        &quot;tunnel rush&quot;: &quot;tunnel-rush/&quot;,
-        &quot;snow rider 3d&quot;: &quot;snow-rider-3d/&quot;,
-        &quot;stickman hook&quot;: &quot;stickman-hook/&quot;,
-        &quot;happy wheels&quot;: &quot;happy-wheels/&quot;,
-        &quot;paper.io 2&quot;: &quot;paper-io-2/&quot;,
-        &quot;hole.io&quot;: &quot;hole-io/&quot;,
-        &quot;temple run 2&quot;: &quot;temple-run-2/&quot;,
-        &quot;crossy road&quot;: &quot;crossy-road/&quot;,
-        &quot;jetpack joyride&quot;: &quot;jetpack-joyride/&quot;,
-        &quot;fruit ninja&quot;: &quot;fruit-ninja/&quot;,
-        &quot;cut the rope&quot;: &quot;cut-the-rope/&quot;,
-        &quot;bad ice cream&quot;: &quot;bad-ice-cream/&quot;,
-        &quot;fireboy and watergirl&quot;: &quot;fireboy-and-watergirl/&quot;,
-        &quot;vex 7&quot;: &quot;vex-7/&quot;,
-        &quot;ovo&quot;: &quot;ovo/&quot;,
-        &quot;rooftop snipers&quot;: &quot;rooftop-snipers/&quot;,
-        &quot;getaway shootout&quot;: &quot;getaway-shootout/&quot;,
-        &quot;soccer random&quot;: &quot;soccer-random/&quot;,
-        &quot;volley random&quot;: &quot;volley-random/&quot;,
-        &quot;boxing random&quot;: &quot;boxing-random/&quot;,
-        &quot;drive mad&quot;: &quot;drive-mad/&quot;,
-        &quot;eggy car&quot;: &quot;eggy-car/&quot;,
-        &quot;cluster rush&quot;: &quot;cluster-rush/&quot;,
-        &quot;smash karts&quot;: &quot;smash-karts/&quot;,
-        &quot;time shooter 3&quot;: &quot;time-shooter-3/&quot;,
-        &quot;funny shooter 2&quot;: &quot;funny-shooter-2/&quot;,
-        &quot;world's hardest game&quot;: &quot;worlds-hardest-game/&quot;,
-        &quot;the impossible quiz&quot;: &quot;the-impossible-quiz/&quot;,
-        &quot;among us&quot;: &quot;among-us/&quot;,
-        &quot;minesweeper&quot;: &quot;minesweeper/&quot;,
-        &quot;superhot&quot;: &quot;superhot/&quot;,
-        &quot;doom&quot;: &quot;doom/&quot;,
-        &quot;tetris&quot;: &quot;tetris/&quot;,
-        &quot;flappy bird&quot;: &quot;flappy-bird/&quot;,
-        &quot;wordle&quot;: &quot;wordle/&quot;,
-        &quot;chess&quot;: &quot;chess/&quot;,
-        &quot;hextris&quot;: &quot;hextris/&quot;,
-        &quot;pac-man&quot;: &quot;pacman/&quot;
-    };
-
-    if (clean === &quot;minecraft classic&quot;) {
-        return [&quot;https:&quot;, &quot;&quot;, &quot;classic.minecraft.net&quot;].join(&quot;/&quot;) + &quot;/&quot;;
-    }
-    if (clean === &quot;2048&quot;) {
-        return [&quot;https:&quot;, &quot;&quot;, &quot;play2048.co&quot;].join(&quot;/&quot;) + &quot;/&quot;;
-    }
-    if (gameMap[clean]) {
-        return base + gameMap[clean];
-    }
-    return &quot;&quot;;
-}
-
-function launchLocalHtmlGame(iframe, title, category) {
-    const verifiedUrl = getVerifiedGameUrl(title);
-    if (verifiedUrl) {
-        iframe.removeAttribute(&quot;srcdoc&quot;);
-        if (typeof scramjetController !== &quot;undefined&quot; &amp;&amp; scramjetController &amp;&amp; typeof bareMuxReady !== &quot;undefined&quot; &amp;&amp; bareMuxReady) {
-            iframe.src = scramjetController.encodeUrl(verifiedUrl);
-        } else {
-            iframe.src = verifiedUrl;
-        }
-        return;
-    }
-
-    const safeTitle = String(title || &quot;Game&quot;).replace(/[&lt;&gt;&amp;&quot;']/g, &quot;&quot;);
-    const mode = /shooter|1v1|krunker|shell|zombs|doom|quake|space|galaga|invaders/i.test(title + category)
-        ? &quot;shooter&quot;
-        : (/puzzle|2048|tetris|sudoku|chess|checkers|minesweeper|wordle|suika|cookie/i.test(title + category)
-            ? &quot;catch&quot;
-            : &quot;runner&quot;);
-
-    const gameHtml = [
-        &quot;&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset='UTF-8'&gt;&lt;style&gt;&quot;,
-        &quot;html,body{margin:0;padding:0;width:100%;height:100%;background:#070d09;color:#fff;font-family:Inter,Arial,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;}&quot;,
-        &quot;.hud{display:flex;gap:18px;font-weight:800;font-size:15px;color:#4ade80;margin-bottom:10px;}&quot;,
-        &quot;canvas{background:#0f1912;border:2px solid #263b2c;border-radius:14px;box-shadow:0 12px 35px rgba(0,0,0,0.7);cursor:pointer;}&quot;,
-        &quot;.hint{margin-top:10px;font-size:12px;color:#8ca193;}&quot;,
-        &quot;&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&quot;,
-        &quot;&lt;div class='hud'&gt;&lt;span&gt;&quot; + safeTitle + &quot;&lt;/span&gt;&lt;span id='sc'&gt;Score: 0&lt;/span&gt;&lt;span id='hi'&gt;Best: 0&lt;/span&gt;&lt;/div&gt;&quot;,
-        &quot;&lt;canvas id='c' width='640' height='380'&gt;&lt;/canvas&gt;&quot;,
-        &quot;&lt;div class='hint'&gt;Controls: Arrow Keys / WASD / Space / Click&lt;/div&gt;&quot;,
-        &quot;&lt;script&gt;&quot;,
-        &quot;const c=document.getElementById('c'),ctx=c.getContext('2d'),mode='&quot; + mode + &quot;';&quot;,
-        &quot;let score=0,best=Number(localStorage.getItem('moss_hi_'+&quot; + JSON.stringify(safeTitle) + &quot;)||0),over=false,tick=0;&quot;,
-        &quot;const player={x:mode==='runner'?90:300,y:mode==='runner'?300:330,w:32,h:32,vy:0};&quot;,
-        &quot;const items=new Array(),bullets=new Array(),keys={};&quot;,
-        &quot;document.addEventListener('keydown',e=&gt;{keys[e.key.toLowerCase()]=true;if(over&amp;&amp;(e.key===' '||e.key==='Enter'))reset();if(!over&amp;&amp;mode==='runner'&amp;&amp;(e.key===' '||e.key==='ArrowUp'||e.key.toLowerCase()==='w')&amp;&amp;player.y&gt;=298)player.vy=-13.2;if(!over&amp;&amp;mode==='shooter'&amp;&amp;e.key===' ')bullets.push({x:player.x+13,y:player.y-8});});&quot;,
-        &quot;document.addEventListener('keyup',e=&gt;{keys[e.key.toLowerCase()]=false;});&quot;,
-        &quot;c.addEventListener('mousemove',e=&gt;{if(mode!=='runner'&amp;&amp;!over){const r=c.getBoundingClientRect();player.x=Math.max(10,Math.min(598,(e.clientX-r.left)*(c.width/r.width)-16));}});&quot;,
-        &quot;c.addEventListener('pointerdown',()=&gt;{if(over){reset();return;}if(mode==='runner'&amp;&amp;player.y&gt;=298)player.vy=-13.2;if(mode==='shooter')bullets.push({x:player.x+13,y:player.y-8});});&quot;,
-        &quot;function reset(){score=0;over=false;tick=0;items.length=0;bullets.length=0;player.x=mode==='runner'?90:300;player.y=mode==='runner'?300:330;player.vy=0;}&quot;,
-        &quot;function loop(){ctx.clearRect(0,0,c.width,c.height);if(!over){tick++;if(mode==='runner'){player.vy+=0.68;player.y=Math.min(300,player.y+player.vy);if(tick%Math.max(38,75-Math.floor(score/5))===0)items.push({x:650,y:304,w:24,h:28,speed:5.5+Math.min(5,score*0.08)});if(tick%10===0)score++;}else{if(keys['arrowleft']||keys['a'])player.x=Math.max(10,player.x-6.5);if(keys['arrowright']||keys['d'])player.x=Math.min(598,player.x+6.5);if(tick%32===0)items.push({x:20+Math.random()*580,y:-24,w:26,h:26,speed:3.2+Math.min(4,score*0.06)});}&quot;,
-        &quot;for(let i=bullets.length-1;i&gt;=0;i--){bullets[i].y-=9;if(bullets[i].y&lt;-10)bullets.splice(i,1);}&quot;,
-        &quot;for(let i=items.length-1;i&gt;=0;i--){const it=items[i];if(mode==='runner'){it.x-=it.speed;if(it.x&lt;-30){items.splice(i,1);continue;}}else{it.y+=it.speed;if(it.y&gt;390){items.splice(i,1);if(mode==='shooter')over=true;continue;}}let hit=false;for(let b=bullets.length-1;b&gt;=0;b--){if(bullets[b].x&lt;it.x+it.w&amp;&amp;bullets[b].x+6&gt;it.x&amp;&amp;bullets[b].y&lt;it.y+it.h&amp;&amp;bullets[b].y+12&gt;it.y){bullets.splice(b,1);hit=true;score+=5;break;}}if(hit){items.splice(i,1);continue;}if(player.x&lt;it.x+it.w&amp;&amp;player.x+player.w&gt;it.x&amp;&amp;player.y&lt;it.y+it.h&amp;&amp;player.y+player.h&gt;it.y){if(mode==='catch'){items.splice(i,1);score+=5;}else{over=true;}}}&quot;,
-        &quot;if(score&gt;best){best=score;localStorage.setItem('moss_hi_'+&quot; + JSON.stringify(safeTitle) + &quot;,best);}}&quot;,
-        &quot;ctx.fillStyle='#1e3024';ctx.fillRect(0,332,640,48);ctx.fillStyle='#4ade80';ctx.fillRect(player.x,player.y,player.w,player.h);ctx.fillStyle=mode==='catch'?'#fbbf24':'#f87171';for(const it of items)ctx.fillRect(it.x,it.y,it.w,it.h);ctx.fillStyle='#38bdf8';for(const b of bullets)ctx.fillRect(b.x,b.y,6,12);&quot;,
-        &quot;document.getElementById('sc').textContent='Score: '+score;document.getElementById('hi').textContent='Best: '+best;&quot;,
-        &quot;if(over){ctx.fillStyle='rgba(7,13,9,0.82)';ctx.fillRect(0,0,640,380);ctx.fillStyle='#fff';ctx.font='900 28px Inter,sans-serif';ctx.textAlign='center';ctx.fillText('GAME OVER',320,175);ctx.font='600 15px Inter,sans-serif';ctx.fillStyle='#4ade80';ctx.fillText('Click or Press Space to Play Again',320,210);}&quot;,
-        &quot;requestAnimationFrame(loop);}loop();&quot;,
-        &quot;&lt;\/script&gt;&lt;/body&gt;&lt;/html&gt;&quot;
-    ].join(&quot;&quot;);
-
+    &lt;script&gt;const SZ_MAP = {
+    &quot;1v1.lol&quot;: &quot;1v1-lol&quot;,
+    &quot;paper.io 2&quot;: &quot;paperio2&quot;,
+    &quot;hole.io&quot;: &quot;holeio&quot;,
+    &quot;snake.io&quot;: &quot;snake-io&quot;,
+    &quot;snow rider 3d&quot;: &quot;snowrider&quot;,
+    &quot;minecraft classic&quot;: &quot;minecraft&quot;,
+    &quot;jetpack joyride&quot;: &quot;jetpackjoyride&quot;,
+    &quot;fruit ninja&quot;: &quot;fruitninja&quot;,
+    &quot;cut the rope&quot;: &quot;ctr&quot;,
+    &quot;fireboy and watergirl&quot;: &quot;fireboywatergirlforesttemple&quot;,
+    &quot;world's hardest game&quot;: &quot;worlds-hardest-game&quot;,
+    &quot;the impossible quiz&quot;: &quot;the-impossible-quiz&quot;,
+    &quot;pac-man&quot;: &quot;pacman&quot;,
+    &quot;cluster rush&quot;: &quot;cluster&quot;,
+    &quot;moto x3m&quot;: &quot;motox3m&quot;,
+    &quot;run 3&quot;: &quot;run3&quot;
+};
+function launchLocalHtmlGame(iframe, title) {
+    const clean = String(title || &quot;Game&quot;).replace(/\s*#\d+$/, &quot;&quot;).trim().toLowerCase();
+    const slug = SZ_MAP[clean] || clean.replace(/[^a-z0-9]+/g, &quot;-&quot;).replace(/^-|-$/g, &quot;&quot;);
+    const host = [&quot;https:&quot;, &quot;&quot;, &quot;sz-games.github.io&quot;].join(&quot;/&quot;);
+    const gameUrl = `${host}/${slug}/`;
+    const safeName = String(title || &quot;Game&quot;).replace(/[&lt;&gt;&amp;&quot;']/g, &quot;&quot;);
+    const html = `&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;style&gt;*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}body{background:#111;overflow:hidden}#ld{position:fixed;inset:0;background:#1b1b1b;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:9}.sp{width:30px;height:30px;border:4px solid #333;border-top-color:#4ade80;border-radius:50%;animation:r 1s linear infinite}@keyframes r{to{transform:rotate(360deg)}}button{padding:8px 16px;border:none;border-radius:8px;background:#4ade80;color:#071b0d;font-weight:800;cursor:pointer}iframe{width:100vw;height:100vh;border:none}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div id=&quot;ld&quot;&gt;&lt;img src=&quot;${host}/G.png&quot; width=&quot;48&quot;&gt;&lt;div class=&quot;sp&quot;&gt;&lt;/div&gt;&lt;div&gt;Loading ${safeName}&lt;/div&gt;&lt;button onclick=&quot;document.getElementById('ld').remove()&quot;&gt;Skip Loading&lt;/button&gt;&lt;/div&gt;&lt;iframe src=&quot;${gameUrl}&quot; allowfullscreen&gt;&lt;/iframe&gt;&lt;script&gt;setTimeout(()=&gt;{document.getElementById('ld')?.remove();},900);&lt;\/script&gt;&lt;/body&gt;&lt;/html&gt;`;
     iframe.removeAttribute(&quot;src&quot;);
-    iframe.srcdoc = gameHtml;
+    iframe.srcdoc = html;
 }
 &lt;/script&gt;
     &lt;script&gt;

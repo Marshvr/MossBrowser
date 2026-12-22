@@ -98,10 +98,14 @@ const fastify = Fastify({
     serverFactory: (handler) => {
         return createServer()
             .on("request", (req, res) => {
-                res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
-                res.setHeader("Cross-Origin-Embedder-Policy", "require-corp");
+                res.setHeader("Service-Worker-Allowed", "/");
+                res.setHeader("Access-Control-Allow-Origin", "*");
+                res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+                res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+                if (req.method === "OPTIONS") { res.writeHead(204); res.end(); return; }
                 handler(req, res);
             })
+
             .on("upgrade", (req, socket, head) => {
                 if (req.url.endsWith("/wisp/")) {
                     wisp.routeRequest(req, socket, head);
