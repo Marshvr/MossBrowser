@@ -8,6 +8,7 @@
     &lt;meta charset=&quot;UTF-8&quot;&gt;
     &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
     &lt;title&gt;Moss&lt;/title&gt;
+    &lt;link rel=&quot;icon&quot; id=&quot;dynamic-favicon&quot; href=&quot;data:image/svg+xml,&lt;svg xmlns='http://w3.org' viewBox='0 0 100 100'&gt;&lt;text y='.9em' font-size='90'&gt;🌿&lt;/text&gt;&lt;/svg&gt;&quot;&gt;
     
     
     &lt;style&gt;
@@ -903,7 +904,7 @@
             &lt;div class=&quot;shortcuts&quot;&gt;
                 &lt;div class=&quot;shortcut-card&quot; onclick=&quot;openGamesView()&quot;&gt;&lt;div class=&quot;shortcut-icon&quot;&gt;&lt;i class=&quot;fa-solid fa-gamepad&quot;&gt;&lt;/i&gt;&lt;/div&gt;&lt;div class=&quot;shortcut-label&quot;&gt;Games&lt;/div&gt;&lt;/div&gt;
                 &lt;div class=&quot;shortcut-card&quot; onclick=&quot;openChatView()&quot;&gt;&lt;div class=&quot;shortcut-icon&quot;&gt;&lt;i class=&quot;fa-brands fa-discord&quot;&gt;&lt;/i&gt;&lt;/div&gt;&lt;div class=&quot;shortcut-label&quot;&gt;Chat&lt;/div&gt;&lt;/div&gt;
-                &lt;div class=&quot;shortcut-card&quot; onclick=&quot;navigateTo('https://youtube.com')&quot;&gt;&lt;div class=&quot;shortcut-icon&quot;&gt;&lt;i class=&quot;fa-brands fa-youtube&quot;&gt;&lt;/i&gt;&lt;/div&gt;&lt;div class=&quot;shortcut-label&quot;&gt;YouTube&lt;/div&gt;&lt;/div&gt;
+                &lt;div class=&quot;shortcut-card&quot; onclick=&quot;navigateTo('https://www.youtube.com')&quot;&gt;&lt;div class=&quot;shortcut-icon&quot;&gt;&lt;i class=&quot;fa-brands fa-youtube&quot;&gt;&lt;/i&gt;&lt;/div&gt;&lt;div class=&quot;shortcut-label&quot;&gt;YouTube&lt;/div&gt;&lt;/div&gt;
                 &lt;div class=&quot;shortcut-card&quot; onclick=&quot;navigateTo('https://discord.com')&quot;&gt;&lt;div class=&quot;shortcut-icon&quot;&gt;&lt;i class=&quot;fa-brands fa-discord&quot;&gt;&lt;/i&gt;&lt;/div&gt;&lt;div class=&quot;shortcut-label&quot;&gt;Discord&lt;/div&gt;&lt;/div&gt;
                 &lt;div class=&quot;shortcut-card&quot; onclick=&quot;navigateTo('https://google.com')&quot;&gt;&lt;div class=&quot;shortcut-icon&quot;&gt;&lt;i class=&quot;fa-brands fa-google&quot;&gt;&lt;/i&gt;&lt;/div&gt;&lt;div class=&quot;shortcut-label&quot;&gt;Google&lt;/div&gt;&lt;/div&gt;
                 &lt;div class=&quot;shortcut-card&quot; onclick=&quot;navigateTo('https://chatgpt.com')&quot;&gt;&lt;div class=&quot;shortcut-icon&quot;&gt;&lt;i class=&quot;fa-solid fa-robot&quot;&gt;&lt;/i&gt;&lt;/div&gt;&lt;div class=&quot;shortcut-label&quot;&gt;ChatGPT&lt;/div&gt;&lt;/div&gt;
@@ -1799,13 +1800,12 @@ loop();
         const gamesView = document.getElementById(&quot;games-view&quot;);
         const chatView = document.getElementById(&quot;chat-view&quot;);
         const browserView = document.getElementById(&quot;browser-view&quot;);
+        const RENDER_BACKEND = &quot;https://&quot; + &quot;mossbrowser.&quot; + &quot;onrender&quot; + &quot;.com&quot;;
 
-        let tabs = [];
+        let tabs = new Array();
         let activeTabId = null;
         let scramjetController = null;
         let bareMuxReady = false;
-
-        const RENDER_BACKEND = &quot;https://&quot; + &quot;mossbrowser.&quot; + &quot;onrender&quot; + &quot;.com&quot;;
 
         async function initProxy() {
             try {
@@ -1834,12 +1834,11 @@ loop();
             }
         }
         initProxy();
-
-        setTimeout(() =&gt; {
-            const autoUrl = new URLSearchParams(location.search).get(&quot;url&quot;);
-            if (autoUrl) navigateTo(autoUrl);
-        }, 700);
-
+        function createNewTab(initialMode = &quot;home&quot;, initialUrl = &quot;&quot;, initialTitle = &quot;Moss Home&quot;) {
+            const id = &quot;tab-&quot; + Date.now() + Math.random().toString(36).slice(2, 5);
+            tabs.push({ id, mode: initialMode, url: initialUrl, title: initialTitle });
+            switchTab(id);
+        }
 
         function closeTab(id, e) {
             if (e) e.stopPropagation();
@@ -1862,7 +1861,7 @@ loop();
             gamesView.style.display = &quot;none&quot;;
             chatView.style.display = &quot;none&quot;;
             browserView.style.display = &quot;none&quot;;
-            if (hubPollTimer) { clearInterval(hubPollTimer); hubPollTimer = null; }
+            if (typeof hubPollTimer !== &quot;undefined&quot; &amp;&amp; hubPollTimer) { clearInterval(hubPollTimer); hubPollTimer = null; }
 
             if (tab.mode === &quot;home&quot;) {
                 homeView.style.display = &quot;flex&quot;;
@@ -1874,8 +1873,10 @@ loop();
             } else if (tab.mode === &quot;chat&quot;) {
                 chatView.style.display = &quot;flex&quot;;
                 urlInput.value = &quot;moss://chat&quot;;
-                refreshHub();
-                hubPollTimer = setInterval(refreshHub, 2500);
+                if (typeof refreshHub === &quot;function&quot;) {
+                    refreshHub();
+                    hubPollTimer = setInterval(refreshHub, 2500);
+                }
             } else if (tab.mode === &quot;web&quot;) {
                 browserView.style.display = &quot;block&quot;;
                 urlInput.value = tab.url;
@@ -1885,12 +1886,12 @@ loop();
         function renderTabs() {
             const container = document.getElementById(&quot;tabs-container&quot;);
             container.innerHTML = tabs.map(t =&gt; `
-                        &lt;div class=&quot;tab ${t.id === activeTabId ? 'active' : ''}&quot; onclick=&quot;switchTab('${t.id}')&quot;&gt;
-                            &lt;i class=&quot;fa-solid ${t.mode === 'games' ? 'fa-gamepad' : (t.mode === 'chat' ? 'fa-comments' : 'fa-leaf')}&quot; style=&quot;color:var(--accent);font-size:11px;&quot;&gt;&lt;/i&gt;
-                            &lt;span class=&quot;tab-title&quot;&gt;${t.title}&lt;/span&gt;
-                            &lt;span class=&quot;tab-close&quot; onclick=&quot;closeTab('${t.id}', event)&quot;&gt;&lt;i class=&quot;fa-solid fa-xmark&quot;&gt;&lt;/i&gt;&lt;/span&gt;
-                        &lt;/div&gt;
-                    `).join(&quot;&quot;);
+                    &lt;div class=&quot;tab ${t.id === activeTabId ? 'active' : ''}&quot; onclick=&quot;switchTab('${t.id}')&quot;&gt;
+                        &lt;i class=&quot;fa-solid ${t.mode === 'games' ? 'fa-gamepad' : (t.mode === 'chat' ? 'fa-comments' : 'fa-leaf')}&quot; style=&quot;color:var(--accent);font-size:11px;&quot;&gt;&lt;/i&gt;
+                        &lt;span class=&quot;tab-title&quot;&gt;${t.title}&lt;/span&gt;
+                        &lt;span class=&quot;tab-close&quot; onclick=&quot;closeTab('${t.id}', event)&quot;&gt;&lt;i class=&quot;fa-solid fa-xmark&quot;&gt;&lt;/i&gt;&lt;/span&gt;
+                    &lt;/div&gt;
+                `).join(&quot;&quot;);
         }
         function openHome() {
             const tab = tabs.find(t =&gt; t.id === activeTabId);
@@ -1913,32 +1914,26 @@ loop();
             const params = new URLSearchParams({ q: s });
             const ddg = [&quot;https:&quot;, &quot;&quot;, &quot;duckduckgo.com&quot;].join(&quot;/&quot;);
             return ddg + &quot;?&quot; + params.toString();
+        }
 
-
-
-            function navigateTo(raw) {
-                const target = normalizeUrl(raw);
-                if (!target) return;
-                if (scramjetController &amp;&amp; bareMuxReady) {
-                    const tab = tabs.find(t =&gt; t.id === activeTabId);
-                    if (tab) {
-                        tab.mode = &quot;web&quot;;
-                        tab.url = target;
-                        try { tab.title = new URL(target).hostname.replace(&quot;www.&quot;, &quot;&quot;); } catch { tab.title = &quot;Web&quot;; }
-                        switchTab(tab.id);
-                    }
-                    browserView.src = scramjetController.encodeUrl(target);
-                } else {
-                    const p = new URLSearchParams({ url: target });
-                    window.open(RENDER_BACKEND + &quot;/&quot; + &quot;?&quot; + p.toString(), &quot;_blank&quot;);
-                    statusEl.textContent = &quot;Opened &quot; + target + &quot; in Moss Proxy Tab&quot;;
+        function navigateTo(raw) {
+            const target = normalizeUrl(raw);
+            if (!target) return;
+            if (scramjetController &amp;&amp; bareMuxReady) {
+                const tab = tabs.find(t =&gt; t.id === activeTabId);
+                if (tab) {
+                    tab.mode = &quot;web&quot;;
+                    tab.url = target;
+                    try { tab.title = new URL(target).hostname.replace(&quot;www.&quot;, &quot;&quot;); } catch { tab.title = &quot;Web&quot;; }
+                    switchTab(tab.id);
                 }
+                browserView.src = scramjetController.encodeUrl(target);
+            } else {
+                const p = new URLSearchParams({ url: target });
+                window.open(RENDER_BACKEND + &quot;/&quot; + &quot;?&quot; + p.toString(), &quot;_blank&quot;);
+                statusEl.textContent = &quot;Opened &quot; + target + &quot; in Moss Proxy Tab&quot;;
             }
-
-        
-
-
-
+        }
         function handleUrlSubmit(e) { e.preventDefault(); navigateTo(urlInput.value); }
         function handleHomeSearch(e) { e.preventDefault(); navigateTo(document.getElementById(&quot;home-search-input&quot;).value); }
         function goBack() { try { browserView.contentWindow.history.back(); } catch { } }
@@ -1949,6 +1944,7 @@ loop();
             else document.exitFullscreen?.();
         }
         function panicClose() { window.location.replace(&quot;https://google.com&quot;); }
+
         function toggleSnow(on) { document.getElementById(&quot;snow-canvas&quot;).style.display = on ? &quot;block&quot; : &quot;none&quot;; }
         function toggleHat(on) { document.getElementById(&quot;santa-hat&quot;).style.display = on ? &quot;block&quot; : &quot;none&quot;; }
         function applyTabCloak(type) {
@@ -2024,12 +2020,12 @@ loop();
             const list = mossGames.filter(g =&gt; (selectedGameCat === &quot;All&quot; || g.cat === selectedGameCat) &amp;&amp; g.title.toLowerCase().includes(q));
             if (badgeEl) badgeEl.textContent = list.length + &quot; Games&quot;;
             gridEl.innerHTML = list.map(g =&gt; `
-                        &lt;div class=&quot;game-card&quot; onclick=&quot;launchGame('', '${g.title.replace(/'/g, &quot;\\'&quot;)}')&quot;&gt;
-                            &lt;div class=&quot;game-emoji&quot;&gt;${g.icon}&lt;/div&gt;
-                            &lt;div class=&quot;game-title&quot;&gt;${g.title}&lt;/div&gt;
-                            &lt;div class=&quot;game-tag&quot;&gt;${g.cat}&lt;/div&gt;
-                        &lt;/div&gt;
-                    `).join(&quot;&quot;);
+                    &lt;div class=&quot;game-card&quot; onclick=&quot;launchGame('', '${g.title.replace(/'/g, &quot;\\'&quot;)}')&quot;&gt;
+                        &lt;div class=&quot;game-emoji&quot;&gt;${g.icon}&lt;/div&gt;
+                        &lt;div class=&quot;game-title&quot;&gt;${g.title}&lt;/div&gt;
+                        &lt;div class=&quot;game-tag&quot;&gt;${g.cat}&lt;/div&gt;
+                    &lt;/div&gt;
+                `).join(&quot;&quot;);
         }
 
         function launchGame(url, title) {
@@ -2040,12 +2036,9 @@ loop();
             const item = mossGames.find(g =&gt; g.title === title);
             if (typeof launchLocalHtmlGame === &quot;function&quot;) {
                 launchLocalHtmlGame(gFrame, title, item ? item.cat : &quot;Arcade&quot;);
-            } else {
-                gFrame.srcdoc = `&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;body style=&quot;margin:0;background:#070d09;color:#4ade80;font-family:sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;&quot;&gt;&lt;h2&gt;${title}&lt;/h2&gt;&lt;p style=&quot;color:#8ca193;&quot;&gt;Loading arcade engine...&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;`;
             }
             statusEl.textContent = &quot;Moss Games · Playing &quot; + title + &quot; (Offline HTML5)&quot;;
         }
-
 
         function closeGamePlayer() {
             const overlay = document.getElementById(&quot;game-player-overlay&quot;);
@@ -2094,8 +2087,11 @@ loop();
             }
             draw();
         })();
-
         createNewTab(&quot;home&quot;, &quot;&quot;, &quot;Moss Home&quot;);
+        setTimeout(() =&gt; {
+            const autoUrl = new URLSearchParams(location.search).get(&quot;url&quot;);
+            if (autoUrl) navigateTo(autoUrl);
+        }, 900);
     &lt;/script&gt;
 &lt;/body&gt;
 &lt;/html&gt;
