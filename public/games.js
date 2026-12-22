@@ -1,46 +1,56 @@
 function getVerifiedGameUrl(rawTitle) {
     const clean = String(rawTitle || "").replace(/\s*#\d+$/, "").trim().toLowerCase();
-    const ubgBase = ["https:", "", "ubg77.github.io"].join("/") + "/";
-    const ubgMap = {
-        "slope": "edit/slope/",
-        "1v1.lol": "update-js/1v1-lol/",
-        "retro bowl": "game131022/retro-bowl/",
-        "subway surfers": "update-js/subway-surfers/",
-        "drift hunters": "edit/drift-hunters/",
-        "moto x3m": "edit/moto-x3m/",
-        "basket random": "edit/basket-random/",
-        "run 3": "edit/run-3/",
-        "geometry dash": "edit/geometry-dash/",
-        "cookie clicker": "edit/cookie-clicker/",
-        "bitlife": "edit/bitlife/",
-        "tunnel rush": "edit/tunnel-rush/",
-        "snow rider 3d": "edit/snow-rider-3d/",
-        "stickman hook": "edit/stickman-hook/",
-        "happy wheels": "edit/happy-wheels/",
-        "paper.io 2": "edit/paper-io-2/",
-        "hole.io": "edit/hole-io/",
-        "temple run 2": "edit/temple-run-2/",
-        "crossy road": "edit/crossy-road/",
-        "jetpack joyride": "edit/jetpack-joyride/",
-        "fruit ninja": "edit/fruit-ninja/",
-        "cut the rope": "edit/cut-the-rope/",
-        "bad ice cream": "edit/bad-ice-cream/",
-        "fireboy and watergirl": "edit/fireboy-and-watergirl/",
-        "vex 7": "edit/vex-7/",
-        "ovo": "edit/ovo/",
-        "rooftop snipers": "edit/rooftop-snipers/",
-        "getaway shootout": "edit/getaway-shootout/",
-        "soccer random": "edit/soccer-random/",
-        "volley random": "edit/volley-random/",
-        "boxing random": "edit/boxing-random/",
-        "drive mad": "edit/drive-mad/",
-        "eggy car": "edit/eggy-car/",
-        "cluster rush": "edit/cluster-rush/",
-        "smash karts": "edit/smash-karts/",
-        "time shooter 3": "edit/time-shooter-3/",
-        "funny shooter 2": "edit/funny-shooter-2/",
-        "world's hardest game": "edit/worlds-hardest-game/",
-        "the impossible quiz": "edit/the-impossible-quiz/"
+    const base = ["https:", "", "gnhustgames.github.io"].join("/") + "/";
+    const gameMap = {
+        "slope": "slope/",
+        "1v1.lol": "1v1-lol/",
+        "retro bowl": "retro-bowl/",
+        "subway surfers": "subway-surfers/",
+        "drift hunters": "drift-hunters/",
+        "moto x3m": "moto-x3m/",
+        "basket random": "basket-random/",
+        "run 3": "run-3/",
+        "geometry dash": "geometry-dash/",
+        "cookie clicker": "cookie-clicker/",
+        "bitlife": "bitlife/",
+        "tunnel rush": "tunnel-rush/",
+        "snow rider 3d": "snow-rider-3d/",
+        "stickman hook": "stickman-hook/",
+        "happy wheels": "happy-wheels/",
+        "paper.io 2": "paper-io-2/",
+        "hole.io": "hole-io/",
+        "temple run 2": "temple-run-2/",
+        "crossy road": "crossy-road/",
+        "jetpack joyride": "jetpack-joyride/",
+        "fruit ninja": "fruit-ninja/",
+        "cut the rope": "cut-the-rope/",
+        "bad ice cream": "bad-ice-cream/",
+        "fireboy and watergirl": "fireboy-and-watergirl/",
+        "vex 7": "vex-7/",
+        "ovo": "ovo/",
+        "rooftop snipers": "rooftop-snipers/",
+        "getaway shootout": "getaway-shootout/",
+        "soccer random": "soccer-random/",
+        "volley random": "volley-random/",
+        "boxing random": "boxing-random/",
+        "drive mad": "drive-mad/",
+        "eggy car": "eggy-car/",
+        "cluster rush": "cluster-rush/",
+        "smash karts": "smash-karts/",
+        "time shooter 3": "time-shooter-3/",
+        "funny shooter 2": "funny-shooter-2/",
+        "world's hardest game": "worlds-hardest-game/",
+        "the impossible quiz": "the-impossible-quiz/",
+        "among us": "among-us/",
+        "minesweeper": "minesweeper/",
+        "superhot": "superhot/",
+        "doom": "doom/",
+        "tetris": "tetris/",
+        "flappy bird": "flappy-bird/",
+        "wordle": "wordle/",
+        "chess": "chess/",
+        "hextris": "hextris/",
+        "pac-man": "pacman/"
     };
 
     if (clean === "minecraft classic") {
@@ -49,8 +59,8 @@ function getVerifiedGameUrl(rawTitle) {
     if (clean === "2048") {
         return ["https:", "", "play2048.co"].join("/") + "/";
     }
-    if (ubgMap[clean]) {
-        return ubgBase + ubgMap[clean];
+    if (gameMap[clean]) {
+        return base + gameMap[clean];
     }
     return "";
 }

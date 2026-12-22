@@ -1683,47 +1683,57 @@ setTimeout(() =&gt; {
 &lt;/script&gt;
     &lt;script&gt;function getVerifiedGameUrl(rawTitle) {
     const clean = String(rawTitle || &quot;&quot;).replace(/\s*#\d+$/, &quot;&quot;).trim().toLowerCase();
-    const ubgBase = [&quot;https:&quot;, &quot;&quot;, &quot;ubg77.github.io&quot;].join(&quot;/&quot;) + &quot;/&quot;;
-    const ubgMap = {
-        &quot;slope&quot;: &quot;edit/slope/&quot;,
-        &quot;1v1.lol&quot;: &quot;update-js/1v1-lol/&quot;,
-        &quot;retro bowl&quot;: &quot;game131022/retro-bowl/&quot;,
-        &quot;subway surfers&quot;: &quot;update-js/subway-surfers/&quot;,
-        &quot;drift hunters&quot;: &quot;edit/drift-hunters/&quot;,
-        &quot;moto x3m&quot;: &quot;edit/moto-x3m/&quot;,
-        &quot;basket random&quot;: &quot;edit/basket-random/&quot;,
-        &quot;run 3&quot;: &quot;edit/run-3/&quot;,
-        &quot;geometry dash&quot;: &quot;edit/geometry-dash/&quot;,
-        &quot;cookie clicker&quot;: &quot;edit/cookie-clicker/&quot;,
-        &quot;bitlife&quot;: &quot;edit/bitlife/&quot;,
-        &quot;tunnel rush&quot;: &quot;edit/tunnel-rush/&quot;,
-        &quot;snow rider 3d&quot;: &quot;edit/snow-rider-3d/&quot;,
-        &quot;stickman hook&quot;: &quot;edit/stickman-hook/&quot;,
-        &quot;happy wheels&quot;: &quot;edit/happy-wheels/&quot;,
-        &quot;paper.io 2&quot;: &quot;edit/paper-io-2/&quot;,
-        &quot;hole.io&quot;: &quot;edit/hole-io/&quot;,
-        &quot;temple run 2&quot;: &quot;edit/temple-run-2/&quot;,
-        &quot;crossy road&quot;: &quot;edit/crossy-road/&quot;,
-        &quot;jetpack joyride&quot;: &quot;edit/jetpack-joyride/&quot;,
-        &quot;fruit ninja&quot;: &quot;edit/fruit-ninja/&quot;,
-        &quot;cut the rope&quot;: &quot;edit/cut-the-rope/&quot;,
-        &quot;bad ice cream&quot;: &quot;edit/bad-ice-cream/&quot;,
-        &quot;fireboy and watergirl&quot;: &quot;edit/fireboy-and-watergirl/&quot;,
-        &quot;vex 7&quot;: &quot;edit/vex-7/&quot;,
-        &quot;ovo&quot;: &quot;edit/ovo/&quot;,
-        &quot;rooftop snipers&quot;: &quot;edit/rooftop-snipers/&quot;,
-        &quot;getaway shootout&quot;: &quot;edit/getaway-shootout/&quot;,
-        &quot;soccer random&quot;: &quot;edit/soccer-random/&quot;,
-        &quot;volley random&quot;: &quot;edit/volley-random/&quot;,
-        &quot;boxing random&quot;: &quot;edit/boxing-random/&quot;,
-        &quot;drive mad&quot;: &quot;edit/drive-mad/&quot;,
-        &quot;eggy car&quot;: &quot;edit/eggy-car/&quot;,
-        &quot;cluster rush&quot;: &quot;edit/cluster-rush/&quot;,
-        &quot;smash karts&quot;: &quot;edit/smash-karts/&quot;,
-        &quot;time shooter 3&quot;: &quot;edit/time-shooter-3/&quot;,
-        &quot;funny shooter 2&quot;: &quot;edit/funny-shooter-2/&quot;,
-        &quot;world's hardest game&quot;: &quot;edit/worlds-hardest-game/&quot;,
-        &quot;the impossible quiz&quot;: &quot;edit/the-impossible-quiz/&quot;
+    const base = [&quot;https:&quot;, &quot;&quot;, &quot;gnhustgames.github.io&quot;].join(&quot;/&quot;) + &quot;/&quot;;
+    const gameMap = {
+        &quot;slope&quot;: &quot;slope/&quot;,
+        &quot;1v1.lol&quot;: &quot;1v1-lol/&quot;,
+        &quot;retro bowl&quot;: &quot;retro-bowl/&quot;,
+        &quot;subway surfers&quot;: &quot;subway-surfers/&quot;,
+        &quot;drift hunters&quot;: &quot;drift-hunters/&quot;,
+        &quot;moto x3m&quot;: &quot;moto-x3m/&quot;,
+        &quot;basket random&quot;: &quot;basket-random/&quot;,
+        &quot;run 3&quot;: &quot;run-3/&quot;,
+        &quot;geometry dash&quot;: &quot;geometry-dash/&quot;,
+        &quot;cookie clicker&quot;: &quot;cookie-clicker/&quot;,
+        &quot;bitlife&quot;: &quot;bitlife/&quot;,
+        &quot;tunnel rush&quot;: &quot;tunnel-rush/&quot;,
+        &quot;snow rider 3d&quot;: &quot;snow-rider-3d/&quot;,
+        &quot;stickman hook&quot;: &quot;stickman-hook/&quot;,
+        &quot;happy wheels&quot;: &quot;happy-wheels/&quot;,
+        &quot;paper.io 2&quot;: &quot;paper-io-2/&quot;,
+        &quot;hole.io&quot;: &quot;hole-io/&quot;,
+        &quot;temple run 2&quot;: &quot;temple-run-2/&quot;,
+        &quot;crossy road&quot;: &quot;crossy-road/&quot;,
+        &quot;jetpack joyride&quot;: &quot;jetpack-joyride/&quot;,
+        &quot;fruit ninja&quot;: &quot;fruit-ninja/&quot;,
+        &quot;cut the rope&quot;: &quot;cut-the-rope/&quot;,
+        &quot;bad ice cream&quot;: &quot;bad-ice-cream/&quot;,
+        &quot;fireboy and watergirl&quot;: &quot;fireboy-and-watergirl/&quot;,
+        &quot;vex 7&quot;: &quot;vex-7/&quot;,
+        &quot;ovo&quot;: &quot;ovo/&quot;,
+        &quot;rooftop snipers&quot;: &quot;rooftop-snipers/&quot;,
+        &quot;getaway shootout&quot;: &quot;getaway-shootout/&quot;,
+        &quot;soccer random&quot;: &quot;soccer-random/&quot;,
+        &quot;volley random&quot;: &quot;volley-random/&quot;,
+        &quot;boxing random&quot;: &quot;boxing-random/&quot;,
+        &quot;drive mad&quot;: &quot;drive-mad/&quot;,
+        &quot;eggy car&quot;: &quot;eggy-car/&quot;,
+        &quot;cluster rush&quot;: &quot;cluster-rush/&quot;,
+        &quot;smash karts&quot;: &quot;smash-karts/&quot;,
+        &quot;time shooter 3&quot;: &quot;time-shooter-3/&quot;,
+        &quot;funny shooter 2&quot;: &quot;funny-shooter-2/&quot;,
+        &quot;world's hardest game&quot;: &quot;worlds-hardest-game/&quot;,
+        &quot;the impossible quiz&quot;: &quot;the-impossible-quiz/&quot;,
+        &quot;among us&quot;: &quot;among-us/&quot;,
+        &quot;minesweeper&quot;: &quot;minesweeper/&quot;,
+        &quot;superhot&quot;: &quot;superhot/&quot;,
+        &quot;doom&quot;: &quot;doom/&quot;,
+        &quot;tetris&quot;: &quot;tetris/&quot;,
+        &quot;flappy bird&quot;: &quot;flappy-bird/&quot;,
+        &quot;wordle&quot;: &quot;wordle/&quot;,
+        &quot;chess&quot;: &quot;chess/&quot;,
+        &quot;hextris&quot;: &quot;hextris/&quot;,
+        &quot;pac-man&quot;: &quot;pacman/&quot;
     };
 
     if (clean === &quot;minecraft classic&quot;) {
@@ -1732,8 +1742,8 @@ setTimeout(() =&gt; {
     if (clean === &quot;2048&quot;) {
         return [&quot;https:&quot;, &quot;&quot;, &quot;play2048.co&quot;].join(&quot;/&quot;) + &quot;/&quot;;
     }
-    if (ubgMap[clean]) {
-        return ubgBase + ubgMap[clean];
+    if (gameMap[clean]) {
+        return base + gameMap[clean];
     }
     return &quot;&quot;;
 }
