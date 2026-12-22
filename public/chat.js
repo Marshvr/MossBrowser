@@ -518,17 +518,56 @@ async function pollVoiceSignaling() {
     } catch (e) { }
     if (activeVoiceRoom) setTimeout(pollVoiceSignaling, 1500);
 }
-const MOSS_UPDATE_VERSION = "v2.6";
+const MOSS_UPDATE_VERSION = "v2.7";
 const MOSS_UPDATE_NOTES = [
-    "⚙️ Fixed Top-Right URL Bar Settings Gear with cache-busted chat.js?v=2.6",
-    "🗑️ Fixed Server Backend & Message Deletion for Owners and Authors",
-    "🎞️ Fixed Animated Chat GIFs with short [MOSSGIF] tags",
+    "🛡️ Added 'Prevent Closing Tab' toggle in Moss Settings",
+    "🎮 Fixed HTML5 Arcade Engine across all sites and .svg links",
+    "⚙️ Fixed Top-Right Settings Gear, Credits modal & single GIF button",
     "🆕 Automatic Update Notes popup whenever a new version is pushed"
 ];
 
+window.togglePreventClose = function (on) {
+    localStorage.setItem("moss_prevent_close", on ? "1" : "0");
+};
+
+window.addEventListener("beforeunload", function (e) {
+    if (localStorage.getItem("moss_prevent_close") === "1") {
+        e.preventDefault();
+        e.returnValue = "Are you sure you want to leave Moss?";
+        return e.returnValue;
+    }
+});
+
+window.toggleUpdatePanel = function (forceShow) {
+    let modal = document.getElementById("moss-update-modal");
+    if (!modal) {
+        modal = document.createElement("div");
+        modal.id = "moss-update-modal";
+        modal.style.cssText = "position:fixed;inset:0;background:rgba(4,9,6,0.78);backdrop-filter:blur(6px);z-index:2147483647;display:none;align-items:center;justify-content:center;font-family:Inter,sans-serif;";
+        modal.innerHTML = `
+            <div style="width:380px;max-width:92vw;background:#0f1912;border:2px solid #4ade80;border-radius:18px;padding:22px;color:white;box-shadow:0 20px 50px rgba(0,0,0,0.9);display:flex;flex-direction:column;gap:12px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span style="font-size:17px;font-weight:900;color:#4ade80;"><i class="fa-solid fa-sparkles"></i> Moss Update ${MOSS_UPDATE_VERSION}</span>
+                    <button class="win-btn" onclick="window.toggleUpdatePanel(false)"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div style="font-size:12px;color:#8ca193;">Here is what's new in the latest Moss Browser update:</div>
+                <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:13px;color:#e2ebe5;line-height:1.4;">
+                    ${MOSS_UPDATE_NOTES.map(n => `<li>${n}</li>`).join("")}
+                </ul>
+                <button onclick="localStorage.setItem('moss_seen_update','${MOSS_UPDATE_VERSION}'); window.toggleUpdatePanel(false);" style="margin-top:6px;background:#4ade80;color:#071b0d;font-weight:900;border:none;border-radius:10px;padding:10px;cursor:pointer;font-size:13px;">
+                    Got It!
+                </button>
+            </div>
+        `;
+        document.body.appendChild(modal);
+    }
+    const show = typeof forceShow === "boolean" ? forceShow : modal.style.display !== "flex";
+    modal.style.display = show ? "flex" : "none";
+};
 window.toggleSettings = function () {
     let drawer = document.getElementById("moss-settings-panel");
     if (!drawer) {
+        const preventChecked = localStorage.getItem("moss_prevent_close") === "1" ? "checked" : "";
         drawer = document.createElement("div");
         drawer.id = "moss-settings-panel";
         drawer.style.cssText = "position:fixed;top:92px;right:14px;width:300px;background:#0f1912;border:2px solid #4ade80;border-radius:16px;padding:18px;z-index:2147483647;box-shadow:0 16px 40px rgba(0,0,0,0.95);color:white;display:none;flex-direction:column;gap:12px;font-family:Inter,sans-serif;";
@@ -552,6 +591,10 @@ window.toggleSettings = function () {
             <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;">
                 <span>Logo Santa Hat</span>
                 <input type="checkbox" checked onchange="if(typeof toggleHat==='function') toggleHat(this.checked)">
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;">
+                <span>Prevent Closing Tab</span>
+                <input type="checkbox" ${preventChecked} onchange="window.togglePreventClose(this.checked)">
             </div>
             <div style="font-size:12px;font-weight:700;color:#8ca193;">Tab Cloaking</div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
@@ -646,6 +689,3 @@ setTimeout(() => {
         window.toggleUpdatePanel(true);
     }
 }, 800);
-
-
-

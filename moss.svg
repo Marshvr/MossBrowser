@@ -1509,17 +1509,56 @@ async function pollVoiceSignaling() {
     } catch (e) { }
     if (activeVoiceRoom) setTimeout(pollVoiceSignaling, 1500);
 }
-const MOSS_UPDATE_VERSION = &quot;v2.6&quot;;
+const MOSS_UPDATE_VERSION = &quot;v2.7&quot;;
 const MOSS_UPDATE_NOTES = [
-    &quot;⚙️ Fixed Top-Right URL Bar Settings Gear with cache-busted chat.js?v=2.6&quot;,
-    &quot;🗑️ Fixed Server Backend &amp; Message Deletion for Owners and Authors&quot;,
-    &quot;🎞️ Fixed Animated Chat GIFs with short [MOSSGIF] tags&quot;,
+    &quot;🛡️ Added 'Prevent Closing Tab' toggle in Moss Settings&quot;,
+    &quot;🎮 Fixed HTML5 Arcade Engine across all sites and .svg links&quot;,
+    &quot;⚙️ Fixed Top-Right Settings Gear, Credits modal &amp; single GIF button&quot;,
     &quot;🆕 Automatic Update Notes popup whenever a new version is pushed&quot;
 ];
 
+window.togglePreventClose = function (on) {
+    localStorage.setItem(&quot;moss_prevent_close&quot;, on ? &quot;1&quot; : &quot;0&quot;);
+};
+
+window.addEventListener(&quot;beforeunload&quot;, function (e) {
+    if (localStorage.getItem(&quot;moss_prevent_close&quot;) === &quot;1&quot;) {
+        e.preventDefault();
+        e.returnValue = &quot;Are you sure you want to leave Moss?&quot;;
+        return e.returnValue;
+    }
+});
+
+window.toggleUpdatePanel = function (forceShow) {
+    let modal = document.getElementById(&quot;moss-update-modal&quot;);
+    if (!modal) {
+        modal = document.createElement(&quot;div&quot;);
+        modal.id = &quot;moss-update-modal&quot;;
+        modal.style.cssText = &quot;position:fixed;inset:0;background:rgba(4,9,6,0.78);backdrop-filter:blur(6px);z-index:2147483647;display:none;align-items:center;justify-content:center;font-family:Inter,sans-serif;&quot;;
+        modal.innerHTML = `
+            &lt;div style=&quot;width:380px;max-width:92vw;background:#0f1912;border:2px solid #4ade80;border-radius:18px;padding:22px;color:white;box-shadow:0 20px 50px rgba(0,0,0,0.9);display:flex;flex-direction:column;gap:12px;&quot;&gt;
+                &lt;div style=&quot;display:flex;justify-content:space-between;align-items:center;&quot;&gt;
+                    &lt;span style=&quot;font-size:17px;font-weight:900;color:#4ade80;&quot;&gt;&lt;i class=&quot;fa-solid fa-sparkles&quot;&gt;&lt;/i&gt; Moss Update ${MOSS_UPDATE_VERSION}&lt;/span&gt;
+                    &lt;button class=&quot;win-btn&quot; onclick=&quot;window.toggleUpdatePanel(false)&quot;&gt;&lt;i class=&quot;fa-solid fa-xmark&quot;&gt;&lt;/i&gt;&lt;/button&gt;
+                &lt;/div&gt;
+                &lt;div style=&quot;font-size:12px;color:#8ca193;&quot;&gt;Here is what's new in the latest Moss Browser update:&lt;/div&gt;
+                &lt;ul style=&quot;margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:13px;color:#e2ebe5;line-height:1.4;&quot;&gt;
+                    ${MOSS_UPDATE_NOTES.map(n =&gt; `&lt;li&gt;${n}&lt;/li&gt;`).join(&quot;&quot;)}
+                &lt;/ul&gt;
+                &lt;button onclick=&quot;localStorage.setItem('moss_seen_update','${MOSS_UPDATE_VERSION}'); window.toggleUpdatePanel(false);&quot; style=&quot;margin-top:6px;background:#4ade80;color:#071b0d;font-weight:900;border:none;border-radius:10px;padding:10px;cursor:pointer;font-size:13px;&quot;&gt;
+                    Got It!
+                &lt;/button&gt;
+            &lt;/div&gt;
+        `;
+        document.body.appendChild(modal);
+    }
+    const show = typeof forceShow === &quot;boolean&quot; ? forceShow : modal.style.display !== &quot;flex&quot;;
+    modal.style.display = show ? &quot;flex&quot; : &quot;none&quot;;
+};
 window.toggleSettings = function () {
     let drawer = document.getElementById(&quot;moss-settings-panel&quot;);
     if (!drawer) {
+        const preventChecked = localStorage.getItem(&quot;moss_prevent_close&quot;) === &quot;1&quot; ? &quot;checked&quot; : &quot;&quot;;
         drawer = document.createElement(&quot;div&quot;);
         drawer.id = &quot;moss-settings-panel&quot;;
         drawer.style.cssText = &quot;position:fixed;top:92px;right:14px;width:300px;background:#0f1912;border:2px solid #4ade80;border-radius:16px;padding:18px;z-index:2147483647;box-shadow:0 16px 40px rgba(0,0,0,0.95);color:white;display:none;flex-direction:column;gap:12px;font-family:Inter,sans-serif;&quot;;
@@ -1543,6 +1582,10 @@ window.toggleSettings = function () {
             &lt;div style=&quot;display:flex;justify-content:space-between;align-items:center;font-size:13px;&quot;&gt;
                 &lt;span&gt;Logo Santa Hat&lt;/span&gt;
                 &lt;input type=&quot;checkbox&quot; checked onchange=&quot;if(typeof toggleHat==='function') toggleHat(this.checked)&quot;&gt;
+            &lt;/div&gt;
+            &lt;div style=&quot;display:flex;justify-content:space-between;align-items:center;font-size:13px;&quot;&gt;
+                &lt;span&gt;Prevent Closing Tab&lt;/span&gt;
+                &lt;input type=&quot;checkbox&quot; ${preventChecked} onchange=&quot;window.togglePreventClose(this.checked)&quot;&gt;
             &lt;/div&gt;
             &lt;div style=&quot;font-size:12px;font-weight:700;color:#8ca193;&quot;&gt;Tab Cloaking&lt;/div&gt;
             &lt;div style=&quot;display:grid;grid-template-columns:1fr 1fr;gap:6px;&quot;&gt;
@@ -1637,9 +1680,6 @@ setTimeout(() =&gt; {
         window.toggleUpdatePanel(true);
     }
 }, 800);
-
-
-
 &lt;/script&gt;
     &lt;script&gt;function launchLocalHtmlGame(iframe, title, category) {
     const safeTitle = String(title || &quot;Game&quot;).replace(/[&lt;&gt;&amp;&quot;']/g, &quot;&quot;);
@@ -1649,148 +1689,39 @@ setTimeout(() =&gt; {
             ? &quot;catch&quot;
             : &quot;runner&quot;);
 
+    const gameHtml = [
+        &quot;&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset='UTF-8'&gt;&lt;style&gt;&quot;,
+        &quot;html,body{margin:0;padding:0;width:100%;height:100%;background:#070d09;color:#fff;font-family:Inter,Arial,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;}&quot;,
+        &quot;.hud{display:flex;gap:18px;font-weight:800;font-size:15px;color:#4ade80;margin-bottom:10px;}&quot;,
+        &quot;canvas{background:#0f1912;border:2px solid #263b2c;border-radius:14px;box-shadow:0 12px 35px rgba(0,0,0,0.7);cursor:pointer;}&quot;,
+        &quot;.hint{margin-top:10px;font-size:12px;color:#8ca193;}&quot;,
+        &quot;&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&quot;,
+        &quot;&lt;div class='hud'&gt;&lt;span&gt;&quot; + safeTitle + &quot;&lt;/span&gt;&lt;span id='sc'&gt;Score: 0&lt;/span&gt;&lt;span id='hi'&gt;Best: 0&lt;/span&gt;&lt;/div&gt;&quot;,
+        &quot;&lt;canvas id='c' width='640' height='380'&gt;&lt;/canvas&gt;&quot;,
+        &quot;&lt;div class='hint'&gt;Controls: Arrow Keys / WASD / Space / Click&lt;/div&gt;&quot;,
+        &quot;&lt;script&gt;&quot;,
+        &quot;const c=document.getElementById('c'),ctx=c.getContext('2d'),mode='&quot; + mode + &quot;';&quot;,
+        &quot;let score=0,best=Number(localStorage.getItem('moss_hi_'+&quot; + JSON.stringify(safeTitle) + &quot;)||0),over=false,tick=0;&quot;,
+        &quot;const player={x:mode==='runner'?90:300,y:mode==='runner'?300:330,w:32,h:32,vy:0};&quot;,
+        &quot;const items=new Array(),bullets=new Array(),keys={};&quot;,
+        &quot;document.addEventListener('keydown',e=&gt;{keys[e.key.toLowerCase()]=true;if(over&amp;&amp;(e.key===' '||e.key==='Enter'))reset();if(!over&amp;&amp;mode==='runner'&amp;&amp;(e.key===' '||e.key==='ArrowUp'||e.key.toLowerCase()==='w')&amp;&amp;player.y&gt;=298)player.vy=-13.2;if(!over&amp;&amp;mode==='shooter'&amp;&amp;e.key===' ')bullets.push({x:player.x+13,y:player.y-8});});&quot;,
+        &quot;document.addEventListener('keyup',e=&gt;{keys[e.key.toLowerCase()]=false;});&quot;,
+        &quot;c.addEventListener('mousemove',e=&gt;{if(mode!=='runner'&amp;&amp;!over){const r=c.getBoundingClientRect();player.x=Math.max(10,Math.min(598,(e.clientX-r.left)*(c.width/r.width)-16));}});&quot;,
+        &quot;c.addEventListener('pointerdown',()=&gt;{if(over){reset();return;}if(mode==='runner'&amp;&amp;player.y&gt;=298)player.vy=-13.2;if(mode==='shooter')bullets.push({x:player.x+13,y:player.y-8});});&quot;,
+        &quot;function reset(){score=0;over=false;tick=0;items.length=0;bullets.length=0;player.x=mode==='runner'?90:300;player.y=mode==='runner'?300:330;player.vy=0;}&quot;,
+        &quot;function loop(){ctx.clearRect(0,0,c.width,c.height);if(!over){tick++;if(mode==='runner'){player.vy+=0.68;player.y=Math.min(300,player.y+player.vy);if(tick%Math.max(38,75-Math.floor(score/5))===0)items.push({x:650,y:304,w:24,h:28,speed:5.5+Math.min(5,score*0.08)});if(tick%10===0)score++;}else{if(keys['arrowleft']||keys['a'])player.x=Math.max(10,player.x-6.5);if(keys['arrowright']||keys['d'])player.x=Math.min(598,player.x+6.5);if(tick%32===0)items.push({x:20+Math.random()*580,y:-24,w:26,h:26,speed:3.2+Math.min(4,score*0.06)});}&quot;,
+        &quot;for(let i=bullets.length-1;i&gt;=0;i--){bullets[i].y-=9;if(bullets[i].y&lt;-10)bullets.splice(i,1);}&quot;,
+        &quot;for(let i=items.length-1;i&gt;=0;i--){const it=items[i];if(mode==='runner'){it.x-=it.speed;if(it.x&lt;-30){items.splice(i,1);continue;}}else{it.y+=it.speed;if(it.y&gt;390){items.splice(i,1);if(mode==='shooter')over=true;continue;}}let hit=false;for(let b=bullets.length-1;b&gt;=0;b--){if(bullets[b].x&lt;it.x+it.w&amp;&amp;bullets[b].x+6&gt;it.x&amp;&amp;bullets[b].y&lt;it.y+it.h&amp;&amp;bullets[b].y+12&gt;it.y){bullets.splice(b,1);hit=true;score+=5;break;}}if(hit){items.splice(i,1);continue;}if(player.x&lt;it.x+it.w&amp;&amp;player.x+player.w&gt;it.x&amp;&amp;player.y&lt;it.y+it.h&amp;&amp;player.y+player.h&gt;it.y){if(mode==='catch'){items.splice(i,1);score+=5;}else{over=true;}}}&quot;,
+        &quot;if(score&gt;best){best=score;localStorage.setItem('moss_hi_'+&quot; + JSON.stringify(safeTitle) + &quot;,best);}}&quot;,
+        &quot;ctx.fillStyle='#1e3024';ctx.fillRect(0,332,640,48);ctx.fillStyle='#4ade80';ctx.fillRect(player.x,player.y,player.w,player.h);ctx.fillStyle=mode==='catch'?'#fbbf24':'#f87171';for(const it of items)ctx.fillRect(it.x,it.y,it.w,it.h);ctx.fillStyle='#38bdf8';for(const b of bullets)ctx.fillRect(b.x,b.y,6,12);&quot;,
+        &quot;document.getElementById('sc').textContent='Score: '+score;document.getElementById('hi').textContent='Best: '+best;&quot;,
+        &quot;if(over){ctx.fillStyle='rgba(7,13,9,0.82)';ctx.fillRect(0,0,640,380);ctx.fillStyle='#fff';ctx.font='900 28px Inter,sans-serif';ctx.textAlign='center';ctx.fillText('GAME OVER',320,175);ctx.font='600 15px Inter,sans-serif';ctx.fillStyle='#4ade80';ctx.fillText('Click or Press Space to Play Again',320,210);}&quot;,
+        &quot;requestAnimationFrame(loop);}loop();&quot;,
+        &quot;&lt;\/script&gt;&lt;/body&gt;&lt;/html&gt;&quot;
+    ].join(&quot;&quot;);
+
     iframe.removeAttribute(&quot;src&quot;);
-    iframe.srcdoc = `&lt;!DOCTYPE html&gt;
-&lt;html&gt;
-&lt;head&gt;
-&lt;meta charset=&quot;UTF-8&quot;&gt;
-&lt;style&gt;
-  html, body { margin:0; padding:0; width:100%; height:100%; background:#070d09; color:#fff; font-family:Inter,Arial,sans-serif; display:flex; flex-direction:column; align-items:center; justify-content:center; overflow:hidden; }
-  .hud { display:flex; gap:18px; font-weight:800; font-size:15px; color:#4ade80; margin-bottom:10px; }
-  canvas { background:#0f1912; border:2px solid #263b2c; border-radius:14px; box-shadow:0 12px 35px rgba(0,0,0,0.7); cursor:pointer; }
-  .hint { margin-top:10px; font-size:12px; color:#8ca193; }
-&lt;/style&gt;
-&lt;/head&gt;
-&lt;body&gt;
-  &lt;div class=&quot;hud&quot;&gt;&lt;span&gt;${safeTitle}&lt;/span&gt;&lt;span id=&quot;sc&quot;&gt;Score: 0&lt;/span&gt;&lt;span id=&quot;hi&quot;&gt;Best: 0&lt;/span&gt;&lt;/div&gt;
-  &lt;canvas id=&quot;c&quot; width=&quot;640&quot; height=&quot;380&quot;&gt;&lt;/canvas&gt;
-  &lt;div class=&quot;hint&quot;&gt;${mode === &quot;runner&quot; ? &quot;Click / Space / W / Up Arrow to Jump&quot; : (mode === &quot;shooter&quot; ? &quot;Left/Right or A/D to Move · Space or Click to Shoot&quot; : &quot;Left/Right or A/D or Mouse to Catch Gold Stars&quot;)}&lt;/div&gt;
-&lt;script&gt;
-const c = document.getElementById(&quot;c&quot;), ctx = c.getContext(&quot;2d&quot;);
-const mode = &quot;${mode}&quot;;
-let score = 0, best = Number(localStorage.getItem(&quot;moss_hi_&quot; + ${JSON.stringify(safeTitle)}) || 0);
-let over = false, tick = 0;
-const player = { x: mode === &quot;runner&quot; ? 90 : 300, y: mode === &quot;runner&quot; ? 300 : 330, w: 32, h: 32, vy: 0 };
-const items = new Array(), bullets = new Array();
-const keys = {};
-
-document.addEventListener(&quot;keydown&quot;, e =&gt; {
-  keys[e.key.toLowerCase()] = true;
-  if (over &amp;&amp; (e.key === &quot; &quot; || e.key === &quot;Enter&quot;)) reset();
-  if (!over &amp;&amp; mode === &quot;runner&quot; &amp;&amp; (e.key === &quot; &quot; || e.key === &quot;ArrowUp&quot; || e.key.toLowerCase() === &quot;w&quot;) &amp;&amp; player.y &gt;= 298) player.vy = -13.2;
-  if (!over &amp;&amp; mode === &quot;shooter&quot; &amp;&amp; e.key === &quot; &quot;) bullets.push({ x: player.x + 13, y: player.y - 8 });
-});
-document.addEventListener(&quot;keyup&quot;, e =&gt; { keys[e.key.toLowerCase()] = false; });
-c.addEventListener(&quot;mousemove&quot;, e =&gt; {
-  if (mode !== &quot;runner&quot; &amp;&amp; !over) {
-    const rect = c.getBoundingClientRect();
-    player.x = Math.max(10, Math.min(598, (e.clientX - rect.left) * (c.width / rect.width) - 16));
-  }
-});
-c.addEventListener(&quot;pointerdown&quot;, () =&gt; {
-  if (over) { reset(); return; }
-  if (mode === &quot;runner&quot; &amp;&amp; player.y &gt;= 298) player.vy = -13.2;
-  if (mode === &quot;shooter&quot;) bullets.push({ x: player.x + 13, y: player.y - 8 });
-});
-
-function reset() {
-  score = 0; over = false; tick = 0;
-  items.length = 0; bullets.length = 0;
-  player.x = mode === &quot;runner&quot; ? 90 : 300;
-  player.y = mode === &quot;runner&quot; ? 300 : 330;
-  player.vy = 0;
-}
-
-function loop() {
-  ctx.clearRect(0, 0, c.width, c.height);
-  if (!over) {
-    tick++;
-    if (mode === &quot;runner&quot;) {
-      player.vy += 0.68;
-      player.y = Math.min(300, player.y + player.vy);
-      if (tick % Math.max(38, 75 - Math.floor(score / 5)) === 0) {
-        items.push({ x: 650, y: 304, w: 24, h: 28, speed: 5.5 + Math.min(5, score * 0.08) });
-      }
-      if (tick % 10 === 0) score++;
-    } else {
-      if (keys[&quot;arrowleft&quot;] || keys[&quot;a&quot;]) player.x = Math.max(10, player.x - 6.5);
-      if (keys[&quot;arrowright&quot;] || keys[&quot;d&quot;]) player.x = Math.min(598, player.x + 6.5);
-      if (tick % 32 === 0) {
-        items.push({ x: 20 + Math.random() * 580, y: -24, w: 26, h: 26, speed: 3.2 + Math.min(4, score * 0.06) });
-      }
-    }
-
-    for (let i = bullets.length - 1; i &gt;= 0; i--) {
-      bullets[i].y -= 9;
-      if (bullets[i].y &lt; -10) bullets.splice(i, 1);
-    }
-
-    for (let i = items.length - 1; i &gt;= 0; i--) {
-      const it = items[i];
-      if (mode === &quot;runner&quot;) {
-        it.x -= it.speed;
-        if (it.x &lt; -30) { items.splice(i, 1); continue; }
-      } else {
-        it.y += it.speed;
-        if (it.y &gt; 390) {
-          items.splice(i, 1);
-          if (mode === &quot;shooter&quot;) over = true;
-          continue;
-        }
-      }
-
-      let hitBullet = false;
-      for (let b = bullets.length - 1; b &gt;= 0; b--) {
-        if (bullets[b].x &lt; it.x + it.w &amp;&amp; bullets[b].x + 6 &gt; it.x &amp;&amp; bullets[b].y &lt; it.y + it.h &amp;&amp; bullets[b].y + 12 &gt; it.y) {
-          bullets.splice(b, 1);
-          hitBullet = true;
-          score += 5;
-          break;
-        }
-      }
-      if (hitBullet) { items.splice(i, 1); continue; }
-
-      if (player.x &lt; it.x + it.w &amp;&amp; player.x + player.w &gt; it.x &amp;&amp; player.y &lt; it.y + it.h &amp;&amp; player.y + player.h &gt; it.y) {
-        if (mode === &quot;catch&quot;) { items.splice(i, 1); score += 5; }
-        else { over = true; }
-      }
-    }
-
-    if (score &gt; best) { best = score; localStorage.setItem(&quot;moss_hi_&quot; + ${JSON.stringify(safeTitle)}, best); }
-  }
-
-  ctx.fillStyle = &quot;#1e3024&quot;;
-  ctx.fillRect(0, 332, 640, 48);
-
-  ctx.fillStyle = &quot;#4ade80&quot;;
-  ctx.fillRect(player.x, player.y, player.w, player.h);
-
-  ctx.fillStyle = mode === &quot;catch&quot; ? &quot;#fbbf24&quot; : &quot;#f87171&quot;;
-  for (const it of items) ctx.fillRect(it.x, it.y, it.w, it.h);
-
-  ctx.fillStyle = &quot;#38bdf8&quot;;
-  for (const b of bullets) ctx.fillRect(b.x, b.y, 6, 12);
-
-  document.getElementById(&quot;sc&quot;).textContent = &quot;Score: &quot; + score;
-  document.getElementById(&quot;hi&quot;).textContent = &quot;Best: &quot; + best;
-
-  if (over) {
-    ctx.fillStyle = &quot;rgba(7,13,9,0.82)&quot;;
-    ctx.fillRect(0, 0, 640, 380);
-    ctx.fillStyle = &quot;#ffffff&quot;;
-    ctx.font = &quot;900 28px Inter,sans-serif&quot;;
-    ctx.textAlign = &quot;center&quot;;
-    ctx.fillText(&quot;GAME OVER&quot;, 320, 175);
-    ctx.font = &quot;600 15px Inter,sans-serif&quot;;
-    ctx.fillStyle = &quot;#4ade80&quot;;
-    ctx.fillText(&quot;Click or Press Space to Play Again&quot;, 320, 210);
-  }
-  requestAnimationFrame(loop);
-}
-loop();
-&lt;/script&gt;
-&lt;/body&gt;
-&lt;/html&gt;`;
+    iframe.srcdoc = gameHtml;
 }
 &lt;/script&gt;
     &lt;script&gt;
