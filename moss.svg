@@ -2,16 +2,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
   <foreignObject width="100%" height="100%">
     <div xmlns="http://www.w3.org/1999/xhtml" style="width:100vw;height:100vh;margin:0;padding:0;overflow:hidden;">
-      <iframe srcdoc="&lt;!DOCTYPE html&gt;
-&lt;html lang=&quot;en&quot;&gt;
-&lt;head&gt;
-    &lt;meta charset=&quot;UTF-8&quot;&gt;
-    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
-    &lt;title&gt;Moss&lt;/title&gt;
-    &lt;link rel=&quot;icon&quot; id=&quot;dynamic-favicon&quot; href=&quot;data:image/svg+xml,&lt;svg xmlns='http://w3.org' viewBox='0 0 100 100'&gt;&lt;text y='.9em' font-size='90'&gt;🌿&lt;/text&gt;&lt;/svg&gt;&quot;&gt;
+      
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Moss</title>
+    <link rel="icon" id="dynamic-favicon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100' /><text y='.9em' font-size='90'>🌿</text></svg>">
     
     
-    &lt;style&gt;
+    <style>
         :root {
             --bg-dark: #070d09;
             --bg-bar: #0f1912;
@@ -854,230 +854,231 @@
             color: var(--text-muted);
             z-index: 20;
         }
-    &lt;/style&gt;
-&lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css&quot;&gt;&lt;/head&gt;
-&lt;body&gt;
-    &lt;canvas id=&quot;snow-canvas&quot;&gt;&lt;/canvas&gt;
+    </style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" /><style>html, body { width: 100vw !important; height: 100vh !important; margin: 0; padding: 0; display: flex; flex-direction: column; overflow: hidden; } .content-area { flex: 1 !important; display: flex !important; width: 100vw !important; height: calc(100vh - 112px) !important; position: relative !important; overflow: hidden !important; } .home-view, #games-view, #chat-view, #browser-view { position: relative !important; width: 100% !important; height: 100% !important; }</style></head>
+<body>
+    <canvas id="snow-canvas"></canvas>
 
-    &lt;div class=&quot;tab-bar&quot;&gt;
-        &lt;div class=&quot;tabs-container&quot; id=&quot;tabs-container&quot;&gt;&lt;/div&gt;
-        &lt;button class=&quot;new-tab-btn&quot; title=&quot;New Tab&quot; onclick=&quot;createNewTab()&quot;&gt;&lt;i class=&quot;fa-solid fa-plus&quot;&gt;&lt;/i&gt;&lt;/button&gt;
-        &lt;div class=&quot;online-badge&quot; title=&quot;Live visitors across Moss&quot;&gt;&lt;span class=&quot;online-dot&quot;&gt;&lt;/span&gt;&lt;span id=&quot;online-count&quot;&gt;1 online&lt;/span&gt;&lt;/div&gt;
-        &lt;div class=&quot;window-controls&quot;&gt;
-            &lt;button class=&quot;win-btn&quot; title=&quot;Toggle Fullscreen&quot; onclick=&quot;toggleFullscreen()&quot;&gt;&lt;i class=&quot;fa-solid fa-expand&quot;&gt;&lt;/i&gt;&lt;/button&gt;
-            &lt;button class=&quot;win-btn&quot; title=&quot;Minimize&quot; onclick=&quot;openHome()&quot;&gt;&lt;i class=&quot;fa-solid fa-minus&quot;&gt;&lt;/i&gt;&lt;/button&gt;
-            &lt;button class=&quot;win-btn close&quot; title=&quot;Panic Cloak&quot; onclick=&quot;panicClose()&quot;&gt;&lt;i class=&quot;fa-solid fa-xmark&quot;&gt;&lt;/i&gt;&lt;/button&gt;
-        &lt;/div&gt;
-    &lt;/div&gt;
+    <div class="tab-bar">
+        <div class="tabs-container" id="tabs-container"></div>
+        <button class="new-tab-btn" title="New Tab" onclick="createNewTab()"><i class="fa-solid fa-plus"></i></button>
+        <div class="online-badge" title="Live visitors across Moss"><span class="online-dot"></span><span id="online-count">1 online</span></div>
+        <div class="window-controls">
+            <button class="win-btn" title="Toggle Fullscreen" onclick="toggleFullscreen()"><i class="fa-solid fa-expand"></i></button>
+            <button class="win-btn" title="Minimize" onclick="openHome()"><i class="fa-solid fa-minus"></i></button>
+            <button class="win-btn close" title="Panic Cloak" onclick="panicClose()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+    </div>
 
-    &lt;div class=&quot;nav-bar&quot;&gt;
-        &lt;button class=&quot;nav-btn&quot; title=&quot;Back&quot; onclick=&quot;goBack()&quot;&gt;&lt;i class=&quot;fa-solid fa-arrow-left&quot;&gt;&lt;/i&gt;&lt;/button&gt;
-        &lt;button class=&quot;nav-btn&quot; title=&quot;Forward&quot; onclick=&quot;goForward()&quot;&gt;&lt;i class=&quot;fa-solid fa-arrow-right&quot;&gt;&lt;/i&gt;&lt;/button&gt;
-        &lt;button class=&quot;nav-btn&quot; title=&quot;Reload&quot; onclick=&quot;reloadPage()&quot;&gt;&lt;i class=&quot;fa-solid fa-rotate-right&quot;&gt;&lt;/i&gt;&lt;/button&gt;
-        &lt;button class=&quot;nav-btn&quot; title=&quot;Home&quot; onclick=&quot;openHome()&quot;&gt;&lt;i class=&quot;fa-solid fa-house&quot;&gt;&lt;/i&gt;&lt;/button&gt;
-        &lt;form class=&quot;url-form&quot; onsubmit=&quot;handleUrlSubmit(event)&quot;&gt;
-            &lt;i class=&quot;fa-solid fa-lock&quot; style=&quot;color:var(--accent);font-size:12px;&quot;&gt;&lt;/i&gt;
-            &lt;input id=&quot;url-input&quot; class=&quot;url-input&quot; placeholder=&quot;Search the web or enter a URL&quot;&gt;
-            &lt;button type=&quot;submit&quot; class=&quot;go-btn&quot; title=&quot;Go&quot;&gt;&lt;i class=&quot;fa-solid fa-arrow-right&quot;&gt;&lt;/i&gt;&lt;/button&gt;
-        &lt;/form&gt;
-        &lt;button class=&quot;nav-btn&quot; title=&quot;Fullscreen&quot; onclick=&quot;toggleFullscreen()&quot;&gt;&lt;i class=&quot;fa-solid fa-up-right-and-down-left-from-center&quot;&gt;&lt;/i&gt;&lt;/button&gt;
-        &lt;button class=&quot;nav-btn&quot; id=&quot;moss-top-settings-btn&quot; title=&quot;Settings&quot; onclick=&quot;window.toggleSettings()&quot;&gt;&lt;i class=&quot;fa-solid fa-gear&quot;&gt;&lt;/i&gt;&lt;/button&gt;
-    &lt;/div&gt;
-    &lt;div class=&quot;content-area&quot;&gt;
-        &lt;div class=&quot;home-view&quot; id=&quot;home-view&quot;&gt;
-            &lt;div class=&quot;logo-wrapper&quot;&gt;
-                &lt;svg class=&quot;santa-hat&quot; id=&quot;santa-hat&quot; viewBox=&quot;0 0 64 64&quot; fill=&quot;none&quot;&gt;
-                    &lt;path d=&quot;M12 46C14 26 30 14 48 18C44 28 46 38 52 46H12Z&quot; fill=&quot;#ef4444&quot; /&gt;
-                    &lt;circle cx=&quot;52&quot; cy=&quot;18&quot; r=&quot;6&quot; fill=&quot;#ffffff&quot; /&gt;
-                    &lt;rect x=&quot;8&quot; y=&quot;43&quot; width=&quot;48&quot; height=&quot;10&quot; rx=&quot;5&quot; fill=&quot;#ffffff&quot; /&gt;
-                &lt;/svg&gt;
-                &lt;div class=&quot;logo-text&quot;&gt;Moss&lt;/div&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;tagline&quot;&gt;Your cozy winter corner of the internet.&lt;/div&gt;
+    <div class="nav-bar">
+        <button class="nav-btn" title="Back" onclick="goBack()"><i class="fa-solid fa-arrow-left"></i></button>
+        <button class="nav-btn" title="Forward" onclick="goForward()"><i class="fa-solid fa-arrow-right"></i></button>
+        <button class="nav-btn" title="Reload" onclick="reloadPage()"><i class="fa-solid fa-rotate-right"></i></button>
+        <button class="nav-btn" title="Home" onclick="openHome()"><i class="fa-solid fa-house"></i></button>
+        <form class="url-form" onsubmit="handleUrlSubmit(event)">
+            <i class="fa-solid fa-lock" style="color:var(--accent);font-size:12px;"></i>
+            <input id="url-input" class="url-input" placeholder="Search the web or enter a URL" />
+            <button type="submit" class="go-btn" title="Go"><i class="fa-solid fa-arrow-right"></i></button>
+        </form>
+        <button class="nav-btn" title="Fullscreen" onclick="toggleFullscreen()"><i class="fa-solid fa-up-right-and-down-left-from-center"></i></button>
+        <button class="nav-btn" id="moss-top-settings-btn" title="Settings" onclick="window.toggleSettings()"><i class="fa-solid fa-gear"></i></button>
+    </div>
+    <div class="content-area">
+        <div class="home-view" id="home-view">
+            <div class="logo-wrapper">
+                <svg class="santa-hat" id="santa-hat" viewBox="0 0 64 64" fill="none">
+                    <path d="M12 46C14 26 30 14 48 18C44 28 46 38 52 46H12Z" fill="#ef4444" />
+                    <circle cx="52" cy="18" r="6" fill="#ffffff" />
+                    <rect x="8" y="43" width="48" height="10" rx="5" fill="#ffffff" />
+                </svg>
+                <div class="logo-text">Moss</div>
+            </div>
+            <div class="tagline">Your cozy winter corner of the internet.</div>
 
-            &lt;form class=&quot;home-search-form&quot; onsubmit=&quot;handleHomeSearch(event)&quot;&gt;
-                &lt;i class=&quot;fa-solid fa-magnifying-glass&quot; style=&quot;color:var(--text-muted);&quot;&gt;&lt;/i&gt;
-                &lt;input id=&quot;home-search-input&quot; class=&quot;home-search-input&quot; placeholder=&quot;Search the web or enter a URL&quot;&gt;
-                &lt;button type=&quot;submit&quot; class=&quot;home-search-btn&quot;&gt;Search&lt;/button&gt;
-            &lt;/form&gt;
+            <form class="home-search-form" onsubmit="handleHomeSearch(event)">
+                <i class="fa-solid fa-magnifying-glass" style="color:var(--text-muted);"></i>
+                <input id="home-search-input" class="home-search-input" placeholder="Search the web or enter a URL" />
+                <button type="submit" class="home-search-btn">Search</button>
+            </form>
 
-            &lt;div class=&quot;shortcuts&quot;&gt;
-                &lt;div class=&quot;shortcut-card&quot; onclick=&quot;openGamesView()&quot;&gt;&lt;div class=&quot;shortcut-icon&quot;&gt;&lt;i class=&quot;fa-solid fa-gamepad&quot;&gt;&lt;/i&gt;&lt;/div&gt;&lt;div class=&quot;shortcut-label&quot;&gt;Games&lt;/div&gt;&lt;/div&gt;
-                &lt;div class=&quot;shortcut-card&quot; onclick=&quot;openChatView()&quot;&gt;&lt;div class=&quot;shortcut-icon&quot;&gt;&lt;i class=&quot;fa-brands fa-discord&quot;&gt;&lt;/i&gt;&lt;/div&gt;&lt;div class=&quot;shortcut-label&quot;&gt;Chat&lt;/div&gt;&lt;/div&gt;
-                &lt;div class=&quot;shortcut-card&quot; onclick=&quot;navigateTo('https://www.youtube.com')&quot;&gt;&lt;div class=&quot;shortcut-icon&quot;&gt;&lt;i class=&quot;fa-brands fa-youtube&quot;&gt;&lt;/i&gt;&lt;/div&gt;&lt;div class=&quot;shortcut-label&quot;&gt;YouTube&lt;/div&gt;&lt;/div&gt;
-                &lt;div class=&quot;shortcut-card&quot; onclick=&quot;navigateTo('https://discord.com')&quot;&gt;&lt;div class=&quot;shortcut-icon&quot;&gt;&lt;i class=&quot;fa-brands fa-discord&quot;&gt;&lt;/i&gt;&lt;/div&gt;&lt;div class=&quot;shortcut-label&quot;&gt;Discord&lt;/div&gt;&lt;/div&gt;
-                &lt;div class=&quot;shortcut-card&quot; onclick=&quot;navigateTo('https://google.com')&quot;&gt;&lt;div class=&quot;shortcut-icon&quot;&gt;&lt;i class=&quot;fa-brands fa-google&quot;&gt;&lt;/i&gt;&lt;/div&gt;&lt;div class=&quot;shortcut-label&quot;&gt;Google&lt;/div&gt;&lt;/div&gt;
-                &lt;div class=&quot;shortcut-card&quot; onclick=&quot;navigateTo('https://chatgpt.com')&quot;&gt;&lt;div class=&quot;shortcut-icon&quot;&gt;&lt;i class=&quot;fa-solid fa-robot&quot;&gt;&lt;/i&gt;&lt;/div&gt;&lt;div class=&quot;shortcut-label&quot;&gt;ChatGPT&lt;/div&gt;&lt;/div&gt;
-            &lt;/div&gt;
-        &lt;/div&gt;
-        &lt;div id=&quot;games-view&quot;&gt;
-            &lt;div class=&quot;games-header&quot;&gt;
-                &lt;div style=&quot;font-size:18px;font-weight:900;display:flex;align-items:center;gap:8px;&quot;&gt;
-                    &lt;i class=&quot;fa-solid fa-gamepad&quot; style=&quot;color:var(--accent);&quot;&gt;&lt;/i&gt; Moss Arcade &lt;span id=&quot;games-count-badge&quot; style=&quot;font-size:12px;color:var(--accent);background:rgba(74,222,128,0.12);padding:3px 10px;border-radius:999px;&quot;&gt;&lt;/span&gt;
-                &lt;/div&gt;
-                &lt;input id=&quot;games-search&quot; class=&quot;games-search&quot; placeholder=&quot;Search 480+ games...&quot; oninput=&quot;renderGames()&quot;&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;games-cats&quot; id=&quot;games-cats&quot;&gt;&lt;/div&gt;
-            &lt;div class=&quot;games-grid&quot; id=&quot;games-grid&quot;&gt;&lt;/div&gt;
+            <div class="shortcuts">
+                <div class="shortcut-card" onclick="openGamesView()"><div class="shortcut-icon"><i class="fa-solid fa-gamepad"></i></div><div class="shortcut-label">Games</div></div>
+                <div class="shortcut-card" onclick="openChatView()"><div class="shortcut-icon"><i class="fa-brands fa-discord"></i></div><div class="shortcut-label">Chat</div></div>
+                <div class="shortcut-card" onclick="navigateTo('https://www.youtube.com')"><div class="shortcut-icon"><i class="fa-brands fa-youtube"></i></div><div class="shortcut-label">YouTube</div></div>
+                <div class="shortcut-card" onclick="navigateTo('https://discord.com')"><div class="shortcut-icon"><i class="fa-brands fa-discord"></i></div><div class="shortcut-label">Discord</div></div>
+                <div class="shortcut-card" onclick="navigateTo('https://google.com')"><div class="shortcut-icon"><i class="fa-brands fa-google"></i></div><div class="shortcut-label">Google</div></div>
+                <div class="shortcut-card" onclick="navigateTo('https://chatgpt.com')"><div class="shortcut-icon"><i class="fa-solid fa-robot"></i></div><div class="shortcut-label">ChatGPT</div></div>
+            </div>
+        </div>
+        <div id="games-view">
+            <div class="games-header">
+                <div style="font-size:18px;font-weight:900;display:flex;align-items:center;gap:8px;">
+                    <i class="fa-solid fa-gamepad" style="color:var(--accent);"></i> Moss Arcade <span id="games-count-badge" style="font-size:12px;color:var(--accent);background:rgba(74,222,128,0.12);padding:3px 10px;border-radius:999px;"></span>
+                </div>
+                <input id="games-search" class="games-search" placeholder="Search 480+ games..." oninput="renderGames()" />
+            </div>
+            <div class="games-cats" id="games-cats"></div>
+            <div class="games-grid" id="games-grid"></div>
 
-            &lt;div id=&quot;game-player-overlay&quot;&gt;
-                &lt;div class=&quot;game-player-bar&quot;&gt;
-                    &lt;span id=&quot;active-game-title&quot; style=&quot;font-weight:800;font-size:13px;&quot;&gt;Playing Game&lt;/span&gt;
-                    &lt;div style=&quot;display:flex;gap:8px;&quot;&gt;
-                        &lt;button class=&quot;cloak-btn&quot; onclick=&quot;document.getElementById('game-frame').requestFullscreen?.()&quot;&gt;&lt;i class=&quot;fa-solid fa-expand&quot;&gt;&lt;/i&gt; Fullscreen&lt;/button&gt;
-                        &lt;button class=&quot;cloak-btn&quot; style=&quot;color:#f87171;&quot; onclick=&quot;closeGamePlayer()&quot;&gt;&lt;i class=&quot;fa-solid fa-xmark&quot;&gt;&lt;/i&gt; Close Game&lt;/button&gt;
-                    &lt;/div&gt;
-                &lt;/div&gt;
-                &lt;iframe id=&quot;game-frame&quot; title=&quot;Game Player&quot;&gt;&lt;/iframe&gt;
-            &lt;/div&gt;
-        &lt;/div&gt;
-        &lt;div id=&quot;chat-view&quot;&gt;
-            &lt;div id=&quot;discord-auth-gate&quot; style=&quot;position:absolute;inset:0;background:rgba(7,13,9,0.95);backdrop-filter:blur(8px);z-index:40;display:flex;align-items:center;justify-content:center;&quot;&gt;
-                &lt;div style=&quot;width:320px;background:var(--bg-bar);border:1px solid var(--border);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:12px;box-shadow:0 16px 40px rgba(0,0,0,0.7);&quot;&gt;
-                    &lt;div style=&quot;font-size:18px;font-weight:900;color:white;display:flex;align-items:center;gap:8px;&quot;&gt;
-                        &lt;i class=&quot;fa-brands fa-discord&quot; style=&quot;color:var(--accent);&quot;&gt;&lt;/i&gt; Moss Chat Login
-                    &lt;/div&gt;
-                    &lt;div style=&quot;font-size:12px;color:var(--text-muted);&quot;&gt;Sign in or create an account to unlock Servers, DMs, Roles &amp;amp; Voice.&lt;/div&gt;
-                    &lt;input id=&quot;auth-username&quot; maxlength=&quot;24&quot; placeholder=&quot;Username (e.g. PoopyButt121)&quot; style=&quot;background:var(--bg-panel);border:1px solid var(--border);border-radius:9px;padding:10px 12px;color:white;font-size:13px;outline:none;&quot;&gt;
-                    &lt;input id=&quot;auth-password&quot; type=&quot;password&quot; placeholder=&quot;Password (4+ characters)&quot; onkeydown=&quot;if(event.key==='Enter') submitChatAuth('login')&quot; style=&quot;background:var(--bg-panel);border:1px solid var(--border);border-radius:9px;padding:10px 12px;color:white;font-size:13px;outline:none;&quot;&gt;
-                    &lt;input id=&quot;auth-owner-code&quot; type=&quot;password&quot; placeholder=&quot;Owner Code (only if claiming Marshvr)&quot; style=&quot;background:var(--bg-panel);border:1px solid var(--border);border-radius:9px;padding:10px 12px;color:white;font-size:13px;outline:none;&quot;&gt;
-                    &lt;div id=&quot;auth-error&quot; style=&quot;font-size:12px;color:#f87171;min-height:16px;&quot;&gt;&lt;/div&gt;
-                    &lt;div style=&quot;display:flex;gap:8px;&quot;&gt;
-                        &lt;button onclick=&quot;submitChatAuth('login')&quot; style=&quot;flex:1;background:var(--accent);color:#071b0d;font-weight:800;border:none;border-radius:9px;padding:10px;cursor:pointer;&quot;&gt;Sign In&lt;/button&gt;
-                        &lt;button onclick=&quot;submitChatAuth('register')&quot; style=&quot;flex:1;background:var(--bg-panel);color:white;font-weight:700;border:1px solid var(--border);border-radius:9px;padding:10px;cursor:pointer;&quot;&gt;Create Account&lt;/button&gt;
-                    &lt;/div&gt;
-                &lt;/div&gt;
-            &lt;/div&gt;
+            <div id="game-player-overlay">
+                <div class="game-player-bar">
+                    <span id="active-game-title" style="font-weight:800;font-size:13px;">Playing Game</span>
+                    <div style="display:flex;gap:8px;">
+                        <button class="cloak-btn" onclick="document.getElementById('game-frame').requestFullscreen?.()"><i class="fa-solid fa-expand"></i> Fullscreen</button>
+                        <button class="cloak-btn" style="color:#f87171;" onclick="closeGamePlayer()"><i class="fa-solid fa-xmark"></i> Close Game</button>
+                    </div>
+                </div>
+                <iframe id="game-frame" title="Game Player"></iframe>
+            </div>
+        </div>
+        <div id="chat-view">
+            <div id="discord-auth-gate" style="position:absolute;inset:0;background:rgba(7,13,9,0.95);backdrop-filter:blur(8px);z-index:40;display:flex;align-items:center;justify-content:center;">
+                <div style="width:320px;background:var(--bg-bar);border:1px solid var(--border);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:12px;box-shadow:0 16px 40px rgba(0,0,0,0.7);">
+                    <div style="font-size:18px;font-weight:900;color:white;display:flex;align-items:center;gap:8px;">
+                        <i class="fa-brands fa-discord" style="color:var(--accent);"></i> Moss Chat Login
+                    </div>
+                    <div style="font-size:12px;color:var(--text-muted);">Sign in or create an account to unlock Servers, DMs, Roles &amp; Voice.</div>
+                    <input id="auth-username" maxlength="24" placeholder="Username (e.g. PoopyButt121)" style="background:var(--bg-panel);border:1px solid var(--border);border-radius:9px;padding:10px 12px;color:white;font-size:13px;outline:none;" />
+                    <input id="auth-password" type="password" placeholder="Password (4+ characters)" onkeydown="if(event.key==='Enter') submitChatAuth('login')" style="background:var(--bg-panel);border:1px solid var(--border);border-radius:9px;padding:10px 12px;color:white;font-size:13px;outline:none;" />
+                    <input id="auth-owner-code" type="password" placeholder="Owner Code (only if claiming Marshvr)" style="background:var(--bg-panel);border:1px solid var(--border);border-radius:9px;padding:10px 12px;color:white;font-size:13px;outline:none;" />
+                    <div id="auth-error" style="font-size:12px;color:#f87171;min-height:16px;"></div>
+                    <div style="display:flex;gap:8px;">
+                        <button onclick="submitChatAuth('login')" style="flex:1;background:var(--accent);color:#071b0d;font-weight:800;border:none;border-radius:9px;padding:10px;cursor:pointer;">Sign In</button>
+                        <button onclick="submitChatAuth('register')" style="flex:1;background:var(--bg-panel);color:white;font-weight:700;border:1px solid var(--border);border-radius:9px;padding:10px;cursor:pointer;">Create Account</button>
+                    </div>
+                </div>
+            </div>
 
-            &lt;div class=&quot;discord-rail&quot; id=&quot;discord-servers&quot;&gt;&lt;/div&gt;
-            &lt;div class=&quot;discord-sidebar&quot;&gt;
-                &lt;div class=&quot;discord-srv-header&quot; id=&quot;discord-srv-name&quot;&gt;Moss Official&lt;/div&gt;
-                &lt;div id=&quot;discord-channels&quot;&gt;&lt;/div&gt;
-                &lt;div class=&quot;discord-vc-bar&quot; id=&quot;discord-vc-bar&quot;&gt;
-                    &lt;span id=&quot;vc-room-label&quot;&gt;Voice Connected&lt;/span&gt;
-                    &lt;div&gt;
-                        &lt;button class=&quot;win-btn&quot; id=&quot;vc-mute-btn&quot; onclick=&quot;toggleVoiceMute()&quot;&gt;&lt;i class=&quot;fa-solid fa-microphone&quot;&gt;&lt;/i&gt;&lt;/button&gt;
-                        &lt;button class=&quot;win-btn close&quot; onclick=&quot;leaveVoiceCall()&quot;&gt;&lt;i class=&quot;fa-solid fa-phone-slash&quot;&gt;&lt;/i&gt;&lt;/button&gt;
-                    &lt;/div&gt;
-                &lt;/div&gt;
-                &lt;div class=&quot;discord-user-box&quot;&gt;
-                    &lt;div style=&quot;display:flex;justify-content:space-between;align-items:center;&quot;&gt;
-                        &lt;span&gt;Logged in as&lt;/span&gt;
-                        &lt;button class=&quot;win-btn&quot; onclick=&quot;logoutChatUser()&quot; style=&quot;color:#f87171;font-size:11px;padding:0;&quot;&gt;Log Out&lt;/button&gt;
-                    &lt;/div&gt;
-                    &lt;input id=&quot;discord-nickname&quot; readonly&gt;
-                &lt;/div&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;discord-main&quot;&gt;
-                &lt;div class=&quot;discord-header&quot;&gt;
-                    &lt;span id=&quot;discord-ch-title&quot;&gt;&lt;i class=&quot;fa-solid fa-hashtag&quot; style=&quot;color:var(--accent);&quot;&gt;&lt;/i&gt; general&lt;/span&gt;
-                    &lt;span style=&quot;font-size:11px;color:var(--text-muted);&quot;&gt;Servers · Roles · Private DMs · Voice&lt;/span&gt;
-                &lt;/div&gt;
-                &lt;div class=&quot;discord-messages&quot; id=&quot;discord-messages&quot;&gt;&lt;/div&gt;
-                &lt;div class=&quot;discord-input-bar&quot;&gt;
-                    &lt;input id=&quot;discord-input&quot; placeholder=&quot;Send a message...&quot; onkeydown=&quot;if(event.key==='Enter') sendHubMessage()&quot;&gt;
-                    &lt;button type=&quot;button&quot; onclick=&quot;window.toggleGifPicker()&quot; title=&quot;Send a GIF&quot; style=&quot;background:var(--bg-panel);color:var(--accent);border:1px solid var(--border);font-weight:900;font-size:11px;padding:0 12px;&quot;&gt;GIF&lt;/button&gt;
-                    &lt;button onclick=&quot;sendHubMessage()&quot;&gt;&lt;i class=&quot;fa-solid fa-paper-plane&quot;&gt;&lt;/i&gt;&lt;/button&gt;
-                &lt;/div&gt;
-            &lt;/div&gt;
-        &lt;/div&gt;
+            <div class="discord-rail" id="discord-servers"></div>
+            <div class="discord-sidebar">
+                <div class="discord-srv-header" id="discord-srv-name">Moss Official</div>
+                <div id="discord-channels"></div>
+                <div class="discord-vc-bar" id="discord-vc-bar">
+                    <span id="vc-room-label">Voice Connected</span>
+                    <div>
+                        <button class="win-btn" id="vc-mute-btn" onclick="toggleVoiceMute()"><i class="fa-solid fa-microphone"></i></button>
+                        <button class="win-btn close" onclick="leaveVoiceCall()"><i class="fa-solid fa-phone-slash"></i></button>
+                    </div>
+                </div>
+                <div class="discord-user-box">
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <span>Logged in as</span>
+                        <button class="win-btn" onclick="logoutChatUser()" style="color:#f87171;font-size:11px;padding:0;">Log Out</button>
+                    </div>
+                    <input id="discord-nickname" readonly="readonly" />
+                </div>
+            </div>
+            <div class="discord-main">
+                <div class="discord-header">
+                    <span id="discord-ch-title"><i class="fa-solid fa-hashtag" style="color:var(--accent);"></i> general</span>
+                    <span style="font-size:11px;color:var(--text-muted);">Servers · Roles · Private DMs · Voice</span>
+                </div>
+                <div class="discord-messages" id="discord-messages"></div>
+                <div class="discord-input-bar">
+                    <input id="discord-input" placeholder="Send a message..." onkeydown="if(event.key==='Enter') sendHubMessage()" />
+                    <button type="button" onclick="window.toggleGifPicker()" title="Send a GIF" style="background:var(--bg-panel);color:var(--accent);border:1px solid var(--border);font-weight:900;font-size:11px;padding:0 12px;">GIF</button>
+                    <button onclick="sendHubMessage()"><i class="fa-solid fa-paper-plane"></i></button>
+                </div>
+            </div>
+        </div>
 
-        &lt;iframe id=&quot;browser-view&quot; title=&quot;Moss browser content&quot;&gt;&lt;/iframe&gt;
-    &lt;/div&gt;
+        <iframe id="browser-view" title="Moss browser content"></iframe>
+    </div>
 
-    &lt;div class=&quot;status-bar&quot;&gt;
-        &lt;span id=&quot;status-text&quot;&gt;Moss Ready · Scramjet Engine&lt;/span&gt;
-        &lt;span&gt;Christmas Edition&lt;/span&gt;
-    &lt;/div&gt;
-    &lt;script&gt;(function injectFontAwesome() {
-    if (document.getElementById(&quot;moss-fa-css&quot;)) return;
-    const link = document.createElement(&quot;link&quot;);
-    link.id = &quot;moss-fa-css&quot;;
-    link.rel = &quot;stylesheet&quot;;
-    link.href = &quot;https://&quot; + &quot;cdnjs.cloudflare.&quot; + &quot;com/ajax/libs/font-awesome/6.5.1/css/all.min.css&quot;;
+    <div class="status-bar">
+        <span id="status-text">Moss Ready · Scramjet Engine</span>
+        <span>Christmas Edition</span>
+    </div>
+    <script><![CDATA[
+(function injectFontAwesome() {
+    if (document.getElementById("moss-fa-css")) return;
+    const link = document.createElement("link");
+    link.id = "moss-fa-css";
+    link.rel = "stylesheet";
+    link.href = "https://" + "cdnjs.cloudflare." + "com/ajax/libs/font-awesome/6.5.1/css/all.min.css";
     document.head.appendChild(link);
 })();
 
-const HUB_API = (location.hostname === &quot;localhost&quot; || location.hostname === &quot;127.0.0.1&quot; || location.hostname.endsWith(&quot;.onrender.com&quot;))
-    ? &quot;/api/hub&quot;
-    : (&quot;https://mossbrowser.&quot; + &quot;onrender&quot; + &quot;.com/api/hub&quot;);
+const HUB_API = (location.hostname === "localhost" || location.hostname === "127.0.0.1" || location.hostname.endsWith(".onrender.com"))
+    ? "/api/hub"
+    : ("https://mossbrowser." + "onrender" + ".com/api/hub");
 
 let hubState = { servers: new Array(), messages: new Array(), voicePeers: {}, globalBans: new Array() };
-let currentServerId = &quot;moss-official&quot;;
-let currentChannelId = &quot;general&quot;;
+let currentServerId = "moss-official";
+let currentChannelId = "general";
 let hubPollTimer = null;
 
 function getChatUser() {
-    return localStorage.getItem(&quot;moss_chat_user&quot;) || &quot;&quot;;
+    return localStorage.getItem("moss_chat_user") || "";
 }
 
 function logoutChatUser() {
-    localStorage.removeItem(&quot;moss_chat_user&quot;);
-    if (typeof leaveVoiceCall === &quot;function&quot;) leaveVoiceCall();
+    localStorage.removeItem("moss_chat_user");
+    if (typeof leaveVoiceCall === "function") leaveVoiceCall();
     checkChatAuth();
 }
 
 function checkChatAuth() {
     const user = getChatUser();
-    const gate = document.getElementById(&quot;discord-auth-gate&quot;);
-    const nickEl = document.getElementById(&quot;discord-nickname&quot;);
+    const gate = document.getElementById("discord-auth-gate");
+    const nickEl = document.getElementById("discord-nickname");
     if (!gate) return Boolean(user);
     if (!user) {
-        gate.style.display = &quot;flex&quot;;
+        gate.style.display = "flex";
         return false;
     }
-    gate.style.display = &quot;none&quot;;
+    gate.style.display = "none";
     if (nickEl) nickEl.value = user;
     return true;
 }
 
 async function submitChatAuth(mode) {
-    const uInput = document.getElementById(&quot;auth-username&quot;);
-    const pInput = document.getElementById(&quot;auth-password&quot;);
-    const errEl = document.getElementById(&quot;auth-error&quot;);
-    const username = (uInput?.value || &quot;&quot;).trim();
-    const password = pInput?.value || &quot;&quot;;
-    const ownerCode = (document.getElementById(&quot;auth-owner-code&quot;)?.value || &quot;&quot;).trim();
-    errEl.textContent = &quot;Connecting...&quot;;
+    const uInput = document.getElementById("auth-username");
+    const pInput = document.getElementById("auth-password");
+    const errEl = document.getElementById("auth-error");
+    const username = (uInput?.value || "").trim();
+    const password = pInput?.value || "";
+    const ownerCode = (document.getElementById("auth-owner-code")?.value || "").trim();
+    errEl.textContent = "Connecting...";
     try {
-        const res = await hubPost({ action: &quot;auth&quot;, mode, username, password, ownerCode });
+        const res = await hubPost({ action: "auth", mode, username, password, ownerCode });
         if (!res.ok) {
-            errEl.textContent = res.error || &quot;Login failed.&quot;;
+            errEl.textContent = res.error || "Login failed.";
             return;
         }
-        localStorage.setItem(&quot;moss_chat_user&quot;, res.username);
-        errEl.textContent = &quot;&quot;;
-        if (pInput) pInput.value = &quot;&quot;;
+        localStorage.setItem("moss_chat_user", res.username);
+        errEl.textContent = "";
+        if (pInput) pInput.value = "";
         checkChatAuth();
         refreshHub();
     } catch {
-        errEl.textContent = &quot;Server waking up — try again in 5 seconds.&quot;;
+        errEl.textContent = "Server waking up — try again in 5 seconds.";
     }
 }
 
 function esc(s) {
-    return String(s || &quot;&quot;).replace(/[&amp;&lt;&gt;&quot;']/g, m =&gt; ({ &quot;&amp;&quot;: &quot;&amp;amp;&quot;, &quot;&lt;&quot;: &quot;&amp;lt;&quot;, &quot;&gt;&quot;: &quot;&amp;gt;&quot;, '&quot;': &quot;&amp;quot;&quot;, &quot;'&quot;: &quot;&amp;#39;&quot; }[m]));
+    return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
 }
 
 function canManageServer(srv) {
     const me = getChatUser().toLowerCase();
     if (!srv || !me) return false;
-    if (me === &quot;marshvr&quot;) return true;
-    return String(srv.owner || &quot;&quot;).toLowerCase() === me;
+    if (me === "marshvr") return true;
+    return String(srv.owner || "").toLowerCase() === me;
 }
 
 function amIBannedHere(srv) {
     const me = getChatUser().toLowerCase();
-    if (!me || me === &quot;marshvr&quot;) return false;
-    if ((hubState.globalBans || new Array()).some(b =&gt; b.toLowerCase() === me)) return true;
-    if (srv &amp;&amp; Array.isArray(srv.banned) &amp;&amp; srv.banned.some(b =&gt; b.toLowerCase() === me)) return true;
+    if (!me || me === "marshvr") return false;
+    if ((hubState.globalBans || new Array()).some(b => b.toLowerCase() === me)) return true;
+    if (srv && Array.isArray(srv.banned) && srv.banned.some(b => b.toLowerCase() === me)) return true;
     return false;
 }
 
 async function hubPost(payload) {
     const res = await fetch(`${HUB_API}/action`, {
-        method: &quot;POST&quot;,
-        headers: { &quot;Content-Type&quot;: &quot;application/json&quot; },
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
     });
     return res.json();
@@ -1088,199 +1089,199 @@ async function refreshHub() {
     const user = getChatUser();
     const room = `${currentServerId}:${currentChannelId}`;
     try {
-        const res = await fetch(`${HUB_API}/state?room=${encodeURIComponent(room)}&amp;user=${encodeURIComponent(user)}`);
+        const res = await fetch(`${HUB_API}/state?room=${encodeURIComponent(room)}&user=${encodeURIComponent(user)}`);
         hubState = await res.json();
         renderHubUI();
     } catch (e) { }
 }
 function renderHubUI() {
-    const srvRail = document.getElementById(&quot;discord-servers&quot;);
-    const chList = document.getElementById(&quot;discord-channels&quot;);
-    const msgBox = document.getElementById(&quot;discord-messages&quot;);
-    const msgInput = document.getElementById(&quot;discord-input&quot;);
+    const srvRail = document.getElementById("discord-servers");
+    const chList = document.getElementById("discord-channels");
+    const msgBox = document.getElementById("discord-messages");
+    const msgInput = document.getElementById("discord-input");
     if (!srvRail || !chList || !msgBox) return;
 
-    srvRail.innerHTML = hubState.servers.map(s =&gt; `
-        &lt;div class=&quot;srv-pill ${s.id === currentServerId ? 'active' : ''}&quot; title=&quot;${esc(s.name)}&quot; onclick=&quot;selectServer('${s.id}')&quot;&gt;
+    srvRail.innerHTML = hubState.servers.map(s => `
+        <div class="srv-pill ${s.id === currentServerId ? 'active' : ''}" title="${esc(s.name)}" onclick="selectServer('${s.id}')">
             ${esc(s.icon || '🌿')}
-        &lt;/div&gt;
-    `).join(&quot;&quot;) + `
-        &lt;div class=&quot;srv-pill add&quot; title=&quot;Create Server&quot; onclick=&quot;promptCreateServer()&quot;&gt;&lt;i class=&quot;fa-solid fa-plus&quot;&gt;&lt;/i&gt;&lt;/div&gt;
-        &lt;div class=&quot;srv-pill dm&quot; title=&quot;New Private DM&quot; onclick=&quot;promptNewDM()&quot;&gt;&lt;i class=&quot;fa-solid fa-envelope&quot;&gt;&lt;/i&gt;&lt;/div&gt;
+        </div>
+    `).join("") + `
+        <div class="srv-pill add" title="Create Server" onclick="promptCreateServer()"><i class="fa-solid fa-plus"></i></div>
+        <div class="srv-pill dm" title="New Private DM" onclick="promptNewDM()"><i class="fa-solid fa-envelope"></i></div>
     `;
 
-    const activeSrv = hubState.servers.find(s =&gt; s.id === currentServerId) || hubState.servers[0];
+    const activeSrv = hubState.servers.find(s => s.id === currentServerId) || hubState.servers[0];
     if (!activeSrv) return;
     currentServerId = activeSrv.id;
     const isOwner = canManageServer(activeSrv);
     const bannedHere = amIBannedHere(activeSrv);
 
-    const srvHeader = document.getElementById(&quot;discord-srv-name&quot;);
+    const srvHeader = document.getElementById("discord-srv-name");
     srvHeader.innerHTML = `
-        &lt;div style=&quot;display:flex;align-items:center;justify-content:space-between;gap:6px;&quot;&gt;
-            &lt;span style=&quot;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;&quot;&gt;${esc(activeSrv.name)}&lt;/span&gt;
-            ${isOwner &amp;&amp; !activeSrv.isDm ? `&lt;button class=&quot;win-btn&quot; onclick=&quot;openServerSettings()&quot; title=&quot;Server Settings&quot;&gt;&lt;i class=&quot;fa-solid fa-gear&quot;&gt;&lt;/i&gt;&lt;/button&gt;` : &quot;&quot;}
-        &lt;/div&gt;
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(activeSrv.name)}</span>
+            ${isOwner && !activeSrv.isDm ? `<button class="win-btn" onclick="openServerSettings()" title="Server Settings"><i class="fa-solid fa-gear"></i></button>` : ""}
+        </div>
     `;
 
-    chList.innerHTML = activeSrv.channels.map(c =&gt; `
-        &lt;div class=&quot;ch-item ${c.id === currentChannelId ? 'active' : ''}&quot; onclick=&quot;selectChannel('${c.id}', '${c.type}')&quot; style=&quot;justify-content:space-between;&quot;&gt;
-            &lt;span style=&quot;display:flex;align-items:center;gap:8px;overflow:hidden;&quot;&gt;
-                &lt;i class=&quot;fa-solid ${c.locked ? 'fa-lock' : (c.type === 'voice' ? 'fa-volume-high' : 'fa-hashtag')}&quot; style=&quot;${c.locked ? 'color:#f87171;' : ''}&quot;&gt;&lt;/i&gt;
-                &lt;span style=&quot;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;&quot;&gt;${esc(c.name)}&lt;/span&gt;
-            &lt;/span&gt;
-            ${isOwner ? `&lt;i class=&quot;fa-solid ${c.locked ? 'fa-unlock' : 'fa-lock'}&quot; onclick=&quot;event.stopPropagation(); toggleChannelLock('${c.id}')&quot; title=&quot;${c.locked ? 'Unlock Channel' : 'Lock Channel'}&quot; style=&quot;font-size:11px;opacity:0.75;&quot;&gt;&lt;/i&gt;` : &quot;&quot;}
-        &lt;/div&gt;
-    `).join(&quot;&quot;) + (isOwner &amp;&amp; !activeSrv.isDm ? `
-        &lt;div class=&quot;ch-actions&quot;&gt;
-            &lt;button onclick=&quot;promptAddChannel('text')&quot;&gt;&lt;i class=&quot;fa-solid fa-plus&quot;&gt;&lt;/i&gt; Text&lt;/button&gt;
-            &lt;button onclick=&quot;promptAddChannel('voice')&quot;&gt;&lt;i class=&quot;fa-solid fa-plus&quot;&gt;&lt;/i&gt; Voice&lt;/button&gt;
-            &lt;button onclick=&quot;promptAssignRole()&quot;&gt;&lt;i class=&quot;fa-solid fa-shield-halved&quot;&gt;&lt;/i&gt; Roles&lt;/button&gt;
-            &lt;button onclick=&quot;promptManageBans()&quot; style=&quot;color:#f87171;&quot;&gt;&lt;i class=&quot;fa-solid fa-hammer&quot;&gt;&lt;/i&gt; Bans&lt;/button&gt;
-        &lt;/div&gt;
-    ` : &quot;&quot;);
+    chList.innerHTML = activeSrv.channels.map(c => `
+        <div class="ch-item ${c.id === currentChannelId ? 'active' : ''}" onclick="selectChannel('${c.id}', '${c.type}')" style="justify-content:space-between;">
+            <span style="display:flex;align-items:center;gap:8px;overflow:hidden;">
+                <i class="fa-solid ${c.locked ? 'fa-lock' : (c.type === 'voice' ? 'fa-volume-high' : 'fa-hashtag')}" style="${c.locked ? 'color:#f87171;' : ''}"></i>
+                <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(c.name)}</span>
+            </span>
+            ${isOwner ? `<i class="fa-solid ${c.locked ? 'fa-unlock' : 'fa-lock'}" onclick="event.stopPropagation(); toggleChannelLock('${c.id}')" title="${c.locked ? 'Unlock Channel' : 'Lock Channel'}" style="font-size:11px;opacity:0.75;"></i>` : ""}
+        </div>
+    `).join("") + (isOwner && !activeSrv.isDm ? `
+        <div class="ch-actions">
+            <button onclick="promptAddChannel('text')"><i class="fa-solid fa-plus"></i> Text</button>
+            <button onclick="promptAddChannel('voice')"><i class="fa-solid fa-plus"></i> Voice</button>
+            <button onclick="promptAssignRole()"><i class="fa-solid fa-shield-halved"></i> Roles</button>
+            <button onclick="promptManageBans()" style="color:#f87171;"><i class="fa-solid fa-hammer"></i> Bans</button>
+        </div>
+    ` : "");
 
-    const activeCh = activeSrv.channels.find(c =&gt; c.id === currentChannelId) || activeSrv.channels[0];
+    const activeCh = activeSrv.channels.find(c => c.id === currentChannelId) || activeSrv.channels[0];
     if (activeCh) {
         currentChannelId = activeCh.id;
-        document.getElementById(&quot;discord-ch-title&quot;).innerHTML = `
-            &lt;i class=&quot;fa-solid ${activeCh.locked ? 'fa-lock' : (activeCh.type === 'voice' ? 'fa-volume-high' : 'fa-hashtag')}&quot; style=&quot;color:${activeCh.locked ? '#f87171' : 'var(--accent)'};&quot;&gt;&lt;/i&gt;
-            ${esc(activeCh.name)} ${activeCh.locked ? '&lt;span style=&quot;font-size:11px;color:#f87171;margin-left:6px;&quot;&gt;(Locked)&lt;/span&gt;' : ''}
+        document.getElementById("discord-ch-title").innerHTML = `
+            <i class="fa-solid ${activeCh.locked ? 'fa-lock' : (activeCh.type === 'voice' ? 'fa-volume-high' : 'fa-hashtag')}" style="color:${activeCh.locked ? '#f87171' : 'var(--accent)'};"></i>
+            ${esc(activeCh.name)} ${activeCh.locked ? '<span style="font-size:11px;color:#f87171;margin-left:6px;">(Locked)</span>' : ''}
         `;
         if (msgInput) {
-            const blocked = bannedHere || (activeCh.locked &amp;&amp; !isOwner);
+            const blocked = bannedHere || (activeCh.locked && !isOwner);
             msgInput.disabled = blocked;
             msgInput.placeholder = bannedHere
-                ? &quot;You are banned from this server.&quot;
-                : (blocked ? &quot;This channel is locked by the Owner.&quot; : `Message #${activeCh.name}...`);
+                ? "You are banned from this server."
+                : (blocked ? "This channel is locked by the Owner." : `Message #${activeCh.name}...`);
         }
     }
 
     const allMsgs = hubState.messages || new Array();
-    const orderedMsgs = [...allMsgs.filter(m =&gt; m.pinned), ...allMsgs.filter(m =&gt; !m.pinned)];
-    const atBottom = msgBox.scrollHeight - msgBox.scrollTop - msgBox.clientHeight &lt; 70;
-    msgBox.innerHTML = orderedMsgs.map(m =&gt; {
-        const rColor = (m.role &amp;&amp; m.role.color) || &quot;#94a3b8&quot;;
-        const rName = (m.role &amp;&amp; m.role.name) || &quot;Member&quot;;
-        const canBanTarget = isOwner &amp;&amp; m.user &amp;&amp; m.user.toLowerCase() !== &quot;marshvr&quot; &amp;&amp; m.user !== &quot;MossBot&quot; &amp;&amp; m.user !== getChatUser();
-        const canDeleteMsg = isOwner || (m.user &amp;&amp; m.user.toLowerCase() === getChatUser().toLowerCase());
-        const gifTag = /^\[MOSSGIF:([a-z0-9_-]+)\]$/i.exec((m.text || &quot;&quot;).trim());
-        const urlGif = /^\[GIF\]\((https?:\/\/[^\s)]+)\)$/i.exec((m.text || &quot;&quot;).trim());
-        const foundPreset = gifTag ? MOSS_GIFS.find(g =&gt; g.id === gifTag[1]) : null;
-        const gifSrc = foundPreset ? foundPreset.url : (urlGif ? urlGif[1] : &quot;&quot;);
+    const orderedMsgs = [...allMsgs.filter(m => m.pinned), ...allMsgs.filter(m => !m.pinned)];
+    const atBottom = msgBox.scrollHeight - msgBox.scrollTop - msgBox.clientHeight < 70;
+    msgBox.innerHTML = orderedMsgs.map(m => {
+        const rColor = (m.role && m.role.color) || "#94a3b8";
+        const rName = (m.role && m.role.name) || "Member";
+        const canBanTarget = isOwner && m.user && m.user.toLowerCase() !== "marshvr" && m.user !== "MossBot" && m.user !== getChatUser();
+        const canDeleteMsg = isOwner || (m.user && m.user.toLowerCase() === getChatUser().toLowerCase());
+        const gifTag = /^\[MOSSGIF:([a-z0-9_-]+)\]$/i.exec((m.text || "").trim());
+        const urlGif = /^\[GIF\]\((https?:\/\/[^\s)]+)\)$/i.exec((m.text || "").trim());
+        const foundPreset = gifTag ? MOSS_GIFS.find(g => g.id === gifTag[1]) : null;
+        const gifSrc = foundPreset ? foundPreset.url : (urlGif ? urlGif[1] : "");
         const renderedBody = gifSrc
-            ? `&lt;img src=&quot;${esc(gifSrc)}&quot; alt=&quot;GIF&quot; style=&quot;max-width:220px;max-height:140px;border-radius:12px;margin-top:4px;border:1px solid var(--border);display:block;&quot;&gt;`
+            ? `<img src="${esc(gifSrc)}" alt="GIF" style="max-width:220px;max-height:140px;border-radius:12px;margin-top:4px;border:1px solid var(--border);display:block;">`
             : esc(m.text);
 
         return `
-            &lt;div class=&quot;d-msg&quot; style=&quot;${m.pinned ? 'background:rgba(251,191,36,0.08);border-left:3px solid #fbbf24;padding:8px 10px;border-radius:8px;' : ''}&quot;&gt;
-                &lt;div class=&quot;d-avatar&quot; style=&quot;background:${esc(rColor)};&quot; onclick=&quot;startDmWith('${esc(m.user)}')&quot; title=&quot;Click to DM ${esc(m.user)}&quot;&gt;
+            <div class="d-msg" style="${m.pinned ? 'background:rgba(251,191,36,0.08);border-left:3px solid #fbbf24;padding:8px 10px;border-radius:8px;' : ''}">
+                <div class="d-avatar" style="background:${esc(rColor)};" onclick="startDmWith('${esc(m.user)}')" title="Click to DM ${esc(m.user)}">
                     ${esc((m.user || 'U')[0].toUpperCase())}
-                &lt;/div&gt;
-                &lt;div class=&quot;d-body&quot; style=&quot;flex:1;&quot;&gt;
-                    &lt;div class=&quot;d-meta&quot; style=&quot;justify-content:space-between;&quot;&gt;
-                        &lt;span style=&quot;display:flex;align-items:center;gap:6px;&quot;&gt;
-                            &lt;span class=&quot;d-user&quot; style=&quot;color:${esc(rColor)};&quot; onclick=&quot;startDmWith('${esc(m.user)}')&quot;&gt;${esc(m.user)}&lt;/span&gt;
-                            &lt;span class=&quot;d-role&quot; style=&quot;border-color:${esc(rColor)};color:${esc(rColor)};&quot;&gt;${esc(rName)}&lt;/span&gt;
-                            &lt;span class=&quot;d-time&quot;&gt;${esc(m.time)}&lt;/span&gt;
-                            ${m.pinned ? '&lt;span style=&quot;font-size:10px;color:#fbbf24;font-weight:800;&quot;&gt;&lt;i class=&quot;fa-solid fa-thumbtack&quot;&gt;&lt;/i&gt; Pinned&lt;/span&gt;' : ''}
-                        &lt;/span&gt;
-                        &lt;span style=&quot;display:flex;align-items:center;gap:4px;&quot;&gt;
-                            ${isOwner ? `&lt;button class=&quot;win-btn&quot; onclick=&quot;togglePinMessage('${m.id}')&quot; title=&quot;${m.pinned ? 'Unpin Message' : 'Pin Message'}&quot; style=&quot;color:${m.pinned ? '#fbbf24' : 'var(--text-muted)'};font-size:11px;&quot;&gt;&lt;i class=&quot;fa-solid fa-thumbtack&quot;&gt;&lt;/i&gt;&lt;/button&gt;` : ''}
-                            ${canDeleteMsg ? `&lt;button class=&quot;win-btn&quot; onclick=&quot;deleteChatMessage('${m.id}')&quot; title=&quot;Delete Message&quot; style=&quot;color:#f87171;font-size:11px;&quot;&gt;&lt;i class=&quot;fa-solid fa-trash&quot;&gt;&lt;/i&gt;&lt;/button&gt;` : ''}
-                            ${canBanTarget ? `&lt;button class=&quot;win-btn&quot; onclick=&quot;banUser('${esc(m.user)}')&quot; title=&quot;Ban ${esc(m.user)}&quot; style=&quot;color:#f87171;font-size:11px;&quot;&gt;&lt;i class=&quot;fa-solid fa-hammer&quot;&gt;&lt;/i&gt;&lt;/button&gt;` : ''}
-                        &lt;/span&gt;
-                    &lt;/div&gt;
-                    &lt;div class=&quot;d-text&quot;&gt;${renderedBody}&lt;/div&gt;
-                &lt;/div&gt;
-            &lt;/div&gt;
+                </div>
+                <div class="d-body" style="flex:1;">
+                    <div class="d-meta" style="justify-content:space-between;">
+                        <span style="display:flex;align-items:center;gap:6px;">
+                            <span class="d-user" style="color:${esc(rColor)};" onclick="startDmWith('${esc(m.user)}')">${esc(m.user)}</span>
+                            <span class="d-role" style="border-color:${esc(rColor)};color:${esc(rColor)};">${esc(rName)}</span>
+                            <span class="d-time">${esc(m.time)}</span>
+                            ${m.pinned ? '<span style="font-size:10px;color:#fbbf24;font-weight:800;"><i class="fa-solid fa-thumbtack"></i> Pinned</span>' : ''}
+                        </span>
+                        <span style="display:flex;align-items:center;gap:4px;">
+                            ${isOwner ? `<button class="win-btn" onclick="togglePinMessage('${m.id}')" title="${m.pinned ? 'Unpin Message' : 'Pin Message'}" style="color:${m.pinned ? '#fbbf24' : 'var(--text-muted)'};font-size:11px;"><i class="fa-solid fa-thumbtack"></i></button>` : ''}
+                            ${canDeleteMsg ? `<button class="win-btn" onclick="deleteChatMessage('${m.id}')" title="Delete Message" style="color:#f87171;font-size:11px;"><i class="fa-solid fa-trash"></i></button>` : ''}
+                            ${canBanTarget ? `<button class="win-btn" onclick="banUser('${esc(m.user)}')" title="Ban ${esc(m.user)}" style="color:#f87171;font-size:11px;"><i class="fa-solid fa-hammer"></i></button>` : ''}
+                        </span>
+                    </div>
+                    <div class="d-text">${renderedBody}</div>
+                </div>
+            </div>
         `;
-    }).join(&quot;&quot;);
+    }).join("");
     if (atBottom) msgBox.scrollTop = msgBox.scrollHeight;
 
-    const vcBar = document.getElementById(&quot;discord-vc-bar&quot;);
+    const vcBar = document.getElementById("discord-vc-bar");
     if (activeVoiceRoom) {
-        vcBar.style.display = &quot;flex&quot;;
-        document.getElementById(&quot;vc-room-label&quot;).textContent = &quot;Connected: &quot; + activeVoiceRoom.split(&quot;:&quot;)[1];
+        vcBar.style.display = "flex";
+        document.getElementById("vc-room-label").textContent = "Connected: " + activeVoiceRoom.split(":")[1];
     } else {
-        vcBar.style.display = &quot;none&quot;;
+        vcBar.style.display = "none";
     }
 }
 function selectServer(id) {
     currentServerId = id;
-    const srv = hubState.servers.find(s =&gt; s.id === id);
-    if (srv &amp;&amp; srv.channels.length) currentChannelId = srv.channels[0].id;
+    const srv = hubState.servers.find(s => s.id === id);
+    if (srv && srv.channels.length) currentChannelId = srv.channels[0].id;
     refreshHub();
 }
 
 function selectChannel(id, type) {
     currentChannelId = id;
-    if (type === &quot;voice&quot;) joinVoiceCall(`${currentServerId}:${id}`);
+    if (type === "voice") joinVoiceCall(`${currentServerId}:${id}`);
     refreshHub();
 }
 
 async function sendHubMessage() {
     if (!checkChatAuth()) return;
-    const input = document.getElementById(&quot;discord-input&quot;);
+    const input = document.getElementById("discord-input");
     const text = input.value.trim();
     if (!text) return;
-    input.value = &quot;&quot;;
+    input.value = "";
     const res = await hubPost({
-        action: &quot;send_msg&quot;,
+        action: "send_msg",
         room: `${currentServerId}:${currentChannelId}`,
         user: getChatUser(),
         text
     });
-    if (res &amp;&amp; res.error) alert(res.error);
+    if (res && res.error) alert(res.error);
     refreshHub();
 }
 
 async function deleteChatMessage(msgId) {
     const res = await hubPost({
-        action: &quot;delete_msg&quot;,
+        action: "delete_msg",
         room: `${currentServerId}:${currentChannelId}`,
         msgId,
         user: getChatUser()
     });
-    if (res &amp;&amp; res.error) alert(res.error);
+    if (res && res.error) alert(res.error);
     refreshHub();
 }
 
 function makeAnimGif(emoji, label, bg1, bg2) {
-    const svgNs = [&quot;http:&quot;, &quot;&quot;, &quot;www.w3.org&quot;, &quot;2000&quot;, &quot;svg&quot;].join(&quot;/&quot;);
-    const svg = `&lt;svg xmlns=&quot;${svgNs}&quot; width=&quot;220&quot; height=&quot;140&quot; viewBox=&quot;0 0 220 140&quot;&gt;&lt;defs&gt;&lt;linearGradient id=&quot;g&quot; x1=&quot;0&quot; y1=&quot;0&quot; x2=&quot;1&quot; y2=&quot;1&quot;&gt;&lt;stop offset=&quot;0%&quot; stop-color=&quot;${bg1}&quot;/&gt;&lt;stop offset=&quot;100%&quot; stop-color=&quot;${bg2}&quot;/&gt;&lt;/linearGradient&gt;&lt;/defs&gt;&lt;rect width=&quot;220&quot; height=&quot;140&quot; rx=&quot;14&quot; fill=&quot;url(#g)&quot;/&gt;&lt;text x=&quot;110&quot; y=&quot;68&quot; font-size=&quot;46&quot; text-anchor=&quot;middle&quot; dominant-baseline=&quot;middle&quot;&gt;${emoji}&lt;animateTransform attributeName=&quot;transform&quot; type=&quot;scale&quot; values=&quot;1;1.2;1&quot; dur=&quot;0.9s&quot; repeatCount=&quot;indefinite&quot; additive=&quot;sum&quot;/&gt;&lt;/text&gt;&lt;rect x=&quot;20&quot; y=&quot;102&quot; width=&quot;180&quot; height=&quot;24&quot; rx=&quot;8&quot; fill=&quot;rgba(0,0,0,0.55)&quot;/&gt;&lt;text x=&quot;110&quot; y=&quot;118&quot; font-family=&quot;Arial,sans-serif&quot; font-weight=&quot;900&quot; font-size=&quot;13&quot; fill=&quot;#ffffff&quot; text-anchor=&quot;middle&quot;&gt;${label}&lt;/text&gt;&lt;/svg&gt;`;
-    return &quot;data:image/svg+xml;charset=utf-8,&quot; + encodeURIComponent(svg);
+    const svgNs = ["http:", "", "www.w3.org", "2000", "svg"].join("/");
+    const svg = `<svg xmlns="${svgNs}" width="220" height="140" viewBox="0 0 220 140"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></linearGradient></defs><rect width="220" height="140" rx="14" fill="url(#g)"/><text x="110" y="68" font-size="46" text-anchor="middle" dominant-baseline="middle">${emoji}<animateTransform attributeName="transform" type="scale" values="1;1.2;1" dur="0.9s" repeatCount="indefinite" additive="sum"/></text><rect x="20" y="102" width="180" height="24" rx="8" fill="rgba(0,0,0,0.55)"/><text x="110" y="118" font-family="Arial,sans-serif" font-weight="900" font-size="13" fill="#ffffff" text-anchor="middle">${label}</text></svg>`;
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
 }
 
 const MOSS_GIFS = [
-    { id: &quot;win&quot;, label: &quot;GG / WIN!&quot;, url: makeAnimGif(&quot;🏆&quot;, &quot;GG / EASY WIN!&quot;, &quot;#16a34a&quot;, &quot;#064e3b&quot;) },
-    { id: &quot;fire&quot;, label: &quot;HYPE FIRE&quot;, url: makeAnimGif(&quot;🔥&quot;, &quot;LETS GOOOO!&quot;, &quot;#ea580c&quot;, &quot;#7f1d1d&quot;) },
-    { id: &quot;mind&quot;, label: &quot;MIND BLOWN&quot;, url: makeAnimGif(&quot;🤯&quot;, &quot;MIND BLOWN&quot;, &quot;#7c3aed&quot;, &quot;#312e81&quot;) },
-    { id: &quot;cat&quot;, label: &quot;CAT JAM&quot;, url: makeAnimGif(&quot;🐱&quot;, &quot;VIBING...&quot;, &quot;#0284c7&quot;, &quot;#1e3a8a&quot;) },
-    { id: &quot;bigw&quot;, label: &quot;BIG W&quot;, url: makeAnimGif(&quot;👑&quot;, &quot;MASSIVE W&quot;, &quot;#d97706&quot;, &quot;#78350f&quot;) },
-    { id: &quot;rip&quot;, label: &quot;BRUH / RIP&quot;, url: makeAnimGif(&quot;💀&quot;, &quot;BRUH MOMENT&quot;, &quot;#475569&quot;, &quot;#0f172a&quot;) }
+    { id: "win", label: "GG / WIN!", url: makeAnimGif("🏆", "GG / EASY WIN!", "#16a34a", "#064e3b") },
+    { id: "fire", label: "HYPE FIRE", url: makeAnimGif("🔥", "LETS GOOOO!", "#ea580c", "#7f1d1d") },
+    { id: "mind", label: "MIND BLOWN", url: makeAnimGif("🤯", "MIND BLOWN", "#7c3aed", "#312e81") },
+    { id: "cat", label: "CAT JAM", url: makeAnimGif("🐱", "VIBING...", "#0284c7", "#1e3a8a") },
+    { id: "bigw", label: "BIG W", url: makeAnimGif("👑", "MASSIVE W", "#d97706", "#78350f") },
+    { id: "rip", label: "BRUH / RIP", url: makeAnimGif("💀", "BRUH MOMENT", "#475569", "#0f172a") }
 ];
 
 async function sendGifId(idOrUrl) {
     if (!checkChatAuth() || !idOrUrl) return;
-    document.getElementById(&quot;gif-picker-pop&quot;)?.remove();
-    const payloadText = idOrUrl.startsWith(&quot;http&quot;) ? `[GIF](${idOrUrl})` : `[MOSSGIF:${idOrUrl}]`;
+    document.getElementById("gif-picker-pop")?.remove();
+    const payloadText = idOrUrl.startsWith("http") ? `[GIF](${idOrUrl})` : `[MOSSGIF:${idOrUrl}]`;
     const res = await hubPost({
-        action: &quot;send_msg&quot;,
+        action: "send_msg",
         room: `${currentServerId}:${currentChannelId}`,
         user: getChatUser(),
         text: payloadText
     });
-    if (res &amp;&amp; res.error) alert(res.error);
+    if (res && res.error) alert(res.error);
     refreshHub();
 }
 
 async function promptCreateServer() {
-    const name = prompt(&quot;Enter new server name:&quot;);
+    const name = prompt("Enter new server name:");
     if (!name) return;
-    const icon = prompt(&quot;Pick a server emoji icon (e.g. 🎮, 🔥, 🌿):&quot;, &quot;🎮&quot;) || &quot;🎮&quot;;
-    const res = await hubPost({ action: &quot;create_server&quot;, name, icon, user: getChatUser() });
-    if (res.ok &amp;&amp; res.server) {
+    const icon = prompt("Pick a server emoji icon (e.g. 🎮, 🔥, 🌿):", "🎮") || "🎮";
+    const res = await hubPost({ action: "create_server", name, icon, user: getChatUser() });
+    if (res.ok && res.server) {
         currentServerId = res.server.id;
         currentChannelId = res.server.channels[0].id;
         refreshHub();
@@ -1288,18 +1289,18 @@ async function promptCreateServer() {
 }
 
 async function openServerSettings() {
-    const activeSrv = hubState.servers.find(s =&gt; s.id === currentServerId);
+    const activeSrv = hubState.servers.find(s => s.id === currentServerId);
     if (!activeSrv || !canManageServer(activeSrv)) return;
-    if (activeSrv.id === &quot;moss-official&quot;) {
-        alert(&quot;Moss Official is the main community server and cannot be deleted. Use the lock icons, Roles, or Bans buttons to manage it!&quot;);
+    if (activeSrv.id === "moss-official") {
+        alert("Moss Official is the main community server and cannot be deleted. Use the lock icons, Roles, or Bans buttons to manage it!");
         return;
     }
-    const choice = prompt(`Server Settings for &quot;${activeSrv.name}&quot;:\nType DELETE to permanently delete this server.`);
-    if (choice &amp;&amp; choice.trim().toUpperCase() === &quot;DELETE&quot;) {
-        const res = await hubPost({ action: &quot;delete_server&quot;, serverId: activeSrv.id, user: getChatUser() });
+    const choice = prompt(`Server Settings for "${activeSrv.name}":\nType DELETE to permanently delete this server.`);
+    if (choice && choice.trim().toUpperCase() === "DELETE") {
+        const res = await hubPost({ action: "delete_server", serverId: activeSrv.id, user: getChatUser() });
         if (res.ok) {
-            currentServerId = &quot;moss-official&quot;;
-            currentChannelId = &quot;general&quot;;
+            currentServerId = "moss-official";
+            currentChannelId = "general";
             refreshHub();
         } else if (res.error) {
             alert(res.error);
@@ -1309,56 +1310,56 @@ async function openServerSettings() {
 
 async function banUser(targetUser) {
     if (!targetUser) return;
-    const isMarshvr = getChatUser().toLowerCase() === &quot;marshvr&quot;;
-    const global = isMarshvr &amp;&amp; confirm(`Ban &quot;${targetUser}&quot; GLOBALLY from all of Moss Chat?\n\nOK = Global Ban\nCancel = Ban only from this server`);
-    if (!global &amp;&amp; !confirm(`Ban &quot;${targetUser}&quot; from this server?`)) return;
-    const res = await hubPost({ action: &quot;ban_user&quot;, serverId: currentServerId, targetUser, global, user: getChatUser() });
+    const isMarshvr = getChatUser().toLowerCase() === "marshvr";
+    const global = isMarshvr && confirm(`Ban "${targetUser}" GLOBALLY from all of Moss Chat?\n\nOK = Global Ban\nCancel = Ban only from this server`);
+    if (!global && !confirm(`Ban "${targetUser}" from this server?`)) return;
+    const res = await hubPost({ action: "ban_user", serverId: currentServerId, targetUser, global, user: getChatUser() });
     if (res.error) alert(res.error);
     refreshHub();
 }
 
 async function promptManageBans() {
-    const activeSrv = hubState.servers.find(s =&gt; s.id === currentServerId);
-    const srvBans = (activeSrv &amp;&amp; activeSrv.banned) || new Array();
+    const activeSrv = hubState.servers.find(s => s.id === currentServerId);
+    const srvBans = (activeSrv && activeSrv.banned) || new Array();
     const gBans = hubState.globalBans || new Array();
-    const listText = `Server Bans: ${srvBans.length ? srvBans.join(&quot;, &quot;) : &quot;None&quot;}\nGlobal Bans: ${gBans.length ? gBans.join(&quot;, &quot;) : &quot;None&quot;}`;
+    const listText = `Server Bans: ${srvBans.length ? srvBans.join(", ") : "None"}\nGlobal Bans: ${gBans.length ? gBans.join(", ") : "None"}`;
     const mode = prompt(`${listText}\n\nType BAN to ban a user, or UNBAN to unban a user:`);
     if (!mode) return;
     const cleanMode = mode.trim().toUpperCase();
-    if (cleanMode === &quot;BAN&quot;) {
-        const target = prompt(&quot;Enter the exact username to ban:&quot;);
+    if (cleanMode === "BAN") {
+        const target = prompt("Enter the exact username to ban:");
         if (target) await banUser(target.trim());
-    } else if (cleanMode === &quot;UNBAN&quot;) {
+    } else if (cleanMode === "UNBAN") {
         const target = prompt(`${listText}\n\nEnter the exact username to unban:`);
         if (!target) return;
-        const res = await hubPost({ action: &quot;unban_user&quot;, serverId: currentServerId, targetUser: target.trim(), user: getChatUser() });
+        const res = await hubPost({ action: "unban_user", serverId: currentServerId, targetUser: target.trim(), user: getChatUser() });
         if (res.error) alert(res.error);
         refreshHub();
     }
 }
 
 async function toggleChannelLock(channelId) {
-    const res = await hubPost({ action: &quot;toggle_lock&quot;, serverId: currentServerId, channelId, user: getChatUser() });
+    const res = await hubPost({ action: "toggle_lock", serverId: currentServerId, channelId, user: getChatUser() });
     if (res.error) alert(res.error);
     refreshHub();
 }
 
 async function togglePinMessage(msgId) {
     const res = await hubPost({
-        action: &quot;toggle_pin&quot;,
+        action: "toggle_pin",
         room: `${currentServerId}:${currentChannelId}`,
         msgId,
         user: getChatUser()
     });
-    if (res &amp;&amp; res.error) alert(res.error);
+    if (res && res.error) alert(res.error);
     refreshHub();
 }
 
 async function promptAddChannel(type) {
     const name = prompt(`New ${type} channel name:`);
     if (!name) return;
-    const res = await hubPost({ action: &quot;create_channel&quot;, serverId: currentServerId, name, type, user: getChatUser() });
-    if (res.ok &amp;&amp; res.channel) {
+    const res = await hubPost({ action: "create_channel", serverId: currentServerId, name, type, user: getChatUser() });
+    if (res.ok && res.channel) {
         currentChannelId = res.channel.id;
         refreshHub();
     } else if (res.error) {
@@ -1367,32 +1368,32 @@ async function promptAddChannel(type) {
 }
 
 async function promptAssignRole() {
-    const targetUser = prompt(&quot;Username to give a role to:&quot;);
+    const targetUser = prompt("Username to give a role to:");
     if (!targetUser) return;
-    const roleName = prompt(&quot;Role title (e.g. Admin, Mod, VIP):&quot;, &quot;VIP&quot;);
+    const roleName = prompt("Role title (e.g. Admin, Mod, VIP):", "VIP");
     if (!roleName) return;
-    const roleColor = prompt(&quot;Role hex color (e.g. #ef4444, #38bdf8, #fbbf24):&quot;, &quot;#38bdf8&quot;) || &quot;#38bdf8&quot;;
-    const res = await hubPost({ action: &quot;set_role&quot;, serverId: currentServerId, targetUser, roleName, roleColor, user: getChatUser() });
+    const roleColor = prompt("Role hex color (e.g. #ef4444, #38bdf8, #fbbf24):", "#38bdf8") || "#38bdf8";
+    const res = await hubPost({ action: "set_role", serverId: currentServerId, targetUser, roleName, roleColor, user: getChatUser() });
     if (res.error) alert(res.error);
     refreshHub();
 }
 
 async function promptNewDM() {
-    const targetUser = prompt(&quot;Enter the exact username of the person you want to DM:&quot;);
+    const targetUser = prompt("Enter the exact username of the person you want to DM:");
     if (targetUser) startDmWith(targetUser);
 }
 
 async function startDmWith(targetUser) {
     const me = getChatUser();
-    if (!targetUser || targetUser === me || targetUser === &quot;MossBot&quot;) return;
-    const res = await hubPost({ action: &quot;open_dm&quot;, user: me, targetUser });
-    if (res.ok &amp;&amp; res.dm) {
+    if (!targetUser || targetUser === me || targetUser === "MossBot") return;
+    const res = await hubPost({ action: "open_dm", user: me, targetUser });
+    if (res.ok && res.dm) {
         currentServerId = res.dm.id;
         currentChannelId = res.dm.channels[0].id;
         refreshHub();
     }
 }
-const myPeerId = &quot;peer-&quot; + Math.random().toString(36).slice(2, 10);
+const myPeerId = "peer-" + Math.random().toString(36).slice(2, 10);
 let activeVoiceRoom = null;
 let localStream = null;
 let isMuted = false;
@@ -1406,7 +1407,7 @@ async function joinVoiceCall(room) {
         activeVoiceRoom = room;
         pollVoiceSignaling();
     } catch (e) {
-        alert(&quot;Microphone access denied or unavailable.&quot;);
+        alert("Microphone access denied or unavailable.");
     }
 }
 
@@ -1414,35 +1415,35 @@ async function leaveVoiceCall() {
     if (!activeVoiceRoom) return;
     const oldRoom = activeVoiceRoom;
     activeVoiceRoom = null;
-    Object.values(peerConnections).forEach(pc =&gt; pc.close());
+    Object.values(peerConnections).forEach(pc => pc.close());
     for (const k in peerConnections) delete peerConnections[k];
     if (localStream) {
-        localStream.getTracks().forEach(t =&gt; t.stop());
+        localStream.getTracks().forEach(t => t.stop());
         localStream = null;
     }
-    await hubPost({ action: &quot;voice_leave&quot;, room: oldRoom, peerId: myPeerId });
+    await hubPost({ action: "voice_leave", room: oldRoom, peerId: myPeerId });
     renderHubUI();
 }
 
 function toggleVoiceMute() {
     if (!localStream) return;
     isMuted = !isMuted;
-    localStream.getAudioTracks().forEach(t =&gt; t.enabled = !isMuted);
-    document.getElementById(&quot;vc-mute-btn&quot;).innerHTML = isMuted
-        ? '&lt;i class=&quot;fa-solid fa-microphone-slash&quot; style=&quot;color:#ef4444;&quot;&gt;&lt;/i&gt;'
-        : '&lt;i class=&quot;fa-solid fa-microphone&quot;&gt;&lt;/i&gt;';
+    localStream.getAudioTracks().forEach(t => t.enabled = !isMuted);
+    document.getElementById("vc-mute-btn").innerHTML = isMuted
+        ? '<i class="fa-solid fa-microphone-slash" style="color:#ef4444;"></i>'
+        : '<i class="fa-solid fa-microphone"></i>';
 }
 
 function createPeerConnection(remotePeerId) {
-    const stunHost = [&quot;stun&quot;, &quot;:&quot;, &quot;stun.l.&quot;, &quot;google&quot;, &quot;.com:19302&quot;].join(&quot;&quot;);
+    const stunHost = ["stun", ":", "stun.l.", "google", ".com:19302"].join("");
     const pc = new RTCPeerConnection({ iceServers: [{ urls: stunHost }] });
     peerConnections[remotePeerId] = pc;
-    if (localStream) localStream.getTracks().forEach(track =&gt; pc.addTrack(track, localStream));
+    if (localStream) localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
 
-    pc.onicecandidate = (e) =&gt; {
+    pc.onicecandidate = (e) => {
         if (e.candidate) {
             hubPost({
-                action: &quot;voice_signal&quot;,
+                action: "voice_signal",
                 to: remotePeerId,
                 from: myPeerId,
                 fromUser: getChatUser(),
@@ -1451,13 +1452,13 @@ function createPeerConnection(remotePeerId) {
         }
     };
 
-    pc.ontrack = (e) =&gt; {
-        let audio = document.getElementById(&quot;audio-&quot; + remotePeerId);
+    pc.ontrack = (e) => {
+        let audio = document.getElementById("audio-" + remotePeerId);
         if (!audio) {
-            audio = document.createElement(&quot;audio&quot;);
-            audio.id = &quot;audio-&quot; + remotePeerId;
+            audio = document.createElement("audio");
+            audio.id = "audio-" + remotePeerId;
             audio.autoplay = true;
-            document.body.appendChild(audio);
+            (document.querySelector('.content-area') || document.documentElement).appendChild(audio);
         }
         audio.srcObject = e.streams[0];
     };
@@ -1468,18 +1469,18 @@ async function pollVoiceSignaling() {
     if (!activeVoiceRoom) return;
     try {
         const res = await hubPost({
-            action: &quot;voice_join&quot;,
+            action: "voice_join",
             room: activeVoiceRoom,
             peerId: myPeerId,
             user: getChatUser()
         });
         for (const [pid, info] of Object.entries(res.peers || {})) {
-            if (pid !== myPeerId &amp;&amp; !peerConnections[pid] &amp;&amp; myPeerId &lt; pid) {
+            if (pid !== myPeerId && !peerConnections[pid] && myPeerId < pid) {
                 const pc = createPeerConnection(pid);
                 const offer = await pc.createOffer();
                 await pc.setLocalDescription(offer);
                 await hubPost({
-                    action: &quot;voice_signal&quot;,
+                    action: "voice_signal",
                     to: pid,
                     from: myPeerId,
                     fromUser: getChatUser(),
@@ -1491,11 +1492,11 @@ async function pollVoiceSignaling() {
             let pc = peerConnections[msg.from] || createPeerConnection(msg.from);
             if (msg.signal.sdp) {
                 await pc.setRemoteDescription(new RTCSessionDescription(msg.signal.sdp));
-                if (msg.signal.sdp.type === &quot;offer&quot;) {
+                if (msg.signal.sdp.type === "offer") {
                     const answer = await pc.createAnswer();
                     await pc.setLocalDescription(answer);
                     await hubPost({
-                        action: &quot;voice_signal&quot;,
+                        action: "voice_signal",
                         to: msg.from,
                         from: myPeerId,
                         fromUser: getChatUser(),
@@ -1509,215 +1510,217 @@ async function pollVoiceSignaling() {
     } catch (e) { }
     if (activeVoiceRoom) setTimeout(pollVoiceSignaling, 1500);
 }
-const MOSS_UPDATE_VERSION = &quot;v2.7&quot;;
+const MOSS_UPDATE_VERSION = "v2.7";
 const MOSS_UPDATE_NOTES = [
-    &quot;🛡️ Added 'Prevent Closing Tab' toggle in Moss Settings&quot;,
-    &quot;🎮 Fixed HTML5 Arcade Engine across all sites and .svg links&quot;,
-    &quot;⚙️ Fixed Top-Right Settings Gear, Credits modal &amp; single GIF button&quot;,
-    &quot;🆕 Automatic Update Notes popup whenever a new version is pushed&quot;
+    "🛡️ Added 'Prevent Closing Tab' toggle in Moss Settings",
+    "🎮 Fixed HTML5 Arcade Engine across all sites and .svg links",
+    "⚙️ Fixed Top-Right Settings Gear, Credits modal & single GIF button",
+    "🆕 Automatic Update Notes popup whenever a new version is pushed"
 ];
 
 window.togglePreventClose = function (on) {
-    localStorage.setItem(&quot;moss_prevent_close&quot;, on ? &quot;1&quot; : &quot;0&quot;);
+    localStorage.setItem("moss_prevent_close", on ? "1" : "0");
 };
 
-window.addEventListener(&quot;beforeunload&quot;, function (e) {
-    if (localStorage.getItem(&quot;moss_prevent_close&quot;) === &quot;1&quot;) {
+window.addEventListener("beforeunload", function (e) {
+    if (localStorage.getItem("moss_prevent_close") === "1") {
         e.preventDefault();
-        e.returnValue = &quot;Are you sure you want to leave Moss?&quot;;
+        e.returnValue = "Are you sure you want to leave Moss?";
         return e.returnValue;
     }
 });
 
 window.toggleUpdatePanel = function (forceShow) {
-    let modal = document.getElementById(&quot;moss-update-modal&quot;);
+    let modal = document.getElementById("moss-update-modal");
     if (!modal) {
-        modal = document.createElement(&quot;div&quot;);
-        modal.id = &quot;moss-update-modal&quot;;
-        modal.style.cssText = &quot;position:fixed;inset:0;background:rgba(4,9,6,0.78);backdrop-filter:blur(6px);z-index:2147483647;display:none;align-items:center;justify-content:center;font-family:Inter,sans-serif;&quot;;
+        modal = document.createElement("div");
+        modal.id = "moss-update-modal";
+        modal.style.cssText = "position:fixed;inset:0;background:rgba(4,9,6,0.78);backdrop-filter:blur(6px);z-index:2147483647;display:none;align-items:center;justify-content:center;font-family:Inter,sans-serif;";
         modal.innerHTML = `
-            &lt;div style=&quot;width:380px;max-width:92vw;background:#0f1912;border:2px solid #4ade80;border-radius:18px;padding:22px;color:white;box-shadow:0 20px 50px rgba(0,0,0,0.9);display:flex;flex-direction:column;gap:12px;&quot;&gt;
-                &lt;div style=&quot;display:flex;justify-content:space-between;align-items:center;&quot;&gt;
-                    &lt;span style=&quot;font-size:17px;font-weight:900;color:#4ade80;&quot;&gt;&lt;i class=&quot;fa-solid fa-sparkles&quot;&gt;&lt;/i&gt; Moss Update ${MOSS_UPDATE_VERSION}&lt;/span&gt;
-                    &lt;button class=&quot;win-btn&quot; onclick=&quot;window.toggleUpdatePanel(false)&quot;&gt;&lt;i class=&quot;fa-solid fa-xmark&quot;&gt;&lt;/i&gt;&lt;/button&gt;
-                &lt;/div&gt;
-                &lt;div style=&quot;font-size:12px;color:#8ca193;&quot;&gt;Here is what's new in the latest Moss Browser update:&lt;/div&gt;
-                &lt;ul style=&quot;margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:13px;color:#e2ebe5;line-height:1.4;&quot;&gt;
-                    ${MOSS_UPDATE_NOTES.map(n =&gt; `&lt;li&gt;${n}&lt;/li&gt;`).join(&quot;&quot;)}
-                &lt;/ul&gt;
-                &lt;button onclick=&quot;localStorage.setItem('moss_seen_update','${MOSS_UPDATE_VERSION}'); window.toggleUpdatePanel(false);&quot; style=&quot;margin-top:6px;background:#4ade80;color:#071b0d;font-weight:900;border:none;border-radius:10px;padding:10px;cursor:pointer;font-size:13px;&quot;&gt;
+            <div style="width:380px;max-width:92vw;background:#0f1912;border:2px solid #4ade80;border-radius:18px;padding:22px;color:white;box-shadow:0 20px 50px rgba(0,0,0,0.9);display:flex;flex-direction:column;gap:12px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span style="font-size:17px;font-weight:900;color:#4ade80;"><i class="fa-solid fa-sparkles"></i> Moss Update ${MOSS_UPDATE_VERSION}</span>
+                    <button class="win-btn" onclick="window.toggleUpdatePanel(false)"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div style="font-size:12px;color:#8ca193;">Here is what's new in the latest Moss Browser update:</div>
+                <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:13px;color:#e2ebe5;line-height:1.4;">
+                    ${MOSS_UPDATE_NOTES.map(n => `<li>${n}</li>`).join("")}
+                </ul>
+                <button onclick="localStorage.setItem('moss_seen_update','${MOSS_UPDATE_VERSION}'); window.toggleUpdatePanel(false);" style="margin-top:6px;background:#4ade80;color:#071b0d;font-weight:900;border:none;border-radius:10px;padding:10px;cursor:pointer;font-size:13px;">
                     Got It!
-                &lt;/button&gt;
-            &lt;/div&gt;
+                </button>
+            </div>
         `;
-        document.body.appendChild(modal);
+        (document.querySelector('.content-area') || document.documentElement).appendChild(modal);
     }
-    const show = typeof forceShow === &quot;boolean&quot; ? forceShow : modal.style.display !== &quot;flex&quot;;
-    modal.style.display = show ? &quot;flex&quot; : &quot;none&quot;;
+    const show = typeof forceShow === "boolean" ? forceShow : modal.style.display !== "flex";
+    modal.style.display = show ? "flex" : "none";
 };
 window.toggleSettings = function () {
-    let drawer = document.getElementById(&quot;moss-settings-panel&quot;);
+    let drawer = document.getElementById("moss-settings-panel");
     if (!drawer) {
-        const preventChecked = localStorage.getItem(&quot;moss_prevent_close&quot;) === &quot;1&quot; ? &quot;checked&quot; : &quot;&quot;;
-        drawer = document.createElement(&quot;div&quot;);
-        drawer.id = &quot;moss-settings-panel&quot;;
-        drawer.style.cssText = &quot;position:fixed;top:92px;right:14px;width:300px;background:#0f1912;border:2px solid #4ade80;border-radius:16px;padding:18px;z-index:2147483647;box-shadow:0 16px 40px rgba(0,0,0,0.95);color:white;display:none;flex-direction:column;gap:12px;font-family:Inter,sans-serif;&quot;;
+        const preventChecked = localStorage.getItem("moss_prevent_close") === "1" ? "checked" : "";
+        drawer = document.createElement("div");
+        drawer.id = "moss-settings-panel";
+        drawer.style.cssText = "position:fixed;top:92px;right:14px;width:300px;background:#0f1912;border:2px solid #4ade80;border-radius:16px;padding:18px;z-index:2147483647;box-shadow:0 16px 40px rgba(0,0,0,0.95);color:white;display:none;flex-direction:column;gap:12px;font-family:Inter,sans-serif;";
         drawer.innerHTML = `
-            &lt;div style=&quot;display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:15px;&quot;&gt;
-                &lt;span&gt;&lt;i class=&quot;fa-solid fa-gear&quot; style=&quot;color:#4ade80;&quot;&gt;&lt;/i&gt; Moss Settings&lt;/span&gt;
-                &lt;button class=&quot;win-btn&quot; id=&quot;close-moss-settings&quot;&gt;&lt;i class=&quot;fa-solid fa-xmark&quot;&gt;&lt;/i&gt;&lt;/button&gt;
-            &lt;/div&gt;
-            &lt;div style=&quot;font-size:12px;font-weight:700;color:#8ca193;&quot;&gt;Theme Accent&lt;/div&gt;
-            &lt;div style=&quot;display:flex;gap:8px;&quot;&gt;
-                &lt;button onclick=&quot;document.documentElement.style.setProperty('--accent','#4ade80')&quot; style=&quot;flex:1;height:28px;border-radius:8px;border:none;background:#4ade80;cursor:pointer;&quot;&gt;&lt;/button&gt;
-                &lt;button onclick=&quot;document.documentElement.style.setProperty('--accent','#38bdf8')&quot; style=&quot;flex:1;height:28px;border-radius:8px;border:none;background:#38bdf8;cursor:pointer;&quot;&gt;&lt;/button&gt;
-                &lt;button onclick=&quot;document.documentElement.style.setProperty('--accent','#f87171')&quot; style=&quot;flex:1;height:28px;border-radius:8px;border:none;background:#f87171;cursor:pointer;&quot;&gt;&lt;/button&gt;
-                &lt;button onclick=&quot;document.documentElement.style.setProperty('--accent','#c084fc')&quot; style=&quot;flex:1;height:28px;border-radius:8px;border:none;background:#c084fc;cursor:pointer;&quot;&gt;&lt;/button&gt;
-                &lt;button onclick=&quot;document.documentElement.style.setProperty('--accent','#fbbf24')&quot; style=&quot;flex:1;height:28px;border-radius:8px;border:none;background:#fbbf24;cursor:pointer;&quot;&gt;&lt;/button&gt;
-            &lt;/div&gt;
-            &lt;div style=&quot;display:flex;justify-content:space-between;align-items:center;font-size:13px;&quot;&gt;
-                &lt;span&gt;Winter Snowfall&lt;/span&gt;
-                &lt;input type=&quot;checkbox&quot; checked onchange=&quot;if(typeof toggleSnow==='function') toggleSnow(this.checked)&quot;&gt;
-            &lt;/div&gt;
-            &lt;div style=&quot;display:flex;justify-content:space-between;align-items:center;font-size:13px;&quot;&gt;
-                &lt;span&gt;Logo Santa Hat&lt;/span&gt;
-                &lt;input type=&quot;checkbox&quot; checked onchange=&quot;if(typeof toggleHat==='function') toggleHat(this.checked)&quot;&gt;
-            &lt;/div&gt;
-            &lt;div style=&quot;display:flex;justify-content:space-between;align-items:center;font-size:13px;&quot;&gt;
-                &lt;span&gt;Prevent Closing Tab&lt;/span&gt;
-                &lt;input type=&quot;checkbox&quot; ${preventChecked} onchange=&quot;window.togglePreventClose(this.checked)&quot;&gt;
-            &lt;/div&gt;
-            &lt;div style=&quot;font-size:12px;font-weight:700;color:#8ca193;&quot;&gt;Tab Cloaking&lt;/div&gt;
-            &lt;div style=&quot;display:grid;grid-template-columns:1fr 1fr;gap:6px;&quot;&gt;
-                &lt;button class=&quot;cloak-btn&quot; onclick=&quot;if(typeof applyTabCloak==='function') applyTabCloak('default')&quot;&gt;Default Moss&lt;/button&gt;
-                &lt;button class=&quot;cloak-btn&quot; onclick=&quot;if(typeof applyTabCloak==='function') applyTabCloak('classroom')&quot;&gt;Classroom&lt;/button&gt;
-                &lt;button class=&quot;cloak-btn&quot; onclick=&quot;if(typeof applyTabCloak==='function') applyTabCloak('drive')&quot;&gt;Google Drive&lt;/button&gt;
-                &lt;button class=&quot;cloak-btn&quot; onclick=&quot;if(typeof applyTabCloak==='function') applyTabCloak('wikipedia')&quot;&gt;Wikipedia&lt;/button&gt;
-            &lt;/div&gt;
-            &lt;button onclick=&quot;if(typeof openAboutBlankCloak==='function') openAboutBlankCloak()&quot; style=&quot;background:#4ade80;color:#071b0d;font-weight:800;border:none;border-radius:10px;padding:10px;cursor:pointer;font-size:12px;&quot;&gt;
+            <div style="display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:15px;">
+                <span><i class="fa-solid fa-gear" style="color:#4ade80;"></i> Moss Settings</span>
+                <button class="win-btn" id="close-moss-settings"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div style="font-size:12px;font-weight:700;color:#8ca193;">Theme Accent</div>
+            <div style="display:flex;gap:8px;">
+                <button onclick="document.documentElement.style.setProperty('--accent','#4ade80')" style="flex:1;height:28px;border-radius:8px;border:none;background:#4ade80;cursor:pointer;"></button>
+                <button onclick="document.documentElement.style.setProperty('--accent','#38bdf8')" style="flex:1;height:28px;border-radius:8px;border:none;background:#38bdf8;cursor:pointer;"></button>
+                <button onclick="document.documentElement.style.setProperty('--accent','#f87171')" style="flex:1;height:28px;border-radius:8px;border:none;background:#f87171;cursor:pointer;"></button>
+                <button onclick="document.documentElement.style.setProperty('--accent','#c084fc')" style="flex:1;height:28px;border-radius:8px;border:none;background:#c084fc;cursor:pointer;"></button>
+                <button onclick="document.documentElement.style.setProperty('--accent','#fbbf24')" style="flex:1;height:28px;border-radius:8px;border:none;background:#fbbf24;cursor:pointer;"></button>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;">
+                <span>Winter Snowfall</span>
+                <input type="checkbox" checked="checked" onchange="if(typeof toggleSnow==='function') toggleSnow(this.checked)" />
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;">
+                <span>Logo Santa Hat</span>
+                <input type="checkbox" checked="checked" onchange="if(typeof toggleHat==='function') toggleHat(this.checked)" />
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;">
+                <span>Prevent Closing Tab</span>
+                <input type="checkbox" ${preventChecked} onchange="window.togglePreventClose(this.checked)" />
+            </div>
+            <div style="font-size:12px;font-weight:700;color:#8ca193;">Tab Cloaking</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                <button class="cloak-btn" onclick="if(typeof applyTabCloak==='function') applyTabCloak('default')">Default Moss</button>
+                <button class="cloak-btn" onclick="if(typeof applyTabCloak==='function') applyTabCloak('classroom')">Classroom</button>
+                <button class="cloak-btn" onclick="if(typeof applyTabCloak==='function') applyTabCloak('drive')">Google Drive</button>
+                <button class="cloak-btn" onclick="if(typeof applyTabCloak==='function') applyTabCloak('wikipedia')">Wikipedia</button>
+            </div>
+            <button onclick="if(typeof openAboutBlankCloak==='function') openAboutBlankCloak()" style="background:#4ade80;color:#071b0d;font-weight:800;border:none;border-radius:10px;padding:10px;cursor:pointer;font-size:12px;">
                 Open in about:blank Cloak
-            &lt;/button&gt;
-            &lt;div style=&quot;display:flex;gap:8px;&quot;&gt;
-                &lt;button onclick=&quot;window.toggleSettings(); window.toggleUpdatePanel(true);&quot; style=&quot;flex:1;background:#16241b;color:#4ade80;font-weight:800;border:1px solid #263b2c;border-radius:10px;padding:8px;cursor:pointer;font-size:12px;&quot;&gt;
+            </button>
+            <div style="display:flex;gap:8px;">
+                <button onclick="window.toggleSettings(); window.toggleUpdatePanel(true);" style="flex:1;background:#16241b;color:#4ade80;font-weight:800;border:1px solid #263b2c;border-radius:10px;padding:8px;cursor:pointer;font-size:12px;">
                     Updates (${MOSS_UPDATE_VERSION})
-                &lt;/button&gt;
-                &lt;button onclick=&quot;window.toggleSettings(); window.toggleCreditsPanel(true);&quot; style=&quot;flex:1;background:#16241b;color:#fbbf24;font-weight:800;border:1px solid #263b2c;border-radius:10px;padding:8px;cursor:pointer;font-size:12px;&quot;&gt;
+                </button>
+                <button onclick="window.toggleSettings(); window.toggleCreditsPanel(true);" style="flex:1;background:#16241b;color:#fbbf24;font-weight:800;border:1px solid #263b2c;border-radius:10px;padding:8px;cursor:pointer;font-size:12px;">
                     Credits
-                &lt;/button&gt;
-            &lt;/div&gt;
+                </button>
+            </div>
         `;
-        document.body.appendChild(drawer);
-        document.getElementById(&quot;close-moss-settings&quot;).onclick = window.toggleSettings;
+        (document.querySelector('.content-area') || document.documentElement).appendChild(drawer);
+        document.getElementById("close-moss-settings").onclick = window.toggleSettings;
     }
-    drawer.style.display = drawer.style.display === &quot;flex&quot; ? &quot;none&quot; : &quot;flex&quot;;
+    drawer.style.display = drawer.style.display === "flex" ? "none" : "flex";
 };
 
 window.toggleGifPicker = function () {
-    const existing = document.getElementById(&quot;gif-picker-pop&quot;);
+    const existing = document.getElementById("gif-picker-pop");
     if (existing) { existing.remove(); return; }
-    const pop = document.createElement(&quot;div&quot;);
-    pop.id = &quot;gif-picker-pop&quot;;
-    pop.style.cssText = &quot;position:fixed;bottom:84px;right:24px;width:300px;background:#0f1912;border:2px solid #4ade80;border-radius:14px;padding:12px;z-index:2147483647;box-shadow:0 16px 40px rgba(0,0,0,0.9);display:flex;flex-direction:column;gap:8px;color:white;&quot;;
+    const pop = document.createElement("div");
+    pop.id = "gif-picker-pop";
+    pop.style.cssText = "position:fixed;bottom:84px;right:24px;width:300px;background:#0f1912;border:2px solid #4ade80;border-radius:14px;padding:12px;z-index:2147483647;box-shadow:0 16px 40px rgba(0,0,0,0.9);display:flex;flex-direction:column;gap:8px;color:white;";
     pop.innerHTML = `
-        &lt;div style=&quot;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;&quot;&gt;
-            &lt;span&gt;&lt;i class=&quot;fa-solid fa-film&quot; style=&quot;color:#4ade80;&quot;&gt;&lt;/i&gt; Send a GIF&lt;/span&gt;
-            &lt;button class=&quot;win-btn&quot; onclick=&quot;document.getElementById('gif-picker-pop').remove()&quot;&gt;&lt;i class=&quot;fa-solid fa-xmark&quot;&gt;&lt;/i&gt;&lt;/button&gt;
-        &lt;/div&gt;
-        &lt;div style=&quot;display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:220px;overflow-y:auto;&quot;&gt;
-            ${MOSS_GIFS.map(g =&gt; `
-                &lt;div onclick=&quot;sendGifId('${g.id}')&quot; style=&quot;background:#16241b;border:1px solid #263b2c;border-radius:8px;padding:6px;cursor:pointer;text-align:center;&quot;&gt;
-                    &lt;img src=&quot;${g.url}&quot; alt=&quot;${g.label}&quot; style=&quot;width:100%;height:68px;object-fit:cover;border-radius:6px;display:block;margin-bottom:4px;&quot;&gt;
-                    &lt;span style=&quot;font-size:11px;font-weight:700;color:#cbd5ce;&quot;&gt;${g.label}&lt;/span&gt;
-                &lt;/div&gt;
-            `).join(&quot;&quot;)}
-        &lt;/div&gt;
-        &lt;button class=&quot;cloak-btn&quot; onclick=&quot;const u=prompt('Paste any .gif URL:'); if(u) sendGifId(u.trim());&quot;&gt;Paste Custom GIF URL&lt;/button&gt;
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;">
+            <span><i class="fa-solid fa-film" style="color:#4ade80;"></i> Send a GIF</span>
+            <button class="win-btn" onclick="document.getElementById('gif-picker-pop').remove()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:220px;overflow-y:auto;">
+            ${MOSS_GIFS.map(g => `
+                <div onclick="sendGifId('${g.id}')" style="background:#16241b;border:1px solid #263b2c;border-radius:8px;padding:6px;cursor:pointer;text-align:center;">
+                    <img src="${g.url}" alt="${g.label}" style="width:100%;height:68px;object-fit:cover;border-radius:6px;display:block;margin-bottom:4px;">
+                    <span style="font-size:11px;font-weight:700;color:#cbd5ce;">${g.label}</span>
+                </div>
+            `).join("")}
+        </div>
+        <button class="cloak-btn" onclick="const u=prompt('Paste any .gif URL:'); if(u) sendGifId(u.trim());">Paste Custom GIF URL</button>
     `;
-    document.body.appendChild(pop);
+    (document.querySelector('.content-area') || document.documentElement).appendChild(pop);
 };
 
 window.toggleCreditsPanel = function (forceShow) {
-    let modal = document.getElementById(&quot;moss-credits-modal&quot;);
+    let modal = document.getElementById("moss-credits-modal");
     if (!modal) {
-        modal = document.createElement(&quot;div&quot;);
-        modal.id = &quot;moss-credits-modal&quot;;
-        modal.style.cssText = &quot;position:fixed;inset:0;background:rgba(4,9,6,0.78);backdrop-filter:blur(6px);z-index:2147483647;display:none;align-items:center;justify-content:center;font-family:Inter,sans-serif;&quot;;
+        modal = document.createElement("div");
+        modal.id = "moss-credits-modal";
+        modal.style.cssText = "position:fixed;inset:0;background:rgba(4,9,6,0.78);backdrop-filter:blur(6px);z-index:2147483647;display:none;align-items:center;justify-content:center;font-family:Inter,sans-serif;";
         modal.innerHTML = `
-            &lt;div style=&quot;width:360px;max-width:92vw;background:#0f1912;border:2px solid #4ade80;border-radius:18px;padding:22px;color:white;box-shadow:0 20px 50px rgba(0,0,0,0.9);display:flex;flex-direction:column;gap:12px;text-align:center;&quot;&gt;
-                &lt;div style=&quot;display:flex;justify-content:space-between;align-items:center;&quot;&gt;
-                    &lt;span style=&quot;font-size:17px;font-weight:900;color:#4ade80;&quot;&gt;&lt;i class=&quot;fa-solid fa-leaf&quot;&gt;&lt;/i&gt; Moss Credits&lt;/span&gt;
-                    &lt;button class=&quot;win-btn&quot; onclick=&quot;window.toggleCreditsPanel(false)&quot;&gt;&lt;i class=&quot;fa-solid fa-xmark&quot;&gt;&lt;/i&gt;&lt;/button&gt;
-                &lt;/div&gt;
-                &lt;div style=&quot;background:#16241b;border:1px solid #263b2c;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;&quot;&gt;
-                    &lt;div style=&quot;font-size:11px;color:#8ca193;font-weight:700;text-transform:uppercase;&quot;&gt;Creator &amp;amp; Owner&lt;/div&gt;
-                    &lt;div style=&quot;font-size:16px;font-weight:900;color:#fbbf24;&quot;&gt;👑 Marshvr&lt;/div&gt;
-                &lt;/div&gt;
-                &lt;div style=&quot;background:#16241b;border:1px solid #263b2c;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:#cbd5ce;&quot;&gt;
-                    &lt;div&gt;&lt;strong style=&quot;color:#4ade80;&quot;&gt;Proxy Engine:&lt;/strong&gt; Scramjet + BareMux + Epoxy&lt;/div&gt;
-                    &lt;div&gt;&lt;strong style=&quot;color:#4ade80;&quot;&gt;Chat &amp;amp; Voice:&lt;/strong&gt; Moss Hub + WebRTC&lt;/div&gt;
-                    &lt;div&gt;&lt;strong style=&quot;color:#4ade80;&quot;&gt;Arcade:&lt;/strong&gt; Moss Offline HTML5 Engine&lt;/div&gt;
-                &lt;/div&gt;
-                &lt;button onclick=&quot;window.toggleCreditsPanel(false)&quot; style=&quot;background:#4ade80;color:#071b0d;font-weight:900;border:none;border-radius:10px;padding:10px;cursor:pointer;font-size:13px;&quot;&gt;
+            <div style="width:360px;max-width:92vw;background:#0f1912;border:2px solid #4ade80;border-radius:18px;padding:22px;color:white;box-shadow:0 20px 50px rgba(0,0,0,0.9);display:flex;flex-direction:column;gap:12px;text-align:center;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span style="font-size:17px;font-weight:900;color:#4ade80;"><i class="fa-solid fa-leaf"></i> Moss Credits</span>
+                    <button class="win-btn" onclick="window.toggleCreditsPanel(false)"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div style="background:#16241b;border:1px solid #263b2c;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;">
+                    <div style="font-size:11px;color:#8ca193;font-weight:700;text-transform:uppercase;">Creator &amp; Owner</div>
+                    <div style="font-size:16px;font-weight:900;color:#fbbf24;">👑 Marshvr</div>
+                </div>
+                <div style="background:#16241b;border:1px solid #263b2c;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:#cbd5ce;">
+                    <div><strong style="color:#4ade80;">Proxy Engine:</strong> Scramjet + BareMux + Epoxy</div>
+                    <div><strong style="color:#4ade80;">Chat &amp; Voice:</strong> Moss Hub + WebRTC</div>
+                    <div><strong style="color:#4ade80;">Arcade:</strong> Moss Offline HTML5 Engine</div>
+                </div>
+                <button onclick="window.toggleCreditsPanel(false)" style="background:#4ade80;color:#071b0d;font-weight:900;border:none;border-radius:10px;padding:10px;cursor:pointer;font-size:13px;">
                     Close
-                &lt;/button&gt;
-            &lt;/div&gt;
+                </button>
+            </div>
         `;
-        document.body.appendChild(modal);
+        (document.querySelector('.content-area') || document.documentElement).appendChild(modal);
     }
-    const show = typeof forceShow === &quot;boolean&quot; ? forceShow : modal.style.display !== &quot;flex&quot;;
-    modal.style.display = show ? &quot;flex&quot; : &quot;none&quot;;
+    const show = typeof forceShow === "boolean" ? forceShow : modal.style.display !== "flex";
+    modal.style.display = show ? "flex" : "none";
 };
 
-setInterval(() =&gt; {
-    const statusRight = document.querySelector(&quot;.status-bar span:last-child&quot;);
-    if (statusRight &amp;&amp; !document.getElementById(&quot;moss-credits-link&quot;)) {
-        statusRight.innerHTML = `Christmas Edition · &lt;span id=&quot;moss-credits-link&quot; onclick=&quot;window.toggleCreditsPanel(true)&quot; style=&quot;color:var(--accent);font-weight:800;cursor:pointer;text-decoration:underline;&quot;&gt;Credits&lt;/span&gt;`;
+setInterval(() => {
+    const statusRight = document.querySelector(".status-bar span:last-child");
+    if (statusRight && !document.getElementById("moss-credits-link")) {
+        statusRight.innerHTML = `Christmas Edition · <span id="moss-credits-link" onclick="window.toggleCreditsPanel(true)" style="color:var(--accent);font-weight:800;cursor:pointer;text-decoration:underline;">Credits</span>`;
     }
 }, 600);
 
-setTimeout(() =&gt; {
-    if (localStorage.getItem(&quot;moss_seen_update&quot;) !== MOSS_UPDATE_VERSION) {
+setTimeout(() => {
+    if (localStorage.getItem("moss_seen_update") !== MOSS_UPDATE_VERSION) {
         window.toggleUpdatePanel(true);
     }
 }, 800);
-&lt;/script&gt;
-    &lt;script&gt;const SZ_MAP = {
-    &quot;1v1.lol&quot;: &quot;1v1-lol&quot;,
-    &quot;paper.io 2&quot;: &quot;paperio2&quot;,
-    &quot;hole.io&quot;: &quot;holeio&quot;,
-    &quot;snake.io&quot;: &quot;snake-io&quot;,
-    &quot;snow rider 3d&quot;: &quot;snowrider&quot;,
-    &quot;minecraft classic&quot;: &quot;minecraft&quot;,
-    &quot;jetpack joyride&quot;: &quot;jetpackjoyride&quot;,
-    &quot;fruit ninja&quot;: &quot;fruitninja&quot;,
-    &quot;cut the rope&quot;: &quot;ctr&quot;,
-    &quot;fireboy and watergirl&quot;: &quot;fireboywatergirlforesttemple&quot;,
-    &quot;world's hardest game&quot;: &quot;worlds-hardest-game&quot;,
-    &quot;the impossible quiz&quot;: &quot;the-impossible-quiz&quot;,
-    &quot;pac-man&quot;: &quot;pacman&quot;,
-    &quot;cluster rush&quot;: &quot;cluster&quot;,
-    &quot;moto x3m&quot;: &quot;motox3m&quot;,
-    &quot;run 3&quot;: &quot;run3&quot;
+
+]]></script>
+    <script><![CDATA[
+const SZ_MAP = {
+    "1v1.lol": "1v1-lol",
+    "paper.io 2": "paperio2",
+    "hole.io": "holeio",
+    "snake.io": "snake-io",
+    "snow rider 3d": "snowrider",
+    "minecraft classic": "minecraft",
+    "jetpack joyride": "jetpackjoyride",
+    "fruit ninja": "fruitninja",
+    "cut the rope": "ctr",
+    "fireboy and watergirl": "fireboywatergirlforesttemple",
+    "world's hardest game": "worlds-hardest-game",
+    "the impossible quiz": "the-impossible-quiz",
+    "pac-man": "pacman",
+    "cluster rush": "cluster",
+    "moto x3m": "motox3m",
+    "run 3": "run3"
 };
+
 function launchLocalHtmlGame(iframe, title) {
-    const clean = String(title || &quot;Game&quot;).replace(/\s*#\d+$/, &quot;&quot;).trim().toLowerCase();
-    const slug = SZ_MAP[clean] || clean.replace(/[^a-z0-9]+/g, &quot;-&quot;).replace(/^-|-$/g, &quot;&quot;);
-    const host = [&quot;https:&quot;, &quot;&quot;, &quot;sz-games.github.io&quot;].join(&quot;/&quot;);
-    const gameUrl = `${host}/${slug}/`;
-    const safeName = String(title || &quot;Game&quot;).replace(/[&lt;&gt;&amp;&quot;']/g, &quot;&quot;);
-    const html = `&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;UTF-8&quot;&gt;&lt;style&gt;*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}body{background:#111;overflow:hidden}#ld{position:fixed;inset:0;background:#1b1b1b;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:9}.sp{width:30px;height:30px;border:4px solid #333;border-top-color:#4ade80;border-radius:50%;animation:r 1s linear infinite}@keyframes r{to{transform:rotate(360deg)}}button{padding:8px 16px;border:none;border-radius:8px;background:#4ade80;color:#071b0d;font-weight:800;cursor:pointer}iframe{width:100vw;height:100vh;border:none}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div id=&quot;ld&quot;&gt;&lt;img src=&quot;${host}/G.png&quot; width=&quot;48&quot;&gt;&lt;div class=&quot;sp&quot;&gt;&lt;/div&gt;&lt;div&gt;Loading ${safeName}&lt;/div&gt;&lt;button onclick=&quot;document.getElementById('ld').remove()&quot;&gt;Skip Loading&lt;/button&gt;&lt;/div&gt;&lt;iframe src=&quot;${gameUrl}&quot; allowfullscreen&gt;&lt;/iframe&gt;&lt;script&gt;setTimeout(()=&gt;{document.getElementById('ld')?.remove();},900);&lt;\/script&gt;&lt;/body&gt;&lt;/html&gt;`;
-    iframe.removeAttribute(&quot;src&quot;);
-    iframe.srcdoc = html;
+    const clean = String(title || "Game").replace(/\s*#\d+$/, "").trim().toLowerCase();
+    const slug = SZ_MAP[clean] || clean.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const host = ["https:", "", "sz-games.github.io"].join("/");
+    iframe.removeAttribute("srcdoc");
+    iframe.src = `${host}/${slug}/`;
 }
-&lt;/script&gt;
-    &lt;script&gt;
-        const statusEl = document.getElementById(&quot;status-text&quot;);
-        const urlInput = document.getElementById(&quot;url-input&quot;);
-        const homeView = document.getElementById(&quot;home-view&quot;);
-        const gamesView = document.getElementById(&quot;games-view&quot;);
-        const chatView = document.getElementById(&quot;chat-view&quot;);
-        const browserView = document.getElementById(&quot;browser-view&quot;);
-        const RENDER_BACKEND = &quot;https://&quot; + &quot;mossbrowser.&quot; + &quot;onrender&quot; + &quot;.com&quot;;
+
+]]></script>
+    <script><![CDATA[
+
+        const statusEl = document.getElementById("status-text");
+        const urlInput = document.getElementById("url-input");
+        const homeView = document.getElementById("home-view");
+        const gamesView = document.getElementById("games-view");
+        const chatView = document.getElementById("chat-view");
+        const browserView = document.getElementById("browser-view");
+        const RENDER_BACKEND = "https://" + "mossbrowser." + "onrender" + ".com";
 
         let tabs = new Array();
         let activeTabId = null;
@@ -1727,35 +1730,35 @@ function launchLocalHtmlGame(iframe, title) {
 
         async function initProxy() {
             try {
-                if (&quot;serviceWorker&quot; in navigator) {
-                    await navigator.serviceWorker.register(&quot;/sw.js&quot;, { scope: &quot;/&quot; });
+                if ("serviceWorker" in navigator) {
+                    await navigator.serviceWorker.register("/sw.js", { scope: "/" });
                     await navigator.serviceWorker.ready;
                 }
                 const { ScramjetController } = $scramjetLoadController();
                 scramjetController = new ScramjetController({
                     files: {
-                        wasm: &quot;/scram/scramjet.wasm.wasm&quot;,
-                        all: &quot;/scram/scramjet.all.js&quot;,
-                        sync: &quot;/scram/scramjet.sync.js&quot;,
+                        wasm: "/scram/scramjet.wasm.wasm",
+                        all: "/scram/scramjet.all.js",
+                        sync: "/scram/scramjet.sync.js",
                     },
                 });
                 await scramjetController.init();
-                const conn = new BareMux.BareMuxConnection(&quot;/baremux/worker.js&quot;);
-                const isLocalOrRender = location.hostname === &quot;localhost&quot; || location.hostname === &quot;127.0.0.1&quot; || location.hostname.endsWith(&quot;.onrender.com&quot;);
+                const conn = new BareMux.BareMuxConnection("/baremux/worker.js");
+                const isLocalOrRender = location.hostname === "localhost" || location.hostname === "127.0.0.1" || location.hostname.endsWith(".onrender.com");
                 const wispUrl = isLocalOrRender
-                    ? ((location.protocol === &quot;https:&quot; ? &quot;wss://&quot; : &quot;ws://&quot;) + location.host + &quot;/wisp/&quot;)
-                    : (&quot;wss://&quot; + &quot;mossbrowser.&quot; + &quot;onrender&quot; + &quot;.com/wisp/&quot;);
-                await conn.setTransport(&quot;/epoxy/index.mjs&quot;, [{ wisp: wispUrl }]);
+                    ? ((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/wisp/")
+                    : ("wss://" + "mossbrowser." + "onrender" + ".com/wisp/");
+                await conn.setTransport("/epoxy/index.mjs", [{ wisp: wispUrl }]);
                 bareMuxReady = true;
-                statusEl.textContent = &quot;Moss Ready · Scramjet + Epoxy Connected&quot;;
+                statusEl.textContent = "Moss Ready · Scramjet + Epoxy Connected";
             } catch (e) {
-                statusEl.textContent = &quot;Moss Ready · Cloud Mirror Mode&quot;;
+                statusEl.textContent = "Moss Ready · Cloud Mirror Mode";
             }
         }
         proxyReadyPromise = initProxy();
 
-        function createNewTab(initialMode = &quot;home&quot;, initialUrl = &quot;&quot;, initialTitle = &quot;Moss Home&quot;) {
-            const id = &quot;tab-&quot; + Date.now() + Math.random().toString(36).slice(2, 5);
+        function createNewTab(initialMode = "home", initialUrl = "", initialTitle = "Moss Home") {
+            const id = "tab-" + Date.now() + Math.random().toString(36).slice(2, 5);
             tabs.push({ id, mode: initialMode, url: initialUrl, title: initialTitle });
             switchTab(id);
         }
@@ -1763,8 +1766,8 @@ function launchLocalHtmlGame(iframe, title) {
         function closeTab(id, e) {
             if (e) e.stopPropagation();
             if (tabs.length === 1) { openHome(); return; }
-            const idx = tabs.findIndex(t =&gt; t.id === id);
-            tabs = tabs.filter(t =&gt; t.id !== id);
+            const idx = tabs.findIndex(t => t.id === id);
+            tabs = tabs.filter(t => t.id !== id);
             if (activeTabId === id) {
                 switchTab(tabs[Math.max(0, idx - 1)].id);
             } else {
@@ -1774,91 +1777,91 @@ function launchLocalHtmlGame(iframe, title) {
 
         function switchTab(id) {
             activeTabId = id;
-            const tab = tabs.find(t =&gt; t.id === id);
+            const tab = tabs.find(t => t.id === id);
             if (!tab) return;
             renderTabs();
-            homeView.style.display = &quot;none&quot;;
-            gamesView.style.display = &quot;none&quot;;
-            chatView.style.display = &quot;none&quot;;
-            browserView.style.display = &quot;none&quot;;
-            if (typeof hubPollTimer !== &quot;undefined&quot; &amp;&amp; hubPollTimer) { clearInterval(hubPollTimer); hubPollTimer = null; }
+            homeView.style.display = "none";
+            gamesView.style.display = "none";
+            chatView.style.display = "none";
+            browserView.style.display = "none";
+            if (typeof hubPollTimer !== "undefined" && hubPollTimer) { clearInterval(hubPollTimer); hubPollTimer = null; }
 
-            if (tab.mode === &quot;home&quot;) {
-                homeView.style.display = &quot;flex&quot;;
-                urlInput.value = &quot;&quot;;
-            } else if (tab.mode === &quot;games&quot;) {
-                gamesView.style.display = &quot;flex&quot;;
-                urlInput.value = &quot;moss://games&quot;;
+            if (tab.mode === "home") {
+                homeView.style.display = "flex";
+                urlInput.value = "";
+            } else if (tab.mode === "games") {
+                gamesView.style.display = "flex";
+                urlInput.value = "moss://games";
                 renderGames();
-            } else if (tab.mode === &quot;chat&quot;) {
-                chatView.style.display = &quot;flex&quot;;
-                urlInput.value = &quot;moss://chat&quot;;
-                if (typeof refreshHub === &quot;function&quot;) {
+            } else if (tab.mode === "chat") {
+                chatView.style.display = "flex";
+                urlInput.value = "moss://chat";
+                if (typeof refreshHub === "function") {
                     refreshHub();
                     hubPollTimer = setInterval(refreshHub, 2500);
                 }
-            } else if (tab.mode === &quot;web&quot;) {
-                browserView.style.display = &quot;block&quot;;
+            } else if (tab.mode === "web") {
+                browserView.style.display = "block";
                 urlInput.value = tab.url;
             }
         }
 
         function renderTabs() {
-            const container = document.getElementById(&quot;tabs-container&quot;);
-            container.innerHTML = tabs.map(t =&gt; `
-                    &lt;div class=&quot;tab ${t.id === activeTabId ? 'active' : ''}&quot; onclick=&quot;switchTab('${t.id}')&quot;&gt;
-                        &lt;i class=&quot;fa-solid ${t.mode === 'games' ? 'fa-gamepad' : (t.mode === 'chat' ? 'fa-comments' : 'fa-leaf')}&quot; style=&quot;color:var(--accent);font-size:11px;&quot;&gt;&lt;/i&gt;
-                        &lt;span class=&quot;tab-title&quot;&gt;${t.title}&lt;/span&gt;
-                        &lt;span class=&quot;tab-close&quot; onclick=&quot;closeTab('${t.id}', event)&quot;&gt;&lt;i class=&quot;fa-solid fa-xmark&quot;&gt;&lt;/i&gt;&lt;/span&gt;
-                    &lt;/div&gt;
-                `).join(&quot;&quot;);
+            const container = document.getElementById("tabs-container");
+            container.innerHTML = tabs.map(t => `
+                    <div class="tab ${t.id === activeTabId ? 'active' : ''}" onclick="switchTab('${t.id}')">
+                        <i class="fa-solid ${t.mode === 'games' ? 'fa-gamepad' : (t.mode === 'chat' ? 'fa-comments' : 'fa-leaf')}" style="color:var(--accent);font-size:11px;"></i>
+                        <span class="tab-title">${t.title}</span>
+                        <span class="tab-close" onclick="closeTab('${t.id}', event)"><i class="fa-solid fa-xmark"></i></span>
+                    </div>
+                `).join("");
         }
 
         function openHome() {
-            const tab = tabs.find(t =&gt; t.id === activeTabId);
-            if (tab) { tab.mode = &quot;home&quot;; tab.title = &quot;Moss Home&quot;; tab.url = &quot;&quot;; switchTab(tab.id); }
+            const tab = tabs.find(t => t.id === activeTabId);
+            if (tab) { tab.mode = "home"; tab.title = "Moss Home"; tab.url = ""; switchTab(tab.id); }
         }
         function openGamesView() {
-            const tab = tabs.find(t =&gt; t.id === activeTabId);
-            if (tab) { tab.mode = &quot;games&quot;; tab.title = &quot;Moss Games&quot;; tab.url = &quot;moss://games&quot;; switchTab(tab.id); }
+            const tab = tabs.find(t => t.id === activeTabId);
+            if (tab) { tab.mode = "games"; tab.title = "Moss Games"; tab.url = "moss://games"; switchTab(tab.id); }
         }
         function openChatView() {
-            const tab = tabs.find(t =&gt; t.id === activeTabId);
-            if (tab) { tab.mode = &quot;chat&quot;; tab.title = &quot;Moss Chat&quot;; tab.url = &quot;moss://chat&quot;; switchTab(tab.id); }
+            const tab = tabs.find(t => t.id === activeTabId);
+            if (tab) { tab.mode = "chat"; tab.title = "Moss Chat"; tab.url = "moss://chat"; switchTab(tab.id); }
         }
 
         function normalizeUrl(raw) {
             const s = raw.trim();
-            if (!s) return &quot;&quot;;
+            if (!s) return "";
             if (/^https?:\/\//i.test(s)) return s;
-            if (s.includes(&quot;.&quot;) &amp;&amp; !s.includes(&quot; &quot;)) return &quot;https://&quot; + s;
+            if (s.includes(".") && !s.includes(" ")) return "https://" + s;
             const params = new URLSearchParams({ q: s });
-            const ddg = [&quot;https:&quot;, &quot;&quot;, &quot;duckduckgo.com&quot;].join(&quot;/&quot;);
-            return ddg + &quot;?&quot; + params.toString();
+            const ddg = ["https:", "", "duckduckgo.com"].join("/");
+            return ddg + "?" + params.toString();
         }
 
         async function navigateTo(raw) {
             const target = normalizeUrl(raw);
             if (!target) return;
-            const tab = tabs.find(t =&gt; t.id === activeTabId);
+            const tab = tabs.find(t => t.id === activeTabId);
             if (tab) {
-                tab.mode = &quot;web&quot;;
+                tab.mode = "web";
                 tab.url = target;
-                try { tab.title = new URL(target).hostname.replace(&quot;www.&quot;, &quot;&quot;); } catch { tab.title = &quot;Web&quot;; }
+                try { tab.title = new URL(target).hostname.replace("www.", ""); } catch { tab.title = "Web"; }
                 switchTab(tab.id);
             }
             if (proxyReadyPromise) await proxyReadyPromise;
-            if (scramjetController &amp;&amp; bareMuxReady) {
+            if (scramjetController && bareMuxReady) {
                 browserView.src = scramjetController.encodeUrl(target);
             } else {
-                const p = new URLSearchParams({ url: target, embed: &quot;1&quot; });
-                browserView.src = RENDER_BACKEND + &quot;/&quot; + &quot;?&quot; + p.toString();
+                const p = new URLSearchParams({ url: target, embed: "1" });
+                browserView.src = RENDER_BACKEND + "/" + "?" + p.toString();
             }
         }
 
 
         function handleUrlSubmit(e) { e.preventDefault(); navigateTo(urlInput.value); }
-        function handleHomeSearch(e) { e.preventDefault(); navigateTo(document.getElementById(&quot;home-search-input&quot;).value); }
+        function handleHomeSearch(e) { e.preventDefault(); navigateTo(document.getElementById("home-search-input").value); }
         function goBack() { try { browserView.contentWindow.history.back(); } catch { } }
         function goForward() { try { browserView.contentWindow.history.forward(); } catch { } }
         function reloadPage() { try { browserView.contentWindow.location.reload(); } catch { } }
@@ -1866,165 +1869,166 @@ function launchLocalHtmlGame(iframe, title) {
             if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
             else document.exitFullscreen?.();
         }
-        function panicClose() { window.location.replace(&quot;https://google.com&quot;); }
+        function panicClose() { window.location.replace("https://google.com"); }
 
-        function toggleSnow(on) { document.getElementById(&quot;snow-canvas&quot;).style.display = on ? &quot;block&quot; : &quot;none&quot;; }
-        function toggleHat(on) { document.getElementById(&quot;santa-hat&quot;).style.display = on ? &quot;block&quot; : &quot;none&quot;; }
+        function toggleSnow(on) { document.getElementById("snow-canvas").style.display = on ? "block" : "none"; }
+        function toggleHat(on) { document.getElementById("santa-hat").style.display = on ? "block" : "none"; }
         function applyTabCloak(type) {
-            const fav = document.getElementById(&quot;dynamic-favicon&quot;);
-            if (type === &quot;classroom&quot;) {
-                document.title = &quot;Home - Classroom&quot;;
-                fav.href = &quot;https://gstatic.com&quot;;
-            } else if (type === &quot;drive&quot;) {
-                document.title = &quot;My Drive - Google Drive&quot;;
-                fav.href = &quot;https://gstatic.com&quot;;
-            } else if (type === &quot;wikipedia&quot;) {
-                document.title = &quot;Wikipedia&quot;;
-                fav.href = &quot;https://wikipedia.org&quot;;
+            const fav = document.getElementById("dynamic-favicon");
+            if (type === "classroom") {
+                document.title = "Home - Classroom";
+                fav.href = "https://gstatic.com";
+            } else if (type === "drive") {
+                document.title = "My Drive - Google Drive";
+                fav.href = "https://gstatic.com";
+            } else if (type === "wikipedia") {
+                document.title = "Wikipedia";
+                fav.href = "https://wikipedia.org";
             } else {
-                document.title = &quot;Moss&quot;;
-                fav.href = &quot;data:image/svg+xml,&lt;svg xmlns='http://w3.org' viewBox='0 0 100 100'&gt;&lt;text y='.9em' font-size='90'&gt;🌿&lt;/text&gt;&lt;/svg&gt;&quot;;
+                document.title = "Moss";
+                fav.href = "data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>";
             }
         }
         function openAboutBlankCloak() {
-            const win = window.open(&quot;about:blank&quot;, &quot;_blank&quot;);
-            if (!win) { alert(&quot;Popup blocked! Allow popups to use about:blank cloak.&quot;); return; }
-            win.document.title = &quot;Home - Classroom&quot;;
-            const ifr = win.document.createElement(&quot;iframe&quot;);
+            const win = window.open("about:blank", "_blank");
+            if (!win) { alert("Popup blocked! Allow popups to use about:blank cloak."); return; }
+            win.document.title = "Home - Classroom";
+            const ifr = win.document.createElement("iframe");
             ifr.src = location.href;
-            ifr.style.cssText = &quot;position:fixed;inset:0;width:100%;height:100%;border:none;&quot;;
-            win.document.body.style.margin = &quot;0&quot;;
+            ifr.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:none;";
+            win.document.body.style.margin = "0";
             win.document.body.appendChild(ifr);
         }
         const featuredGames = [
-            { title: &quot;Slope&quot;, cat: &quot;Arcade&quot;, icon: &quot;🟢&quot; },
-            { title: &quot;1v1.LOL&quot;, cat: &quot;Shooter&quot;, icon: &quot;🎯&quot; },
-            { title: &quot;Retro Bowl&quot;, cat: &quot;Sports&quot;, icon: &quot;🏈&quot; },
-            { title: &quot;Subway Surfers&quot;, cat: &quot;Runner&quot;, icon: &quot;🏃&quot; },
-            { title: &quot;Minecraft Classic&quot;, cat: &quot;Sandbox&quot;, icon: &quot;⛏️&quot; },
-            { title: &quot;2048&quot;, cat: &quot;Puzzle&quot;, icon: &quot;🔢&quot; },
-            { title: &quot;Flappy Bird&quot;, cat: &quot;Arcade&quot;, icon: &quot;🐦&quot; },
-            { title: &quot;Drift Hunters&quot;, cat: &quot;Driving&quot;, icon: &quot;🏎️&quot; },
-            { title: &quot;Moto X3M&quot;, cat: &quot;Driving&quot;, icon: &quot;🏍️&quot; },
-            { title: &quot;Snake.io&quot;, cat: &quot;Arcade&quot;, icon: &quot;🐍&quot; },
-            { title: &quot;Krunker&quot;, cat: &quot;Shooter&quot;, icon: &quot;🔫&quot; },
-            { title: &quot;Tetris&quot;, cat: &quot;Puzzle&quot;, icon: &quot;🧱&quot; },
-            { title: &quot;Basket Random&quot;, cat: &quot;Sports&quot;, icon: &quot;🏀&quot; },
-            { title: &quot;Minesweeper&quot;, cat: &quot;Puzzle&quot;, icon: &quot;💣&quot; },
-            { title: &quot;Breakout&quot;, cat: &quot;Arcade&quot;, icon: &quot;🏓&quot; },
-            { title: &quot;Superhot&quot;, cat: &quot;Shooter&quot;, icon: &quot;💥&quot; }
+            { title: "Slope", cat: "Arcade", icon: "🟢" },
+            { title: "1v1.LOL", cat: "Shooter", icon: "🎯" },
+            { title: "Retro Bowl", cat: "Sports", icon: "🏈" },
+            { title: "Subway Surfers", cat: "Runner", icon: "🏃" },
+            { title: "Minecraft Classic", cat: "Sandbox", icon: "⛏️" },
+            { title: "2048", cat: "Puzzle", icon: "🔢" },
+            { title: "Flappy Bird", cat: "Arcade", icon: "🐦" },
+            { title: "Drift Hunters", cat: "Driving", icon: "🏎️" },
+            { title: "Moto X3M", cat: "Driving", icon: "🏍️" },
+            { title: "Snake.io", cat: "Arcade", icon: "🐍" },
+            { title: "Krunker", cat: "Shooter", icon: "🔫" },
+            { title: "Tetris", cat: "Puzzle", icon: "🧱" },
+            { title: "Basket Random", cat: "Sports", icon: "🏀" },
+            { title: "Minesweeper", cat: "Puzzle", icon: "💣" },
+            { title: "Breakout", cat: "Arcade", icon: "🏓" },
+            { title: "Superhot", cat: "Shooter", icon: "💥" }
         ];
         const extraTitles = [
-            &quot;Run 3&quot;, &quot;Geometry Dash&quot;, &quot;Cookie Clicker&quot;, &quot;BitLife&quot;, &quot;Among Us&quot;, &quot;Tunnel Rush&quot;, &quot;Snow Rider 3D&quot;,
-            &quot;Stickman Hook&quot;, &quot;Happy Wheels&quot;, &quot;Paper.io 2&quot;, &quot;Hole.io&quot;, &quot;Temple Run 2&quot;, &quot;Crossy Road&quot;, &quot;Jetpack Joyride&quot;,
-            &quot;Fruit Ninja&quot;, &quot;Cut the Rope&quot;, &quot;Angry Birds&quot;, &quot;Bad Ice Cream&quot;, &quot;Fireboy and Watergirl&quot;, &quot;Vex 7&quot;,
-            &quot;OvO&quot;, &quot;Rooftop Snipers&quot;, &quot;Getaway Shootout&quot;, &quot;Soccer Random&quot;, &quot;Volley Random&quot;, &quot;Boxing Random&quot;,
-            &quot;Drive Mad&quot;, &quot;Eggy Car&quot;, &quot;Hill Climb Racing&quot;, &quot;Madalin Stunt Cars&quot;, &quot;PolyTrack&quot;, &quot;Cluster Rush&quot;,
-            &quot;Shell Shockers&quot;, &quot;ZombsRoyale&quot;, &quot;Surviv.io&quot;, &quot;agar.io&quot;, &quot;Slither.io&quot;, &quot;Diep.io&quot;, &quot;Wings.io&quot;,
-            &quot;Smash Karts&quot;, &quot;Kart Bros&quot;, &quot;Time Shooter 3&quot;, &quot;Funny Shooter 2&quot;, &quot;Pixel Gun&quot;, &quot;Doom&quot;, &quot;Quake&quot;,
-            &quot;World's Hardest Game&quot;, &quot;The Impossible Quiz&quot;, &quot;Wordle&quot;, &quot;Chess&quot;, &quot;Checkers&quot;, &quot;Connect 4&quot;, &quot;Sudoku&quot;,
-            &quot;Hextris&quot;, &quot;Suika Game&quot;, &quot;Pac-Man&quot;, &quot;Space Invaders&quot;, &quot;Asteroids&quot;, &quot;Galaga&quot;, &quot;Pong&quot;, &quot;Frogger&quot;
+            "Run 3", "Geometry Dash", "Cookie Clicker", "BitLife", "Among Us", "Tunnel Rush", "Snow Rider 3D",
+            "Stickman Hook", "Happy Wheels", "Paper.io 2", "Hole.io", "Temple Run 2", "Crossy Road", "Jetpack Joyride",
+            "Fruit Ninja", "Cut the Rope", "Angry Birds", "Bad Ice Cream", "Fireboy and Watergirl", "Vex 7",
+            "OvO", "Rooftop Snipers", "Getaway Shootout", "Soccer Random", "Volley Random", "Boxing Random",
+            "Drive Mad", "Eggy Car", "Hill Climb Racing", "Madalin Stunt Cars", "PolyTrack", "Cluster Rush",
+            "Shell Shockers", "ZombsRoyale", "Surviv.io", "agar.io", "Slither.io", "Diep.io", "Wings.io",
+            "Smash Karts", "Kart Bros", "Time Shooter 3", "Funny Shooter 2", "Pixel Gun", "Doom", "Quake",
+            "World's Hardest Game", "The Impossible Quiz", "Wordle", "Chess", "Checkers", "Connect 4", "Sudoku",
+            "Hextris", "Suika Game", "Pac-Man", "Space Invaders", "Asteroids", "Galaga", "Pong", "Frogger"
         ];
-        const cats = [&quot;All&quot;, &quot;Arcade&quot;, &quot;Driving&quot;, &quot;Shooter&quot;, &quot;Sports&quot;, &quot;Runner&quot;, &quot;Puzzle&quot;, &quot;Sandbox&quot;];
+        const cats = ["All", "Arcade", "Driving", "Shooter", "Sports", "Runner", "Puzzle", "Sandbox"];
         const mossGames = [...featuredGames];
-        for (let i = 0; i &lt; 470; i++) {
+        for (let i = 0; i < 470; i++) {
             const base = extraTitles[i % extraTitles.length];
-            const suffix = i &gt;= extraTitles.length ? ` #${Math.floor(i / extraTitles.length) + 1}` : &quot;&quot;;
+            const suffix = i >= extraTitles.length ? ` #${Math.floor(i / extraTitles.length) + 1}` : "";
             const cat = cats[1 + (i % (cats.length - 1))];
-            mossGames.push({ title: base + suffix, cat, icon: &quot;🕹️&quot; });
+            mossGames.push({ title: base + suffix, cat, icon: "🕹️" });
         }
-        let selectedGameCat = &quot;All&quot;;
+        let selectedGameCat = "All";
         function renderGames() {
-            const catsEl = document.getElementById(&quot;games-cats&quot;);
-            const gridEl = document.getElementById(&quot;games-grid&quot;);
-            const badgeEl = document.getElementById(&quot;games-count-badge&quot;);
-            const q = (document.getElementById(&quot;games-search&quot;)?.value || &quot;&quot;).toLowerCase();
-            catsEl.innerHTML = cats.map(c =&gt; `&lt;div class=&quot;cat-pill ${c === selectedGameCat ? 'active' : ''}&quot; onclick=&quot;selectedGameCat='${c}';renderGames()&quot;&gt;${c}&lt;/div&gt;`).join(&quot;&quot;);
-            const list = mossGames.filter(g =&gt; (selectedGameCat === &quot;All&quot; || g.cat === selectedGameCat) &amp;&amp; g.title.toLowerCase().includes(q));
-            if (badgeEl) badgeEl.textContent = list.length + &quot; Games&quot;;
-            gridEl.innerHTML = list.map(g =&gt; `
-                            &lt;div class=&quot;game-card&quot; onclick=&quot;launchGame('', '${g.title.replace(/'/g, &quot;\\'&quot;)}')&quot;&gt;
-                                &lt;div class=&quot;game-emoji&quot;&gt;${g.icon}&lt;/div&gt;
-                                &lt;div class=&quot;game-title&quot;&gt;${g.title}&lt;/div&gt;
-                                &lt;div class=&quot;game-tag&quot;&gt;${g.cat}&lt;/div&gt;
-                            &lt;/div&gt;
-                        `).join(&quot;&quot;);
+            const catsEl = document.getElementById("games-cats");
+            const gridEl = document.getElementById("games-grid");
+            const badgeEl = document.getElementById("games-count-badge");
+            const q = (document.getElementById("games-search")?.value || "").toLowerCase();
+            catsEl.innerHTML = cats.map(c => `<div class="cat-pill ${c === selectedGameCat ? 'active' : ''}" onclick="selectedGameCat='${c}';renderGames()">${c}</div>`).join("");
+            const list = mossGames.filter(g => (selectedGameCat === "All" || g.cat === selectedGameCat) && g.title.toLowerCase().includes(q));
+            if (badgeEl) badgeEl.textContent = list.length + " Games";
+            gridEl.innerHTML = list.map(g => `
+                            <div class="game-card" onclick="launchGame('', '${g.title.replace(/'/g, "\\'")}')">
+                                <div class="game-emoji">${g.icon}</div>
+                                <div class="game-title">${g.title}</div>
+                                <div class="game-tag">${g.cat}</div>
+                            </div>
+                        `).join("");
         }
 
         function launchGame(url, title) {
-            const overlay = document.getElementById(&quot;game-player-overlay&quot;);
-            const gFrame = document.getElementById(&quot;game-frame&quot;);
-            document.getElementById(&quot;active-game-title&quot;).textContent = title;
-            overlay.style.display = &quot;flex&quot;;
-            const item = mossGames.find(g =&gt; g.title === title);
-            if (typeof launchLocalHtmlGame === &quot;function&quot;) {
-                launchLocalHtmlGame(gFrame, title, item ? item.cat : &quot;Arcade&quot;);
+            const overlay = document.getElementById("game-player-overlay");
+            const gFrame = document.getElementById("game-frame");
+            document.getElementById("active-game-title").textContent = title;
+            overlay.style.display = "flex";
+            const item = mossGames.find(g => g.title === title);
+            if (typeof launchLocalHtmlGame === "function") {
+                launchLocalHtmlGame(gFrame, title, item ? item.cat : "Arcade");
             }
-            statusEl.textContent = &quot;Moss Games · Playing &quot; + title + &quot; (Offline HTML5)&quot;;
+            statusEl.textContent = "Moss Games · Playing " + title + " (Offline HTML5)";
         }
 
         function closeGamePlayer() {
-            const overlay = document.getElementById(&quot;game-player-overlay&quot;);
-            const gFrame = document.getElementById(&quot;game-frame&quot;);
-            gFrame.removeAttribute(&quot;srcdoc&quot;);
-            gFrame.src = &quot;about:blank&quot;;
-            overlay.style.display = &quot;none&quot;;
+            const overlay = document.getElementById("game-player-overlay");
+            const gFrame = document.getElementById("game-frame");
+            gFrame.removeAttribute("srcdoc");
+            gFrame.src = "about:blank";
+            overlay.style.display = "none";
         }
         (function initOnlineCounter() {
-            const visitorId = &quot;v-&quot; + Math.random().toString(36).slice(2, 10) + &quot;-&quot; + Date.now();
-            const pingUrl = (location.hostname === &quot;localhost&quot; || location.hostname === &quot;127.0.0.1&quot; || location.hostname.endsWith(&quot;.onrender.com&quot;))
-                ? &quot;/api/online-ping&quot;
-                : (&quot;https://mossbrowser.&quot; + &quot;onrender&quot; + &quot;.com/api/online-ping&quot;);
+            const visitorId = "v-" + Math.random().toString(36).slice(2, 10) + "-" + Date.now();
+            const pingUrl = (location.hostname === "localhost" || location.hostname === "127.0.0.1" || location.hostname.endsWith(".onrender.com"))
+                ? "/api/online-ping"
+                : ("https://mossbrowser." + "onrender" + ".com/api/online-ping");
 
             async function pingOnline() {
                 try {
                     const res = await fetch(`${pingUrl}?id=${encodeURIComponent(visitorId)}`);
                     const data = await res.json();
                     const count = parseInt(data.count, 10) || 1;
-                    document.getElementById(&quot;online-count&quot;).textContent = count + &quot; online&quot;;
+                    document.getElementById("online-count").textContent = count + " online";
                 } catch { }
             }
             pingOnline();
             setInterval(pingOnline, 10000);
         })();
         (function initSnow() {
-            const c = document.getElementById(&quot;snow-canvas&quot;);
-            const ctx = c.getContext(&quot;2d&quot;);
+            const c = document.getElementById("snow-canvas");
+            const ctx = c.getContext("2d");
             let w = c.width = window.innerWidth, h = c.height = window.innerHeight;
-            window.addEventListener(&quot;resize&quot;, () =&gt; { w = c.width = window.innerWidth; h = c.height = window.innerHeight; });
-            const flakes = Array.from({ length: 55 }, () =&gt; ({
+            window.addEventListener("resize", () => { w = c.width = window.innerWidth; h = c.height = window.innerHeight; });
+            const flakes = Array.from({ length: 55 }, () => ({
                 x: Math.random() * w, y: Math.random() * h, r: 1 + Math.random() * 2.5, s: 0.5 + Math.random() * 1.2
             }));
             function draw() {
                 ctx.clearRect(0, 0, w, h);
-                ctx.fillStyle = &quot;rgba(255,255,255,0.55)&quot;;
+                ctx.fillStyle = "rgba(255,255,255,0.55)";
                 ctx.beginPath();
                 for (const f of flakes) {
                     ctx.moveTo(f.x, f.y);
                     ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
                     f.y += f.s;
-                    if (f.y &gt; h) { f.y = -5; f.x = Math.random() * w; }
+                    if (f.y > h) { f.y = -5; f.x = Math.random() * w; }
                 }
                 ctx.fill();
                 requestAnimationFrame(draw);
             }
             draw();
         })();
-        createNewTab(&quot;home&quot;, &quot;&quot;, &quot;Moss Home&quot;);
+        createNewTab("home", "", "Moss Home");
 
         const urlParams = new URLSearchParams(location.search);
-        if (urlParams.get(&quot;embed&quot;) === &quot;1&quot;) {
-            document.querySelector(&quot;.tab-bar&quot;).style.display = &quot;none&quot;;
-            document.querySelector(&quot;.nav-bar&quot;).style.display = &quot;none&quot;;
-            document.querySelector(&quot;.status-bar&quot;).style.display = &quot;none&quot;;
+        if (urlParams.get("embed") === "1") {
+            document.querySelector(".tab-bar").style.display = "none";
+            document.querySelector(".nav-bar").style.display = "none";
+            document.querySelector(".status-bar").style.display = "none";
         }
-        const autoUrl = urlParams.get(&quot;url&quot;);
+        const autoUrl = urlParams.get("url");
         if (autoUrl) navigateTo(autoUrl);
-    &lt;/script&gt;
-&lt;/body&gt;
-&lt;/html&gt;
+    
+]]></script>
+</body>
+</html>
 
-" style="position:fixed;inset:0;width:100vw;height:100vh;border:none;margin:0;padding:0;" allowfullscreen="allowfullscreen"></iframe>
+
     </div>
   </foreignObject>
 </svg>
