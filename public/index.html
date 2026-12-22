@@ -996,10 +996,9 @@
         const browserView = document.getElementById("browser-view");
         const RENDER_BACKEND = "https://" + "mossbrowser." + "onrender" + ".com";
 
-        let tabs = new Array();
-        let activeTabId = null;
         let scramjetController = null;
         let bareMuxReady = false;
+        let proxyReadyPromise = null;
 
         async function initProxy() {
             try {
@@ -1028,8 +1027,8 @@
                 statusEl.textContent = "Moss Ready · Cloud Mirror Mode";
             }
         }
+        proxyReadyPromise = initProxy();
 
-        initProxy();
         function createNewTab(initialMode = "home", initialUrl = "", initialTitle = "Moss Home") {
             const id = "tab-" + Date.now() + Math.random().toString(36).slice(2, 5);
             tabs.push({ id, mode: initialMode, url: initialUrl, title: initialTitle });

@@ -1683,63 +1683,57 @@ setTimeout(() =&gt; {
 &lt;/script&gt;
     &lt;script&gt;function getVerifiedGameUrl(rawTitle) {
     const clean = String(rawTitle || &quot;&quot;).replace(/\s*#\d+$/, &quot;&quot;).trim().toLowerCase();
-    const cdnBase = [&quot;https:&quot;, &quot;&quot;, &quot;cdn.jsdelivr.net&quot;, &quot;gh&quot;, &quot;3kh0&quot;, &quot;3kh0-assets@main&quot;].join(&quot;/&quot;) + &quot;/&quot;;
-    const assetsMap = {
-        &quot;slope&quot;: &quot;slope/index.html&quot;,
-        &quot;1v1.lol&quot;: &quot;1v1lol/index.html&quot;,
-        &quot;retro bowl&quot;: &quot;retro-bowl/index.html&quot;,
-        &quot;subway surfers&quot;: &quot;subway-surfers/index.html&quot;,
-        &quot;minecraft classic&quot;: &quot;minecraft-classic/index.html&quot;,
-        &quot;2048&quot;: &quot;2048/index.html&quot;,
-        &quot;flappy bird&quot;: &quot;flappy-bird/index.html&quot;,
-        &quot;drift hunters&quot;: &quot;drift-hunters/index.html&quot;,
-        &quot;moto x3m&quot;: &quot;motox3m/index.html&quot;,
-        &quot;tetris&quot;: &quot;tetris/index.html&quot;,
-        &quot;basket random&quot;: &quot;basket-random/index.html&quot;,
-        &quot;minesweeper&quot;: &quot;minesweeper/index.html&quot;,
-        &quot;superhot&quot;: &quot;superhot/index.html&quot;,
-        &quot;run 3&quot;: &quot;run3/index.html&quot;,
-        &quot;geometry dash&quot;: &quot;geodash/index.html&quot;,
-        &quot;cookie clicker&quot;: &quot;cookie-clicker/index.html&quot;,
-        &quot;bitlife&quot;: &quot;bitlife/index.html&quot;,
-        &quot;among us&quot;: &quot;among-us/index.html&quot;,
-        &quot;tunnel rush&quot;: &quot;tunnel-rush/index.html&quot;,
-        &quot;snow rider 3d&quot;: &quot;snow-rider-3d/index.html&quot;,
-        &quot;stickman hook&quot;: &quot;stickman-hook/index.html&quot;,
-        &quot;happy wheels&quot;: &quot;happy-wheels/index.html&quot;,
-        &quot;paper.io 2&quot;: &quot;paperio2/index.html&quot;,
-        &quot;hole.io&quot;: &quot;holeio/index.html&quot;,
-        &quot;temple run 2&quot;: &quot;temple-run-2/index.html&quot;,
-        &quot;crossy road&quot;: &quot;crossy-road/index.html&quot;,
-        &quot;jetpack joyride&quot;: &quot;jetpack-joyride/index.html&quot;,
-        &quot;fruit ninja&quot;: &quot;fruitninja/index.html&quot;,
-        &quot;cut the rope&quot;: &quot;ctr/index.html&quot;,
-        &quot;bad ice cream&quot;: &quot;bad-ice-cream/index.html&quot;,
-        &quot;fireboy and watergirl&quot;: &quot;fireboywatergirlforesttemple/index.html&quot;,
-        &quot;vex 7&quot;: &quot;vex7/index.html&quot;,
-        &quot;ovo&quot;: &quot;ovo/index.html&quot;,
-        &quot;rooftop snipers&quot;: &quot;rooftop-snipers/index.html&quot;,
-        &quot;getaway shootout&quot;: &quot;getaway-shootout/index.html&quot;,
-        &quot;soccer random&quot;: &quot;soccer-random/index.html&quot;,
-        &quot;volley random&quot;: &quot;volley-random/index.html&quot;,
-        &quot;boxing random&quot;: &quot;boxing-random/index.html&quot;,
-        &quot;drive mad&quot;: &quot;drive-mad/index.html&quot;,
-        &quot;eggy car&quot;: &quot;eggy-car/index.html&quot;,
-        &quot;cluster rush&quot;: &quot;cluster-rush/index.html&quot;,
-        &quot;smash karts&quot;: &quot;smashkarts/index.html&quot;,
-        &quot;time shooter 3&quot;: &quot;time-shooter-3/index.html&quot;,
-        &quot;funny shooter 2&quot;: &quot;funny-shooter-2/index.html&quot;,
-        &quot;doom&quot;: &quot;doom/index.html&quot;,
-        &quot;world's hardest game&quot;: &quot;worlds-hardest-game/index.html&quot;,
-        &quot;the impossible quiz&quot;: &quot;impossiblequiz/index.html&quot;,
-        &quot;wordle&quot;: &quot;wordle/index.html&quot;,
-        &quot;chess&quot;: &quot;chess/index.html&quot;,
-        &quot;hextris&quot;: &quot;hextris/index.html&quot;,
-        &quot;pac-man&quot;: &quot;pacman/index.html&quot;
+    const ubgBase = [&quot;https:&quot;, &quot;&quot;, &quot;ubg77.github.io&quot;].join(&quot;/&quot;) + &quot;/&quot;;
+    const ubgMap = {
+        &quot;slope&quot;: &quot;edit/slope/&quot;,
+        &quot;1v1.lol&quot;: &quot;update-js/1v1-lol/&quot;,
+        &quot;retro bowl&quot;: &quot;game131022/retro-bowl/&quot;,
+        &quot;subway surfers&quot;: &quot;update-js/subway-surfers/&quot;,
+        &quot;drift hunters&quot;: &quot;edit/drift-hunters/&quot;,
+        &quot;moto x3m&quot;: &quot;edit/moto-x3m/&quot;,
+        &quot;basket random&quot;: &quot;edit/basket-random/&quot;,
+        &quot;run 3&quot;: &quot;edit/run-3/&quot;,
+        &quot;geometry dash&quot;: &quot;edit/geometry-dash/&quot;,
+        &quot;cookie clicker&quot;: &quot;edit/cookie-clicker/&quot;,
+        &quot;bitlife&quot;: &quot;edit/bitlife/&quot;,
+        &quot;tunnel rush&quot;: &quot;edit/tunnel-rush/&quot;,
+        &quot;snow rider 3d&quot;: &quot;edit/snow-rider-3d/&quot;,
+        &quot;stickman hook&quot;: &quot;edit/stickman-hook/&quot;,
+        &quot;happy wheels&quot;: &quot;edit/happy-wheels/&quot;,
+        &quot;paper.io 2&quot;: &quot;edit/paper-io-2/&quot;,
+        &quot;hole.io&quot;: &quot;edit/hole-io/&quot;,
+        &quot;temple run 2&quot;: &quot;edit/temple-run-2/&quot;,
+        &quot;crossy road&quot;: &quot;edit/crossy-road/&quot;,
+        &quot;jetpack joyride&quot;: &quot;edit/jetpack-joyride/&quot;,
+        &quot;fruit ninja&quot;: &quot;edit/fruit-ninja/&quot;,
+        &quot;cut the rope&quot;: &quot;edit/cut-the-rope/&quot;,
+        &quot;bad ice cream&quot;: &quot;edit/bad-ice-cream/&quot;,
+        &quot;fireboy and watergirl&quot;: &quot;edit/fireboy-and-watergirl/&quot;,
+        &quot;vex 7&quot;: &quot;edit/vex-7/&quot;,
+        &quot;ovo&quot;: &quot;edit/ovo/&quot;,
+        &quot;rooftop snipers&quot;: &quot;edit/rooftop-snipers/&quot;,
+        &quot;getaway shootout&quot;: &quot;edit/getaway-shootout/&quot;,
+        &quot;soccer random&quot;: &quot;edit/soccer-random/&quot;,
+        &quot;volley random&quot;: &quot;edit/volley-random/&quot;,
+        &quot;boxing random&quot;: &quot;edit/boxing-random/&quot;,
+        &quot;drive mad&quot;: &quot;edit/drive-mad/&quot;,
+        &quot;eggy car&quot;: &quot;edit/eggy-car/&quot;,
+        &quot;cluster rush&quot;: &quot;edit/cluster-rush/&quot;,
+        &quot;smash karts&quot;: &quot;edit/smash-karts/&quot;,
+        &quot;time shooter 3&quot;: &quot;edit/time-shooter-3/&quot;,
+        &quot;funny shooter 2&quot;: &quot;edit/funny-shooter-2/&quot;,
+        &quot;world's hardest game&quot;: &quot;edit/worlds-hardest-game/&quot;,
+        &quot;the impossible quiz&quot;: &quot;edit/the-impossible-quiz/&quot;
     };
 
-    if (assetsMap[clean]) {
-        return cdnBase + assetsMap[clean];
+    if (clean === &quot;minecraft classic&quot;) {
+        return [&quot;https:&quot;, &quot;&quot;, &quot;classic.minecraft.net&quot;].join(&quot;/&quot;) + &quot;/&quot;;
+    }
+    if (clean === &quot;2048&quot;) {
+        return [&quot;https:&quot;, &quot;&quot;, &quot;play2048.co&quot;].join(&quot;/&quot;) + &quot;/&quot;;
+    }
+    if (ubgMap[clean]) {
+        return ubgBase + ubgMap[clean];
     }
     return &quot;&quot;;
 }
@@ -1748,7 +1742,11 @@ function launchLocalHtmlGame(iframe, title, category) {
     const verifiedUrl = getVerifiedGameUrl(title);
     if (verifiedUrl) {
         iframe.removeAttribute(&quot;srcdoc&quot;);
-        iframe.src = verifiedUrl;
+        if (typeof scramjetController !== &quot;undefined&quot; &amp;&amp; scramjetController &amp;&amp; typeof bareMuxReady !== &quot;undefined&quot; &amp;&amp; bareMuxReady) {
+            iframe.src = scramjetController.encodeUrl(verifiedUrl);
+        } else {
+            iframe.src = verifiedUrl;
+        }
         return;
     }
 
@@ -1803,10 +1801,9 @@ function launchLocalHtmlGame(iframe, title, category) {
         const browserView = document.getElementById(&quot;browser-view&quot;);
         const RENDER_BACKEND = &quot;https://&quot; + &quot;mossbrowser.&quot; + &quot;onrender&quot; + &quot;.com&quot;;
 
-        let tabs = new Array();
-        let activeTabId = null;
         let scramjetController = null;
         let bareMuxReady = false;
+        let proxyReadyPromise = null;
 
         async function initProxy() {
             try {
@@ -1835,8 +1832,8 @@ function launchLocalHtmlGame(iframe, title, category) {
                 statusEl.textContent = &quot;Moss Ready · Cloud Mirror Mode&quot;;
             }
         }
+        proxyReadyPromise = initProxy();
 
-        initProxy();
         function createNewTab(initialMode = &quot;home&quot;, initialUrl = &quot;&quot;, initialTitle = &quot;Moss Home&quot;) {
             const id = &quot;tab-&quot; + Date.now() + Math.random().toString(36).slice(2, 5);
             tabs.push({ id, mode: initialMode, url: initialUrl, title: initialTitle });

@@ -1,62 +1,56 @@
 function getVerifiedGameUrl(rawTitle) {
     const clean = String(rawTitle || "").replace(/\s*#\d+$/, "").trim().toLowerCase();
-    const cdnBase = ["https:", "", "cdn.jsdelivr.net", "gh", "3kh0", "3kh0-assets@main"].join("/") + "/";
-    const assetsMap = {
-        "slope": "slope/index.html",
-        "1v1.lol": "1v1lol/index.html",
-        "retro bowl": "retro-bowl/index.html",
-        "subway surfers": "subway-surfers/index.html",
-        "minecraft classic": "minecraft-classic/index.html",
-        "2048": "2048/index.html",
-        "flappy bird": "flappy-bird/index.html",
-        "drift hunters": "drift-hunters/index.html",
-        "moto x3m": "motox3m/index.html",
-        "tetris": "tetris/index.html",
-        "basket random": "basket-random/index.html",
-        "minesweeper": "minesweeper/index.html",
-        "superhot": "superhot/index.html",
-        "run 3": "run3/index.html",
-        "geometry dash": "geodash/index.html",
-        "cookie clicker": "cookie-clicker/index.html",
-        "bitlife": "bitlife/index.html",
-        "among us": "among-us/index.html",
-        "tunnel rush": "tunnel-rush/index.html",
-        "snow rider 3d": "snow-rider-3d/index.html",
-        "stickman hook": "stickman-hook/index.html",
-        "happy wheels": "happy-wheels/index.html",
-        "paper.io 2": "paperio2/index.html",
-        "hole.io": "holeio/index.html",
-        "temple run 2": "temple-run-2/index.html",
-        "crossy road": "crossy-road/index.html",
-        "jetpack joyride": "jetpack-joyride/index.html",
-        "fruit ninja": "fruitninja/index.html",
-        "cut the rope": "ctr/index.html",
-        "bad ice cream": "bad-ice-cream/index.html",
-        "fireboy and watergirl": "fireboywatergirlforesttemple/index.html",
-        "vex 7": "vex7/index.html",
-        "ovo": "ovo/index.html",
-        "rooftop snipers": "rooftop-snipers/index.html",
-        "getaway shootout": "getaway-shootout/index.html",
-        "soccer random": "soccer-random/index.html",
-        "volley random": "volley-random/index.html",
-        "boxing random": "boxing-random/index.html",
-        "drive mad": "drive-mad/index.html",
-        "eggy car": "eggy-car/index.html",
-        "cluster rush": "cluster-rush/index.html",
-        "smash karts": "smashkarts/index.html",
-        "time shooter 3": "time-shooter-3/index.html",
-        "funny shooter 2": "funny-shooter-2/index.html",
-        "doom": "doom/index.html",
-        "world's hardest game": "worlds-hardest-game/index.html",
-        "the impossible quiz": "impossiblequiz/index.html",
-        "wordle": "wordle/index.html",
-        "chess": "chess/index.html",
-        "hextris": "hextris/index.html",
-        "pac-man": "pacman/index.html"
+    const ubgBase = ["https:", "", "ubg77.github.io"].join("/") + "/";
+    const ubgMap = {
+        "slope": "edit/slope/",
+        "1v1.lol": "update-js/1v1-lol/",
+        "retro bowl": "game131022/retro-bowl/",
+        "subway surfers": "update-js/subway-surfers/",
+        "drift hunters": "edit/drift-hunters/",
+        "moto x3m": "edit/moto-x3m/",
+        "basket random": "edit/basket-random/",
+        "run 3": "edit/run-3/",
+        "geometry dash": "edit/geometry-dash/",
+        "cookie clicker": "edit/cookie-clicker/",
+        "bitlife": "edit/bitlife/",
+        "tunnel rush": "edit/tunnel-rush/",
+        "snow rider 3d": "edit/snow-rider-3d/",
+        "stickman hook": "edit/stickman-hook/",
+        "happy wheels": "edit/happy-wheels/",
+        "paper.io 2": "edit/paper-io-2/",
+        "hole.io": "edit/hole-io/",
+        "temple run 2": "edit/temple-run-2/",
+        "crossy road": "edit/crossy-road/",
+        "jetpack joyride": "edit/jetpack-joyride/",
+        "fruit ninja": "edit/fruit-ninja/",
+        "cut the rope": "edit/cut-the-rope/",
+        "bad ice cream": "edit/bad-ice-cream/",
+        "fireboy and watergirl": "edit/fireboy-and-watergirl/",
+        "vex 7": "edit/vex-7/",
+        "ovo": "edit/ovo/",
+        "rooftop snipers": "edit/rooftop-snipers/",
+        "getaway shootout": "edit/getaway-shootout/",
+        "soccer random": "edit/soccer-random/",
+        "volley random": "edit/volley-random/",
+        "boxing random": "edit/boxing-random/",
+        "drive mad": "edit/drive-mad/",
+        "eggy car": "edit/eggy-car/",
+        "cluster rush": "edit/cluster-rush/",
+        "smash karts": "edit/smash-karts/",
+        "time shooter 3": "edit/time-shooter-3/",
+        "funny shooter 2": "edit/funny-shooter-2/",
+        "world's hardest game": "edit/worlds-hardest-game/",
+        "the impossible quiz": "edit/the-impossible-quiz/"
     };
 
-    if (assetsMap[clean]) {
-        return cdnBase + assetsMap[clean];
+    if (clean === "minecraft classic") {
+        return ["https:", "", "classic.minecraft.net"].join("/") + "/";
+    }
+    if (clean === "2048") {
+        return ["https:", "", "play2048.co"].join("/") + "/";
+    }
+    if (ubgMap[clean]) {
+        return ubgBase + ubgMap[clean];
     }
     return "";
 }
@@ -65,7 +59,11 @@ function launchLocalHtmlGame(iframe, title, category) {
     const verifiedUrl = getVerifiedGameUrl(title);
     if (verifiedUrl) {
         iframe.removeAttribute("srcdoc");
-        iframe.src = verifiedUrl;
+        if (typeof scramjetController !== "undefined" && scramjetController && typeof bareMuxReady !== "undefined" && bareMuxReady) {
+            iframe.src = scramjetController.encodeUrl(verifiedUrl);
+        } else {
+            iframe.src = verifiedUrl;
+        }
         return;
     }
 
