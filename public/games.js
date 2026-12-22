@@ -1,40 +1,8 @@
-const REAL_GAME_URLS = {
-    "Slope": "https://github.io",
-    "1v1.LOL": "https://github.io",
-    "Retro Bowl": "https://github.io",
-    "Subway Surfers": "https://github.io",
-    "Minecraft Classic": "https://minecraft.net",
-    "2048": "https://play2048.co",
-    "Flappy Bird": "https://flappybird.io",
-    "Drift Hunters": "https://github.io",
-    "Moto X3M": "https://github.io",
-    "Snake.io": "https://slither.io",
-    "Tetris": "https://tetris.com",
-    "Basket Random": "https://github.io",
-    "Cookie Clicker": "https://dashnet.org",
-    "Run 3": "https://github.io",
-    "Geometry Dash": "https://github.io",
-    "Tunnel Rush": "https://github.io",
-    "Snow Rider 3D": "https://github.io",
-    "Stickman Hook": "https://github.io",
-    "Drive Mad": "https://github.io",
-    "BitLife": "https://github.io"
-};
-
 function launchLocalHtmlGame(iframe, title, category) {
-    const cleanTitle = String(title || "Arcade").replace(/\s*#\d+$/, "").trim();
-    const realUrl = REAL_GAME_URLS[cleanTitle];
-
-    if (realUrl) {
-        iframe.removeAttribute("srcdoc");
-        iframe.src = realUrl;
-        return;
-    }
-
     const safeTitle = String(title || "Game").replace(/[<>&"']/g, "");
-    const mode = /shooter|1v1|krunker|shell|zombs|doom|quake|space/i.test(title + category)
+    const mode = /shooter|1v1|krunker|shell|zombs|doom|quake|space|galaga|invaders/i.test(title + category)
         ? "shooter"
-        : (/puzzle|2048|tetris|sudoku|chess|checkers|minesweeper|wordle/i.test(title + category)
+        : (/puzzle|2048|tetris|sudoku|chess|checkers|minesweeper|wordle|suika|cookie/i.test(title + category)
             ? "catch"
             : "runner");
 
@@ -46,14 +14,14 @@ function launchLocalHtmlGame(iframe, title, category) {
 <style>
   html, body { margin:0; padding:0; width:100%; height:100%; background:#070d09; color:#fff; font-family:Inter,Arial,sans-serif; display:flex; flex-direction:column; align-items:center; justify-content:center; overflow:hidden; }
   .hud { display:flex; gap:18px; font-weight:800; font-size:15px; color:#4ade80; margin-bottom:10px; }
-  canvas { background:#0f1912; border:2px solid #263b2c; border-radius:14px; box-shadow:0 12px 35px rgba(0,0,0,0.7); }
+  canvas { background:#0f1912; border:2px solid #263b2c; border-radius:14px; box-shadow:0 12px 35px rgba(0,0,0,0.7); cursor:pointer; }
   .hint { margin-top:10px; font-size:12px; color:#8ca193; }
 </style>
 </head>
 <body>
   <div class="hud"><span>${safeTitle}</span><span id="sc">Score: 0</span><span id="hi">Best: 0</span></div>
   <canvas id="c" width="640" height="380"></canvas>
-  <div class="hint">Controls: Arrow Keys / WASD / Space / Click to Jump or Shoot</div>
+  <div class="hint">${mode === "runner" ? "Click / Space / W / Up Arrow to Jump" : (mode === "shooter" ? "Left/Right or A/D to Move · Space or Click to Shoot" : "Left/Right or A/D or Mouse to Catch Gold Stars")}</div>
 <script>
 const c = document.getElementById("c"), ctx = c.getContext("2d");
 const mode = "${mode}";
@@ -66,13 +34,19 @@ const keys = {};
 document.addEventListener("keydown", e => {
   keys[e.key.toLowerCase()] = true;
   if (over && (e.key === " " || e.key === "Enter")) reset();
-  if (!over && mode === "runner" && (e.key === " " || e.key === "ArrowUp" || e.key.toLowerCase() === "w") && player.y >= 298) player.vy = -13;
+  if (!over && mode === "runner" && (e.key === " " || e.key === "ArrowUp" || e.key.toLowerCase() === "w") && player.y >= 298) player.vy = -13.2;
   if (!over && mode === "shooter" && e.key === " ") bullets.push({ x: player.x + 13, y: player.y - 8 });
 });
 document.addEventListener("keyup", e => { keys[e.key.toLowerCase()] = false; });
+c.addEventListener("mousemove", e => {
+  if (mode !== "runner" && !over) {
+    const rect = c.getBoundingClientRect();
+    player.x = Math.max(10, Math.min(598, (e.clientX - rect.left) * (c.width / rect.width) - 16));
+  }
+});
 c.addEventListener("pointerdown", () => {
   if (over) { reset(); return; }
-  if (mode === "runner" && player.y >= 298) player.vy = -13;
+  if (mode === "runner" && player.y >= 298) player.vy = -13.2;
   if (mode === "shooter") bullets.push({ x: player.x + 13, y: player.y - 8 });
 });
 

@@ -1640,43 +1640,11 @@ setTimeout(() =&gt; {
 
 
 &lt;/script&gt;
-    &lt;script&gt;const REAL_GAME_URLS = {
-    &quot;Slope&quot;: &quot;https://github.io&quot;,
-    &quot;1v1.LOL&quot;: &quot;https://github.io&quot;,
-    &quot;Retro Bowl&quot;: &quot;https://github.io&quot;,
-    &quot;Subway Surfers&quot;: &quot;https://github.io&quot;,
-    &quot;Minecraft Classic&quot;: &quot;https://minecraft.net&quot;,
-    &quot;2048&quot;: &quot;https://play2048.co&quot;,
-    &quot;Flappy Bird&quot;: &quot;https://flappybird.io&quot;,
-    &quot;Drift Hunters&quot;: &quot;https://github.io&quot;,
-    &quot;Moto X3M&quot;: &quot;https://github.io&quot;,
-    &quot;Snake.io&quot;: &quot;https://slither.io&quot;,
-    &quot;Tetris&quot;: &quot;https://tetris.com&quot;,
-    &quot;Basket Random&quot;: &quot;https://github.io&quot;,
-    &quot;Cookie Clicker&quot;: &quot;https://dashnet.org&quot;,
-    &quot;Run 3&quot;: &quot;https://github.io&quot;,
-    &quot;Geometry Dash&quot;: &quot;https://github.io&quot;,
-    &quot;Tunnel Rush&quot;: &quot;https://github.io&quot;,
-    &quot;Snow Rider 3D&quot;: &quot;https://github.io&quot;,
-    &quot;Stickman Hook&quot;: &quot;https://github.io&quot;,
-    &quot;Drive Mad&quot;: &quot;https://github.io&quot;,
-    &quot;BitLife&quot;: &quot;https://github.io&quot;
-};
-
-function launchLocalHtmlGame(iframe, title, category) {
-    const cleanTitle = String(title || &quot;Arcade&quot;).replace(/\s*#\d+$/, &quot;&quot;).trim();
-    const realUrl = REAL_GAME_URLS[cleanTitle];
-
-    if (realUrl) {
-        iframe.removeAttribute(&quot;srcdoc&quot;);
-        iframe.src = realUrl;
-        return;
-    }
-
+    &lt;script&gt;function launchLocalHtmlGame(iframe, title, category) {
     const safeTitle = String(title || &quot;Game&quot;).replace(/[&lt;&gt;&amp;&quot;']/g, &quot;&quot;);
-    const mode = /shooter|1v1|krunker|shell|zombs|doom|quake|space/i.test(title + category)
+    const mode = /shooter|1v1|krunker|shell|zombs|doom|quake|space|galaga|invaders/i.test(title + category)
         ? &quot;shooter&quot;
-        : (/puzzle|2048|tetris|sudoku|chess|checkers|minesweeper|wordle/i.test(title + category)
+        : (/puzzle|2048|tetris|sudoku|chess|checkers|minesweeper|wordle|suika|cookie/i.test(title + category)
             ? &quot;catch&quot;
             : &quot;runner&quot;);
 
@@ -1688,14 +1656,14 @@ function launchLocalHtmlGame(iframe, title, category) {
 &lt;style&gt;
   html, body { margin:0; padding:0; width:100%; height:100%; background:#070d09; color:#fff; font-family:Inter,Arial,sans-serif; display:flex; flex-direction:column; align-items:center; justify-content:center; overflow:hidden; }
   .hud { display:flex; gap:18px; font-weight:800; font-size:15px; color:#4ade80; margin-bottom:10px; }
-  canvas { background:#0f1912; border:2px solid #263b2c; border-radius:14px; box-shadow:0 12px 35px rgba(0,0,0,0.7); }
+  canvas { background:#0f1912; border:2px solid #263b2c; border-radius:14px; box-shadow:0 12px 35px rgba(0,0,0,0.7); cursor:pointer; }
   .hint { margin-top:10px; font-size:12px; color:#8ca193; }
 &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
   &lt;div class=&quot;hud&quot;&gt;&lt;span&gt;${safeTitle}&lt;/span&gt;&lt;span id=&quot;sc&quot;&gt;Score: 0&lt;/span&gt;&lt;span id=&quot;hi&quot;&gt;Best: 0&lt;/span&gt;&lt;/div&gt;
   &lt;canvas id=&quot;c&quot; width=&quot;640&quot; height=&quot;380&quot;&gt;&lt;/canvas&gt;
-  &lt;div class=&quot;hint&quot;&gt;Controls: Arrow Keys / WASD / Space / Click to Jump or Shoot&lt;/div&gt;
+  &lt;div class=&quot;hint&quot;&gt;${mode === &quot;runner&quot; ? &quot;Click / Space / W / Up Arrow to Jump&quot; : (mode === &quot;shooter&quot; ? &quot;Left/Right or A/D to Move · Space or Click to Shoot&quot; : &quot;Left/Right or A/D or Mouse to Catch Gold Stars&quot;)}&lt;/div&gt;
 &lt;script&gt;
 const c = document.getElementById(&quot;c&quot;), ctx = c.getContext(&quot;2d&quot;);
 const mode = &quot;${mode}&quot;;
@@ -1708,13 +1676,19 @@ const keys = {};
 document.addEventListener(&quot;keydown&quot;, e =&gt; {
   keys[e.key.toLowerCase()] = true;
   if (over &amp;&amp; (e.key === &quot; &quot; || e.key === &quot;Enter&quot;)) reset();
-  if (!over &amp;&amp; mode === &quot;runner&quot; &amp;&amp; (e.key === &quot; &quot; || e.key === &quot;ArrowUp&quot; || e.key.toLowerCase() === &quot;w&quot;) &amp;&amp; player.y &gt;= 298) player.vy = -13;
+  if (!over &amp;&amp; mode === &quot;runner&quot; &amp;&amp; (e.key === &quot; &quot; || e.key === &quot;ArrowUp&quot; || e.key.toLowerCase() === &quot;w&quot;) &amp;&amp; player.y &gt;= 298) player.vy = -13.2;
   if (!over &amp;&amp; mode === &quot;shooter&quot; &amp;&amp; e.key === &quot; &quot;) bullets.push({ x: player.x + 13, y: player.y - 8 });
 });
 document.addEventListener(&quot;keyup&quot;, e =&gt; { keys[e.key.toLowerCase()] = false; });
+c.addEventListener(&quot;mousemove&quot;, e =&gt; {
+  if (mode !== &quot;runner&quot; &amp;&amp; !over) {
+    const rect = c.getBoundingClientRect();
+    player.x = Math.max(10, Math.min(598, (e.clientX - rect.left) * (c.width / rect.width) - 16));
+  }
+});
 c.addEventListener(&quot;pointerdown&quot;, () =&gt; {
   if (over) { reset(); return; }
-  if (mode === &quot;runner&quot; &amp;&amp; player.y &gt;= 298) player.vy = -13;
+  if (mode === &quot;runner&quot; &amp;&amp; player.y &gt;= 298) player.vy = -13.2;
   if (mode === &quot;shooter&quot;) bullets.push({ x: player.x + 13, y: player.y - 8 });
 });
 
@@ -1942,19 +1916,21 @@ loop();
         function navigateTo(raw) {
             const target = normalizeUrl(raw);
             if (!target) return;
-            const tab = tabs.find(t =&gt; t.id === activeTabId);
-            if (tab) {
-                tab.mode = &quot;web&quot;;
-                tab.url = target;
-                try { tab.title = new URL(target).hostname.replace(&quot;www.&quot;, &quot;&quot;); } catch { tab.title = &quot;Web&quot;; }
-                switchTab(tab.id);
-            }
             if (scramjetController &amp;&amp; bareMuxReady) {
+                const tab = tabs.find(t =&gt; t.id === activeTabId);
+                if (tab) {
+                    tab.mode = &quot;web&quot;;
+                    tab.url = target;
+                    try { tab.title = new URL(target).hostname.replace(&quot;www.&quot;, &quot;&quot;); } catch { tab.title = &quot;Web&quot;; }
+                    switchTab(tab.id);
+                }
                 browserView.src = scramjetController.encodeUrl(target);
             } else {
-                browserView.src = `${RENDER_BACKEND}/?url=${encodeURIComponent(target)}`;
+                window.open(`${RENDER_BACKEND}/?url=${encodeURIComponent(target)}`, &quot;_blank&quot;);
+                statusEl.textContent = &quot;Opened &quot; + target + &quot; in Moss Proxy Tab&quot;;
             }
         }
+
 
 
         function handleUrlSubmit(e) { e.preventDefault(); navigateTo(urlInput.value); }

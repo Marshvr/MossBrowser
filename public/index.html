@@ -1110,19 +1110,21 @@
         function navigateTo(raw) {
             const target = normalizeUrl(raw);
             if (!target) return;
-            const tab = tabs.find(t => t.id === activeTabId);
-            if (tab) {
-                tab.mode = "web";
-                tab.url = target;
-                try { tab.title = new URL(target).hostname.replace("www.", ""); } catch { tab.title = "Web"; }
-                switchTab(tab.id);
-            }
             if (scramjetController && bareMuxReady) {
+                const tab = tabs.find(t => t.id === activeTabId);
+                if (tab) {
+                    tab.mode = "web";
+                    tab.url = target;
+                    try { tab.title = new URL(target).hostname.replace("www.", ""); } catch { tab.title = "Web"; }
+                    switchTab(tab.id);
+                }
                 browserView.src = scramjetController.encodeUrl(target);
             } else {
-                browserView.src = `${RENDER_BACKEND}/?url=${encodeURIComponent(target)}`;
+                window.open(`${RENDER_BACKEND}/?url=${encodeURIComponent(target)}`, "_blank");
+                statusEl.textContent = "Opened " + target + " in Moss Proxy Tab";
             }
         }
+
 
 
         function handleUrlSubmit(e) { e.preventDefault(); navigateTo(urlInput.value); }
