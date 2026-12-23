@@ -1,17 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
-  <foreignObject width="100%" height="100%">
-    <div xmlns="http://www.w3.org/1999/xhtml" id="moss-svg-root" style="width:100vw;height:100vh;margin:0;padding:0;overflow:hidden;">
-      
+  <foreignObject x="0" y="0" width="100%" height="100%">
+    <div xmlns="http://www.w3.org/1999/xhtml" id="moss-svg-root" style="position:fixed;inset:0;width:100vw;height:100vh;margin:0;padding:0;display:flex;flex-direction:column;overflow:hidden;background:radial-gradient(circle at 50% 18%, #102417 0%, #070d09 75%);color:#fff;font-family:Inter,system-ui,sans-serif;">
+      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+      <style><![CDATA[
 
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Moss</title>
-    
-    
-    
-    <style>
         :root {
             --bg-dark: #070d09;
             --bg-bar: #0f1912;
@@ -854,9 +847,11 @@
             color: var(--text-muted);
             z-index: 20;
         }
-    </style>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" /><style>body { width: 100vw !important; height: 100vh !important; margin: 0; padding: 0; display: flex; flex-direction: column; overflow: hidden; }</style></head>
-<body>
+    
+.content-area { flex: 1 !important; width: 100vw !important; position: relative !important; overflow: hidden !important; }
+.home-view, #games-view, #chat-view, #browser-view { position: relative !important; top: auto !important; left: auto !important; right: auto !important; bottom: auto !important; width: 100% !important; }
+      ]]></style>
+      
     <canvas id="snow-canvas"></canvas>
 
     <div class="tab-bar">
@@ -883,8 +878,8 @@
         <button class="nav-btn" title="Fullscreen" onclick="toggleFullscreen()"><i class="fa-solid fa-up-right-and-down-left-from-center"></i></button>
         <button class="nav-btn" id="moss-top-settings-btn" title="Settings" onclick="window.toggleSettings()"><i class="fa-solid fa-gear"></i></button>
     </div>
-    <div class="content-area" style="flex:1;display:flex;width:100vw;height:calc(100vh - 112px);position:relative;overflow:hidden;">
-        <div class="home-view" id="home-view" style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;">
+    <div class="content-area">
+        <div class="home-view" id="home-view">
             <div class="logo-wrapper">
                 <svg class="santa-hat" id="santa-hat" viewBox="0 0 64 64" fill="none">
                     <path d="M12 46C14 26 30 14 48 18C44 28 46 38 52 46H12Z" fill="#ef4444" />
@@ -910,7 +905,7 @@
                 <div class="shortcut-card" onclick="navigateTo('https://chatgpt.com')"><div class="shortcut-icon"><i class="fa-solid fa-robot"></i></div><div class="shortcut-label">ChatGPT</div></div>
             </div>
         </div>
-        <div id="games-view" style="width:100%;height:100%;position:relative;flex-direction:column;">
+        <div id="games-view">
             <div class="games-header">
                 <div style="font-size:18px;font-weight:900;display:flex;align-items:center;gap:8px;">
                     <i class="fa-solid fa-gamepad" style="color:var(--accent);"></i> Moss Arcade <span id="games-count-badge" style="font-size:12px;color:var(--accent);background:rgba(74,222,128,0.12);padding:3px 10px;border-radius:999px;"></span>
@@ -931,7 +926,7 @@
                 <iframe id="game-frame" title="Game Player"></iframe>
             </div>
         </div>
-        <div id="chat-view" style="width:100%;height:100%;position:relative;">
+        <div id="chat-view">
             <div id="discord-auth-gate" style="position:absolute;inset:0;background:rgba(7,13,9,0.95);backdrop-filter:blur(8px);z-index:40;display:flex;align-items:center;justify-content:center;">
                 <div style="width:320px;background:var(--bg-bar);border:1px solid var(--border);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:12px;box-shadow:0 16px 40px rgba(0,0,0,0.7);">
                     <div style="font-size:18px;font-weight:900;color:white;display:flex;align-items:center;gap:8px;">
@@ -982,7 +977,7 @@
             </div>
         </div>
 
-        <iframe id="browser-view" style="width:100%;height:100%;border:none;background:#fff;" title="Moss browser content"></iframe>
+        <iframe id="browser-view" title="Moss browser content"></iframe>
     </div>
 
     <div class="status-bar">
@@ -2025,69 +2020,100 @@ function launchLocalHtmlGame(iframe, title) {
         if (autoUrl) navigateTo(autoUrl);
     
 ]]></script>
-<script><![CDATA[
 
-window.toggleSettings = function () {
-  var host = document.getElementById("moss-svg-root") || document.documentElement;
-  var panel = document.getElementById("moss-settings-panel");
-  if (!panel) {
-    panel = document.createElement("div");
-    panel.id = "moss-settings-panel";
-    panel.style.cssText = "position:fixed;top:92px;right:14px;width:290px;background:#0f1912;border:2px solid #4ade80;border-radius:16px;padding:16px;z-index:2147483647;box-shadow:0 16px 40px rgba(0,0,0,0.95);color:white;display:none;flex-direction:column;gap:10px;font-family:Inter,sans-serif;";
-    var top = document.createElement("div");
-    top.style.cssText = "display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:15px;";
-    var lbl = document.createElement("span");
-    lbl.textContent = "Moss Settings";
-    var cls = document.createElement("button");
-    cls.textContent = "X";
-    cls.style.cssText = "background:transparent;border:none;color:#8ca193;font-weight:900;cursor:pointer;font-size:14px;";
-    cls.onclick = function () { panel.style.display = "none"; };
-    top.appendChild(lbl);
-    top.appendChild(cls);
-    panel.appendChild(top);
+      <script><![CDATA[
 
-    var row = document.createElement("div");
-    row.style.cssText = "display:flex;gap:6px;";
-    ["#4ade80", "#38bdf8", "#f87171", "#c084fc", "#fbbf24"].forEach(function (hex) {
-      var b = document.createElement("button");
-      b.style.cssText = "flex:1;height:26px;border-radius:8px;border:none;background:" + hex + ";cursor:pointer;";
-      b.onclick = function () {
-        var root = document.getElementById("moss-svg-root");
-        if (root) root.style.setProperty("--accent", hex);
+(function () {
+  window.toggleSettings = function () {
+    var host = document.getElementById("moss-svg-root") || document.documentElement;
+    var panel = document.getElementById("moss-settings-panel");
+    if (!panel) {
+      panel = document.createElement("div");
+      panel.id = "moss-settings-panel";
+      panel.style.cssText = "position:fixed;top:92px;right:14px;width:290px;background:#0f1912;border:2px solid #4ade80;border-radius:16px;padding:16px;z-index:2147483647;box-shadow:0 16px 40px rgba(0,0,0,0.95);color:white;display:none;flex-direction:column;gap:10px;font-family:Inter,sans-serif;";
+
+      var headerRow = document.createElement("div");
+      headerRow.style.cssText = "display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:15px;";
+      var titleEl = document.createElement("span");
+      titleEl.textContent = "Moss Settings";
+      var closeEl = document.createElement("button");
+      closeEl.textContent = "X";
+      closeEl.style.cssText = "background:transparent;border:none;color:#8ca193;font-weight:900;cursor:pointer;font-size:14px;";
+      closeEl.onclick = function () { panel.style.display = "none"; };
+      headerRow.appendChild(titleEl);
+      headerRow.appendChild(closeEl);
+      panel.appendChild(headerRow);
+
+      var colorsRow = document.createElement("div");
+      colorsRow.style.cssText = "display:flex;gap:6px;";
+      ["#4ade80", "#38bdf8", "#f87171", "#c084fc", "#fbbf24"].forEach(function (hex) {
+        var swatch = document.createElement("button");
+        swatch.style.cssText = "flex:1;height:26px;border-radius:8px;border:none;background:" + hex + ";cursor:pointer;";
+        swatch.onclick = function () {
+          var root = document.getElementById("moss-svg-root");
+          if (root) root.style.setProperty("--accent", hex);
+        };
+        colorsRow.appendChild(swatch);
+      });
+      panel.appendChild(colorsRow);
+
+      var prevBtn = document.createElement("button");
+      prevBtn.textContent = localStorage.getItem("moss_prevent_close") === "1" ? "Prevent Closing Tab: ON" : "Prevent Closing Tab: OFF";
+      prevBtn.style.cssText = "background:#16241b;border:1px solid #263b2c;color:#4ade80;border-radius:8px;padding:8px;font-size:12px;font-weight:800;cursor:pointer;";
+      prevBtn.onclick = function () {
+        var next = localStorage.getItem("moss_prevent_close") === "1" ? "0" : "1";
+        localStorage.setItem("moss_prevent_close", next);
+        prevBtn.textContent = next === "1" ? "Prevent Closing Tab: ON" : "Prevent Closing Tab: OFF";
       };
-      row.appendChild(b);
-    });
-    panel.appendChild(row);
+      panel.appendChild(prevBtn);
 
-    var prevBtn = document.createElement("button");
-    prevBtn.textContent = localStorage.getItem("moss_prevent_close") === "1" ? "Prevent Closing Tab: ON" : "Prevent Closing Tab: OFF";
-    prevBtn.style.cssText = "background:#16241b;border:1px solid #263b2c;color:#4ade80;border-radius:8px;padding:8px;font-size:12px;font-weight:800;cursor:pointer;";
-    prevBtn.onclick = function () {
-      var next = localStorage.getItem("moss_prevent_close") === "1" ? "0" : "1";
-      localStorage.setItem("moss_prevent_close", next);
-      prevBtn.textContent = next === "1" ? "Prevent Closing Tab: ON" : "Prevent Closing Tab: OFF";
-    };
-    panel.appendChild(prevBtn);
+      [["Default Moss", "default"], ["Classroom", "classroom"], ["Google Drive", "drive"], ["Wikipedia", "wikipedia"]].forEach(function (pair) {
+        var cloakBtn = document.createElement("button");
+        cloakBtn.textContent = "Cloak: " + pair[0];
+        cloakBtn.style.cssText = "background:#16241b;border:1px solid #263b2c;color:white;border-radius:8px;padding:7px;font-size:12px;font-weight:700;cursor:pointer;";
+        cloakBtn.onclick = function () { if (typeof applyTabCloak === "function") applyTabCloak(pair[1]); };
+        panel.appendChild(cloakBtn);
+      });
 
-    [["Default Moss", "default"], ["Classroom", "classroom"], ["Google Drive", "drive"], ["Wikipedia", "wikipedia"]].forEach(function (pair) {
-      var cb = document.createElement("button");
-      cb.textContent = "Cloak: " + pair[0];
-      cb.style.cssText = "background:#16241b;border:1px solid #263b2c;color:white;border-radius:8px;padding:7px;font-size:12px;font-weight:700;cursor:pointer;";
-      cb.onclick = function () { if (typeof applyTabCloak === "function") applyTabCloak(pair[1]); };
-      panel.appendChild(cb);
+      host.appendChild(panel);
+    }
+    panel.style.display = panel.style.display === "flex" ? "none" : "flex";
+  };
+
+  var gearBtn = document.getElementById("moss-top-settings-btn");
+  if (gearBtn) gearBtn.onclick = window.toggleSettings;
+
+  function syncSvgLayout() {
+    var contentH = Math.max(420, window.innerHeight - 112) + "px";
+    var ca = document.querySelector(".content-area");
+    if (ca) {
+      ca.style.height = contentH;
+      ca.style.minHeight = contentH;
+    }
+    var hv = document.getElementById("home-view");
+    if (hv && hv.style.display !== "none") {
+      hv.style.display = "flex";
+      hv.style.flexDirection = "column";
+      hv.style.alignItems = "center";
+      hv.style.justifyContent = "center";
+      hv.style.width = "100%";
+      hv.style.height = contentH;
+    }
+    ["games-view", "chat-view", "browser-view"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el && el.style.display !== "none") {
+        el.style.width = "100%";
+        el.style.height = contentH;
+      }
     });
-    host.appendChild(panel);
   }
-  panel.style.display = panel.style.display === "flex" ? "none" : "flex";
-};
 
-var gearBtn = document.getElementById("moss-top-settings-btn");
-if (gearBtn) gearBtn.onclick = window.toggleSettings;
+  window.addEventListener("resize", syncSvgLayout);
+  setInterval(syncSvgLayout, 200);
+  syncSvgLayout();
+})();
 
-]]></script></body>
-
-
-
+]]></script>
     </div>
   </foreignObject>
 </svg>
