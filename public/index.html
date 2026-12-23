@@ -1005,7 +1005,8 @@
         async function initProxy() {
             try {
                 if ("serviceWorker" in navigator) {
-                    await navigator.serviceWorker.register("/sw.js", { scope: "/" });
+                    const reg = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
+                    await reg.update();
                     await navigator.serviceWorker.ready;
                 }
                 const { ScramjetController } = $scramjetLoadController();
@@ -1030,6 +1031,7 @@
             }
         }
         proxyReadyPromise = initProxy();
+
 
 
 
