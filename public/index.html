@@ -1154,11 +1154,12 @@
                 browserView.removeAttribute("srcdoc");
                 browserView.src = scramjetController.encodeUrl(target);
             } else {
-                const p = new URLSearchParams({ url: target, cloak: "classroom" });
+                const p = new URLSearchParams({ url: target, embed: "1", cloak: "classroom" });
                 openUrlInAboutBlank(RENDER_BACKEND + "/?" + p.toString());
                 statusEl.textContent = "Opened " + target + " in about:blank Cloak";
             }
         }
+
 
 
         function handleUrlSubmit(e) { e.preventDefault(); navigateTo(urlInput.value); }
@@ -1324,17 +1325,26 @@
         if (urlParams.get("cloak") === "classroom") {
             applyTabCloak("classroom");
         }
+        if (urlParams.get("embed") === "1") {
+            document.querySelector(".tab-bar").style.display = "none";
+            document.querySelector(".nav-bar").style.display = "none";
+            document.querySelector(".status-bar").style.display = "none";
+        }
         const autoUrl = urlParams.get("url");
         if (autoUrl) {
             proxyReadyPromise.then(() => {
                 const target = normalizeUrl(autoUrl);
+                homeView.style.display = "none";
+                browserView.style.display = "block";
                 if (scramjetController && bareMuxReady) {
-                    browserView.style.display = "block";
-                    homeView.style.display = "none";
                     browserView.src = scramjetController.encodeUrl(target);
+                } else {
+                    // Fallback if browser blocks Service Workers inside an opaque about:blank iframe
+                    window.top.location.href = RENDER_BACKEND + "/?url=" + encodeURIComponent(target) + "&cloak=classroom";
                 }
             });
         }
+
     </script>
 </body>
 </html>
