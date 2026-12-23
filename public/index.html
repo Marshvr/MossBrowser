@@ -978,7 +978,7 @@
             </div>
         </div>
 
-        <iframe id="browser-view" title="Moss browser content"></iframe>
+        <iframe id="browser-view" title="Moss browser content" sandbox="allow-scripts allow-forms allow-same-origin allow-popups"></iframe>
     </div>
 
     <div class="status-bar">
@@ -1140,14 +1140,15 @@
         }
 
         async function navigateTo(raw) {
-            const target = normalizeUrl(raw);
+            const q = raw.trim();
+            const target = normalizeUrl(q);
             if (!target) return;
 
             const tab = tabs.find(t => t.id === activeTabId);
             if (tab) {
                 tab.mode = "web";
                 tab.url = target;
-                try { tab.title = new URL(target).hostname.replace("www.", ""); } catch { tab.title = "Web"; }
+                try { tab.title = new URL(target).hostname.replace("www.", ""); } catch { tab.title = q; }
                 switchTab(tab.id);
             }
 
@@ -1159,18 +1160,21 @@
                 return;
             }
 
+            const isSearch = !/^https?:\/\//i.test(q) && (!q.includes(".") || q.includes(" "));
+            const fetchTarget = isSearch
+                ? ("https://duckduckgo.com?" + new URLSearchParams({ q }).toString())
+                : target;
+
             browserView.removeAttribute("src");
             browserView.srcdoc = `<!DOCTYPE html><html><body style="margin:0;background:#070d09;color:#4ade80;font-family:Inter,Arial,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;font-weight:800;">Loading ${target.replace(/[<>&"']/g, "")}...</body></html>`;
             try {
-                const p = new URLSearchParams({ url: target });
+                const p = new URLSearchParams({ url: fetchTarget });
                 const res = await fetch(RENDER_BACKEND + "/api/proxy?" + p.toString());
-                const html = await res.text();
-                browserView.srcdoc = html;
-            } catch (err) {
+                browserView.srcdoc = await res.text();
+            } catch {
                 browserView.srcdoc = `<!DOCTYPE html><html><body style="margin:0;background:#070d09;color:#f87171;font-family:Inter,Arial,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;padding:20px;text-align:center;">Proxy waking up — try searching again in 10 seconds.</body></html>`;
             }
         }
-
 
         function handleUrlSubmit(e) { e.preventDefault(); navigateTo(urlInput.value); }
         function handleHomeSearch(e) { e.preventDefault(); navigateTo(document.getElementById("home-search-input").value); }
