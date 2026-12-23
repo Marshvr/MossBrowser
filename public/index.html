@@ -1120,6 +1120,8 @@
 
         function openUrlInAboutBlank(targetUrl) {
             const win = window.open("about:blank", "_blank");
+            const p = new URLSearchParams({ url: target, embed: "1" });
+            openUrlInAboutBlank(RENDER_BACKEND + "/" + "?" + p.toString());
             if (!win) {
                 alert("Popup blocked! Allow popups for Moss to open links in about:blank.");
                 return;
@@ -1324,7 +1326,17 @@
             document.querySelector(".status-bar").style.display = "none";
         }
         const autoUrl = urlParams.get("url");
-        if (autoUrl) navigateTo(autoUrl);
+        if (autoUrl) {
+            proxyReadyPromise.then(() => {
+                const target = normalizeUrl(autoUrl);
+                if (scramjetController && bareMuxReady) {
+                    browserView.style.display = "block";
+                    homeView.style.display = "none";
+                    browserView.src = scramjetController.encodeUrl(target);
+                }
+            });
+        }
+
     </script>
 </body>
 </html>
