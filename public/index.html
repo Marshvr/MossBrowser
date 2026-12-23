@@ -1084,12 +1084,12 @@
         function renderTabs() {
             const container = document.getElementById("tabs-container");
             container.innerHTML = tabs.map(t => `
-                        <div class="tab ${t.id === activeTabId ? 'active' : ''}" onclick="switchTab('${t.id}')">
-                            <i class="fa-solid ${t.mode === 'games' ? 'fa-gamepad' : (t.mode === 'chat' ? 'fa-comments' : 'fa-leaf')}" style="color:var(--accent);font-size:11px;"></i>
-                            <span class="tab-title">${t.title}</span>
-                            <span class="tab-close" onclick="closeTab('${t.id}', event)"><i class="fa-solid fa-xmark"></i></span>
-                        </div>
-                    `).join("");
+                            <div class="tab ${t.id === activeTabId ? 'active' : ''}" onclick="switchTab('${t.id}')">
+                                <i class="fa-solid ${t.mode === 'games' ? 'fa-gamepad' : (t.mode === 'chat' ? 'fa-comments' : 'fa-leaf')}" style="color:var(--accent);font-size:11px;"></i>
+                                <span class="tab-title">${t.title}</span>
+                                <span class="tab-close" onclick="closeTab('${t.id}', event)"><i class="fa-solid fa-xmark"></i></span>
+                            </div>
+                        `).join("");
         }
         function openHome() {
             const tab = tabs.find(t => t.id === activeTabId);
@@ -1140,6 +1140,31 @@
             }
         }
 
+        function openProxyInAboutBlank(proxyUrl) {
+            const win = window.open("about:blank", "_blank");
+            if (!win) {
+                alert("Popup blocked! Allow popups for Moss to open searches in about:blank.");
+                return;
+            }
+            try {
+                win.document.title = "Home - Classroom";
+                const icon = win.document.createElement("link");
+                icon.rel = "icon";
+                icon.href = "https://gstatic.com";
+                win.document.head.appendChild(icon);
+
+                const ifr = win.document.createElement("iframe");
+                ifr.src = proxyUrl;
+                ifr.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:none;margin:0;padding:0;";
+                ifr.allow = "fullscreen; microphone; camera; autoplay";
+                win.document.body.style.margin = "0";
+                win.document.body.style.overflow = "hidden";
+                win.document.body.appendChild(ifr);
+            } catch {
+                win.location.href = proxyUrl;
+            }
+        }
+
         async function navigateTo(raw) {
             const target = normalizeUrl(raw);
             if (!target) return;
@@ -1158,18 +1183,18 @@
                 browserView.removeAttribute("srcdoc");
                 browserView.src = scramjetController.encodeUrl(target);
             } else {
-                const p = new URLSearchParams({ url: target, cloak: "classroom" });
+                const p = new URLSearchParams({ url: target, embed: "1" });
                 const proxyUrl = RENDER_BACKEND + "/?" + p.toString();
-                window.open(proxyUrl, "_blank");
+                openProxyInAboutBlank(proxyUrl);
                 browserView.removeAttribute("src");
                 browserView.srcdoc = `<!DOCTYPE html><html><body style="margin:0;background:#070d09;color:#fff;font-family:Inter,Arial,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;gap:14px;text-align:center;padding:20px;">
-                    <div style="font-size:40px;">🌿</div>
-                    <h2 style="margin:0;color:#4ade80;">Opened in Scramjet Proxy</h2>
-                    <p style="margin:0;color:#8ca193;max-width:420px;font-size:14px;">Static mirrors cannot run Service Workers inside an iframe, so <strong>${target.replace(/[<>&"']/g, "")}</strong> opened in a cloaked Scramjet tab.</p>
-                    <a href="${proxyUrl}" target="_blank" rel="noopener" style="background:#4ade80;color:#071b0d;font-weight:900;text-decoration:none;padding:10px 20px;border-radius:10px;font-size:13px;">Open Again</a>
-                </body></html>`;
+                        <div style="font-size:40px;">🌿</div>
+                        <h2 style="margin:0;color:#4ade80;">Opened in about:blank Cloak</h2>
+                        <p style="margin:0;color:#8ca193;max-width:420px;font-size:14px;"><strong>${target.replace(/[<>&"']/g, "")}</strong> opened in a cloaked about:blank Scramjet tab.</p>
+                    </body></html>`;
             }
         }
+
 
 
 
@@ -1261,12 +1286,12 @@
             const list = mossGames.filter(g => (selectedGameCat === "All" || g.cat === selectedGameCat) && g.title.toLowerCase().includes(q));
             if (badgeEl) badgeEl.textContent = list.length + " Games";
             gridEl.innerHTML = list.map(g => `
-                    <div class="game-card" onclick="launchGame('', '${g.title.replace(/'/g, "\\'")}')">
-                        <div class="game-emoji">${g.icon}</div>
-                        <div class="game-title">${g.title}</div>
-                        <div class="game-tag">${g.cat}</div>
-                    </div>
-                `).join("");
+                        <div class="game-card" onclick="launchGame('', '${g.title.replace(/'/g, "\\'")}')">
+                            <div class="game-emoji">${g.icon}</div>
+                            <div class="game-title">${g.title}</div>
+                            <div class="game-tag">${g.cat}</div>
+                        </div>
+                    `).join("");
         }
 
         function launchGame(url, title) {
@@ -1338,14 +1363,25 @@
             applyTabCloak("classroom");
         }
         if (urlParams.get("embed") === "1") {
-            document.querySelector(".tab-bar").style.display = "none";
-            document.querySelector(".nav-bar").style.display = "none";
-            document.querySelector(".status-bar").style.display = "none";
+            const hideStyle = document.createElement("style");
+            hideStyle.textContent = ".tab-bar, .nav-bar, .status-bar { display: none !important; }";
+            document.head.appendChild(hideStyle);
         }
         const autoUrl = urlParams.get("url");
         if (autoUrl) {
-            navigateTo(autoUrl);
+            proxyReadyPromise.then(() => {
+                const target = normalizeUrl(autoUrl);
+                homeView.style.display = "none";
+                browserView.style.display = "block";
+                if (scramjetController && bareMuxReady) {
+                    browserView.src = scramjetController.encodeUrl(target);
+                } else {
+                    window.location.replace(RENDER_BACKEND + "/?url=" + encodeURIComponent(target) + "&embed=1");
+                }
+            });
         }
+    </script>
+
 
     </script>
 </body>
