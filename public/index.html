@@ -1154,11 +1154,23 @@
 
             if (proxyReadyPromise) await proxyReadyPromise;
 
-            if (scramjetController) {
+            if (scramjetController && bareMuxReady) {
                 browserView.removeAttribute("srcdoc");
                 browserView.src = scramjetController.encodeUrl(target);
+            } else {
+                const p = new URLSearchParams({ url: target, cloak: "classroom" });
+                const proxyUrl = RENDER_BACKEND + "/?" + p.toString();
+                window.open(proxyUrl, "_blank");
+                browserView.removeAttribute("src");
+                browserView.srcdoc = `<!DOCTYPE html><html><body style="margin:0;background:#070d09;color:#fff;font-family:Inter,Arial,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;gap:14px;text-align:center;padding:20px;">
+                    <div style="font-size:40px;">🌿</div>
+                    <h2 style="margin:0;color:#4ade80;">Opened in Scramjet Proxy</h2>
+                    <p style="margin:0;color:#8ca193;max-width:420px;font-size:14px;">Static mirrors cannot run Service Workers inside an iframe, so <strong>${target.replace(/[<>&"']/g, "")}</strong> opened in a cloaked Scramjet tab.</p>
+                    <a href="${proxyUrl}" target="_blank" rel="noopener" style="background:#4ade80;color:#071b0d;font-weight:900;text-decoration:none;padding:10px 20px;border-radius:10px;font-size:13px;">Open Again</a>
+                </body></html>`;
             }
         }
+
 
 
 
