@@ -1116,24 +1116,49 @@
         }
 
         async function navigateTo(raw) {
-            const target = normalizeUrl(raw);
+            const query = raw.trim();
+            const target = normalizeUrl(query);
             if (!target) return;
             const tab = tabs.find(t => t.id === activeTabId);
             if (tab) {
                 tab.mode = "web";
                 tab.url = target;
-                try { tab.title = new URL(target).hostname.replace("www.", ""); } catch { tab.title = "Web"; }
+                try { tab.title = new URL(target).hostname.replace("www.", ""); } catch { tab.title = query; }
                 switchTab(tab.id);
             }
             if (proxyReadyPromise) await proxyReadyPromise;
-            browserView.removeAttribute("srcdoc");
             if (scramjetController && bareMuxReady) {
+                browserView.removeAttribute("srcdoc");
                 browserView.src = scramjetController.encodeUrl(target);
-            } else {
-                const p = new URLSearchParams({ url: target, embed: "1" });
-                browserView.src = RENDER_BACKEND + "/" + "?" + p.toString();
+                return;
             }
+
+            // Inside static .svg mirrors (where Chrome blocks iframe Service Workers), render live search results directly in-tab
+            browserView.removeAttribute("src");
+            const safeQ = query.replace(/[<>&"']/g, "");
+            browserView.srcdoc = `<!DOCTYPE html><html><body style="margin:0;background:#070d09;color:#fff;font-family:Inter,Arial,sans-serif;padding:28px;">
+                <div style="max-width:680px;margin:0 auto;">
+                    <div style="color:#4ade80;font-weight:900;font-size:18px;margin-bottom:6px;">🌿 Moss Search · "${safeQ}"</div>
+                    <div id="res" style="color:#8ca193;font-size:14px;">Searching...</div>
+                </div>
+                <script>
+                fetch("https://wikipedia.org" + encodeURIComponent(${JSON.stringify(query)}))
+                  .then(r => r.json())
+                  .then(d => {
+                    const items = (d.query && d.query.search) || [];
+                    const box = document.getElementById("res");
+                    if (!items.length) { box.textContent = "No instant results found for " + ${JSON.stringify(query)}; return; }
+                    box.innerHTML = items.map(it =>
+                      '<div style="background:#0f1912;border:1px solid #263b2c;border-radius:12px;padding:14px;margin-top:12px;">' +
+                      '<div style="color:#4ade80;font-weight:800;font-size:15px;margin-bottom:4px;">' + it.title + '</div>' +
+                      '<div style="color:#cbd5ce;font-size:13px;line-height:1.45;">' + it.snippet + '...</div></div>'
+                    ).join("");
+                  })
+                  .catch(() => { document.getElementById("res").textContent = "Search offline — check connection."; });
+                <\/script>
+            </body></html>`;
         }
+
 
 
 
