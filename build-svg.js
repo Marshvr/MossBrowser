@@ -9,10 +9,21 @@ const xhtmlNs = ["http:", "", "www.w3.org", "1999", "xhtml"].join("/");
 
 const svgBootFix = `
 (function () {
-  var hv = document.getElementById("home-view");
-  if (hv) {
-    hv.style.cssText = "position:relative;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;z-index:5;";
-  }
+  var origSwitchTab = window.switchTab;
+  window.switchTab = function (id) {
+    if (typeof origSwitchTab === "function") origSwitchTab(id);
+    ["home-view", "games-view", "chat-view", "browser-view"].forEach(function (vid) {
+      var el = document.getElementById(vid);
+      if (el && el.style.display !== "none") {
+        el.style.position = "relative";
+        el.style.flex = "1";
+        el.style.width = "100%";
+        el.style.height = "100%";
+      }
+    });
+  };
+  if (typeof activeTabId !== "undefined" && activeTabId) window.switchTab(activeTabId);
+
   function openSvgSettings(e) {
     if (e) { e.preventDefault(); e.stopPropagation(); }
     var host = document.querySelector(".content-area") || document.documentElement;
