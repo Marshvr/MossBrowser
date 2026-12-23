@@ -1018,10 +1018,10 @@
                 });
                 await scramjetController.init();
                 const conn = new BareMux.BareMuxConnection("/baremux/worker.js");
-                const isLocalOrRender = location.hostname === "localhost" || location.hostname === "127.0.0.1" || location.hostname.endsWith(".onrender.com");
-                const wispUrl = isLocalOrRender
-                    ? ((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/wisp/")
-                    : ("wss://" + "mossbrowser." + "onrender" + ".com/wisp/");
+                const isLocal = location.hostname === "localhost" || location.hostname === "127.0.0.1";
+                const wispUrl = isLocal
+                    ? ("ws://" + location.host + "/wisp/")
+                    : ("wss://" + "wisp.mercurywork" + ".shop/");
                 await conn.setTransport("/epoxy/index.mjs", [{ wisp: wispUrl }]);
                 bareMuxReady = true;
                 statusEl.textContent = "Moss Ready · Scramjet + Epoxy Connected";
@@ -1030,6 +1030,7 @@
             }
         }
         proxyReadyPromise = initProxy();
+
 
         function createNewTab(initialMode = "home", initialUrl = "", initialTitle = "Moss Home") {
             const id = "tab-" + Date.now() + Math.random().toString(36).slice(2, 5);
@@ -1125,22 +1126,15 @@
                 switchTab(tab.id);
             }
             if (proxyReadyPromise) await proxyReadyPromise;
+            browserView.removeAttribute("srcdoc");
             if (scramjetController && bareMuxReady) {
-                browserView.removeAttribute("srcdoc");
                 browserView.src = scramjetController.encodeUrl(target);
             } else {
-                const p = new URLSearchParams({ url: target });
-                const proxyLink = RENDER_BACKEND + "/" + "?" + p.toString();
-                const safeTarget = target.replace(/[<>&"']/g, "");
-                browserView.removeAttribute("src");
-                browserView.srcdoc = `<!DOCTYPE html><html><body style="margin:0;background:#070d09;color:#fff;font-family:Inter,Arial,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;gap:14px;text-align:center;padding:20px;">
-                    <div style="font-size:42px;">🌿</div>
-                    <h2 style="margin:0;color:#4ade80;">Moss Scramjet Proxy Ready</h2>
-                    <p style="margin:0;color:#8ca193;max-width:440px;font-size:14px;">Static .svg links cannot run Service Workers directly inside an iframe. Click below to open <strong>${safeTarget}</strong> through your live Scramjet proxy:</p>
-                    <a href="${proxyLink}" target="_blank" rel="noopener" style="background:#4ade80;color:#071b0d;font-weight:900;text-decoration:none;padding:12px 24px;border-radius:12px;font-size:14px;">Open ${safeTarget} in Moss Proxy</a>
-                </body></html>`;
+                const p = new URLSearchParams({ url: target, embed: "1" });
+                browserView.src = RENDER_BACKEND + "/" + "?" + p.toString();
             }
         }
+
 
 
 
