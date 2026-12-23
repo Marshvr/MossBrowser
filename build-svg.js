@@ -60,29 +60,15 @@ window.toggleSettings = function () {
   panel.style.display = panel.style.display === "flex" ? "none" : "flex";
 };
 
-setInterval(function () {
-  var h = Math.max(420, window.innerHeight - 112) + "px";
-  var ca = document.querySelector(".content-area");
-  if (ca) ca.style.height = h;
-  var hv = document.getElementById("home-view");
-  if (hv && hv.style.display !== "none") {
-    hv.style.display = "flex";
-    hv.style.flexDirection = "column";
-    hv.style.alignItems = "center";
-    hv.style.justifyContent = "center";
-    hv.style.width = "100%";
-    hv.style.height = h;
-  }
-  var gear = document.getElementById("moss-top-settings-btn");
-  if (gear) gear.onclick = window.toggleSettings;
-}, 250);
+var gearBtn = document.getElementById("moss-top-settings-btn");
+if (gearBtn) gearBtn.onclick = window.toggleSettings;
 `;
 
 html = html
     .replace(/<link[^>]*dynamic-favicon[^\n]*/gi, "")
     .replace(/<script src="baremux\/index\.js"><\/script>/g, "")
     .replace(/<script src="scram\/scramjet\.all\.js"><\/script>/g, "")
-    .replace(/<script src="chat\.js[^"]*"><\/script>/, () => `<script><![CDATA[\n${chatJs}\n${svgDomFix}\n]]></script>`)
+    .replace(/<script src="chat\.js[^"]*"><\/script>/, () => `<script><![CDATA[\n${chatJs}\n]]></script>`)
     .replace(/<script src="games\.js[^"]*"><\/script>/, () => `<script><![CDATA[\n${gamesJs}\n]]></script>`);
 
 html = html.replace(/<script>([\s\S]*?)<\/script>/g, (match, code) => {
@@ -99,7 +85,13 @@ html = html
     .replace(/^<!DOCTYPE html>/i, "")
     .replace(/<html[^>]*>/i, "")
     .replace(/<\/html>/i, "")
-    .replace("</head>", `<link rel="stylesheet" href="${faHref}" /><style>body { width: 100vw !important; height: 100vh !important; margin: 0; padding: 0; display: flex; flex-direction: column; overflow: hidden; } .content-area { flex: 1 !important; width: 100vw !important; position: relative !important; overflow: hidden !important; } .home-view, #games-view, #chat-view, #browser-view { position: relative !important; width: 100% !important; height: 100% !important; }</style></head>`);
+    .replace('<div class="content-area">', '<div class="content-area" style="flex:1;display:flex;width:100vw;height:calc(100vh - 112px);position:relative;overflow:hidden;">')
+    .replace('<div class="home-view" id="home-view">', '<div class="home-view" id="home-view" style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;">')
+    .replace('<div id="games-view">', '<div id="games-view" style="width:100%;height:100%;position:relative;flex-direction:column;">')
+    .replace('<div id="chat-view">', '<div id="chat-view" style="width:100%;height:100%;position:relative;">')
+    .replace('<iframe id="browser-view"', '<iframe id="browser-view" style="width:100%;height:100%;border:none;background:#fff;"')
+    .replace("</head>", `<link rel="stylesheet" href="${faHref}" /><style>body { width: 100vw !important; height: 100vh !important; margin: 0; padding: 0; display: flex; flex-direction: column; overflow: hidden; }</style></head>`)
+    .replace("</body>", `<script><![CDATA[\n${svgDomFix}\n]]></script></body>`);
 
 const svgNs = ["http:", "", "www.w3.org", "2000", "svg"].join("/");
 const xhtmlNs = ["http:", "", "www.w3.org", "1999", "xhtml"].join("/");
