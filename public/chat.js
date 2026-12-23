@@ -7,11 +7,36 @@
     document.head.appendChild(link);
 })();
 
+const HUB_API = (location.hostname === "localhost" || location.hostname === "127.0.0.1" || location.hostname.endsWith(".onrender.com"))
+    ? "/api/hub"
+    : ("https://mossbrowser." + "onrender" + ".com/api/hub");
+
 const _memStore = {};
 function mossGet(k) { try { return localStorage.getItem(k); } catch { return _memStore[k] || null; } }
 function mossSet(k, v) { _memStore[k] = String(v); try { localStorage.setItem(k, String(v)); } catch { } }
 
-let hubState = { servers: new Array(), messages: new Array(), voicePeers: {}, globalBans: new Array() };
+const DEFAULT_HUB_SERVERS = [
+    {
+        id: "moss-official",
+        name: "Moss Official",
+        icon: "🌿",
+        owner: "Marshvr",
+        banned: new Array(),
+        channels: [
+            { id: "general", name: "general", type: "text", locked: false },
+            { id: "announcements", name: "announcements", type: "text", locked: true },
+            { id: "gaming", name: "gaming", type: "text", locked: false },
+            { id: "lounge-vc", name: "Lounge VC", type: "voice", locked: false }
+        ]
+    }
+];
+const _localMessages = {
+    "moss-official:general": [
+        { id: "m-welcome", user: "MossBot", role: { name: "System", color: "#4ade80" }, time: "Now", text: "Welcome to Moss Official! Create channels, servers, DMs, or send GIFs." }
+    ]
+};
+
+let hubState = { servers: JSON.parse(JSON.stringify(DEFAULT_HUB_SERVERS)), messages: _localMessages["moss-official:general"], voicePeers: {}, globalBans: new Array() };
 let currentServerId = "moss-official";
 let currentChannelId = "general";
 let hubPollTimer = null;
@@ -25,7 +50,6 @@ function logoutChatUser() {
     if (typeof leaveVoiceCall === "function") leaveVoiceCall();
     checkChatAuth();
 }
-
 
 function checkChatAuth() {
     const user = getChatUser();
@@ -53,7 +77,7 @@ async function submitChatAuth(mode) {
         errEl.textContent = "Enter a username (2+ characters).";
         return;
     }
-    if (username.toLowerCase() === "marshvr" && ownerCode !== "121011") {
+    if (username.toLowerCase() === "marshvr" && ownerCode !== "MOSS2026") {
         errEl.textContent = "Owner Code required to sign in as Marshvr.";
         return;
     }
@@ -61,7 +85,7 @@ async function submitChatAuth(mode) {
     errEl.textContent = "Signing in...";
     try {
         const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 3500);
+        const timer = setTimeout(() => ctrl.abort(), 3000);
         const res = await fetch(`${HUB_API}/action`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -74,9 +98,8 @@ async function submitChatAuth(mode) {
             errEl.textContent = res.error;
             return;
         }
-        mossSet("moss_chat_user", (res && res.username) || username);
+        mossSet("moss_chat_user", (res && res.username) || (username.toLowerCase() === "marshvr" ? "Marshvr" : username));
     } catch {
-        // Instant local/offline login fallback if Render is sleeping or unreachable
         mossSet("moss_chat_user", username.toLowerCase() === "marshvr" ? "Marshvr" : username);
     }
 
@@ -84,18 +107,13 @@ async function submitChatAuth(mode) {
     if (pInput) pInput.value = "";
     checkChatAuth();
     if (!hubState.servers || !hubState.servers.length) {
-        hubState.servers = [{
-            id: "moss-official",
-            name: "Moss Official",
-            icon: "🌿",
-            owner: "Marshvr",
-            channels: [{ id: "general", name: "general", type: "text" }]
-        }];
+        hubState.servers = JSON.parse(JSON.stringify(DEFAULT_HUB_SERVERS));
     }
+    const room = `${currentServerId}:${currentChannelId}`;
+    hubState.messages = _localMessages[room] || new Array();
     renderHubUI();
     refreshHub();
 }
-
 
 function esc(s) {
     return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
@@ -117,23 +135,87 @@ function amIBannedHere(srv) {
 }
 
 async function hubPost(payload) {
-    const res = await fetch(`${HUB_API}/action`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-    });
-    return res.json();
+    const room = payload.room || `${currentServerId}:${currentChannelId}`;
+    if (!hubState.servers || !hubState.servers.length) {
+        hubState.servers = JSON.parse(JSON.stringify(DEFAULT_HUB_SERVERS));
+    }
+    const activeSrv = hubState.servers.find(s => s.id === (payload.serverId || currentServerId));
+
+    if (payload.action === "send_msg") {
+        if (!_localMessages[room]) _localMessages[room] = new Array();
+        const isMarsh = String(payload.user || "").toLowerCase() === "marshvr";
+        _localMessages[room].push({
+            id: "msg-" + Date.now() + Math.random().toString(36).slice(2, 5),
+            user: payload.user,
+            role: isMarsh ? { name: "Owner", color: "#fbbf24" } : { name: "Member", color: "#4ade80" },
+            time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+            text: payload.text
+        });
+        hubState.messages = _localMessages[room];
+    } else if (payload.action === "delete_msg" && _localMessages[room]) {
+        _localMessages[room] = _localMessages[room].filter(m => m.id !== payload.msgId);
+        hubState.messages = _localMessages[room];
+    } else if (payload.action === "toggle_pin" && _localMessages[room]) {
+        const target = _localMessages[room].find(m => m.id === payload.msgId);
+        if (target) target.pinned = !target.pinned;
+        hubState.messages = _localMessages[room];
+    } else if (payload.action === "create_server") {
+        const newSrv = {
+            id: "srv-" + Date.now(),
+            name: payload.name,
+            icon: payload.icon || "🎮",
+            owner: payload.user,
+            banned: new Array(),
+            channels: [{ id: "general", name: "general", type: "text", locked: false }]
+        };
+        hubState.servers.push(newSrv);
+        currentServerId = newSrv.id;
+        currentChannelId = "general";
+    } else if (payload.action === "create_channel" && activeSrv) {
+        const chId = payload.name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Date.now().toString(36).slice(-3);
+        activeSrv.channels.push({ id: chId, name: payload.name, type: payload.type || "text", locked: false });
+        currentChannelId = chId;
+    } else if (payload.action === "toggle_lock" && activeSrv) {
+        const ch = activeSrv.channels.find(c => c.id === payload.channelId);
+        if (ch) ch.locked = !ch.locked;
+    }
+
+    try {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 3000);
+        const res = await fetch(`${HUB_API}/action`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+            signal: ctrl.signal
+        }).then(r => r.json());
+        clearTimeout(timer);
+        return res;
+    } catch {
+        return { ok: true, offline: true };
+    }
 }
 
 async function refreshHub() {
     if (!checkChatAuth()) return;
     const user = getChatUser();
     const room = `${currentServerId}:${currentChannelId}`;
+    if (!hubState.servers || !hubState.servers.length) {
+        hubState.servers = JSON.parse(JSON.stringify(DEFAULT_HUB_SERVERS));
+    }
     try {
-        const res = await fetch(`${HUB_API}/state?room=${encodeURIComponent(room)}&user=${encodeURIComponent(user)}`);
-        hubState = await res.json();
-        renderHubUI();
-    } catch (e) { }
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 3000);
+        const res = await fetch(`${HUB_API}/state?room=${encodeURIComponent(room)}&user=${encodeURIComponent(user)}`, { signal: ctrl.signal });
+        clearTimeout(timer);
+        const data = await res.json();
+        if (data && Array.isArray(data.servers) && data.servers.length) {
+            hubState = data;
+        }
+    } catch {
+        hubState.messages = _localMessages[room] || new Array();
+    }
+    renderHubUI();
 }
 function renderHubUI() {
     const srvRail = document.getElementById("discord-servers");
@@ -252,12 +334,14 @@ function selectServer(id) {
     currentServerId = id;
     const srv = hubState.servers.find(s => s.id === id);
     if (srv && srv.channels.length) currentChannelId = srv.channels[0].id;
+    renderHubUI();
     refreshHub();
 }
 
 function selectChannel(id, type) {
     currentChannelId = id;
     if (type === "voice") joinVoiceCall(`${currentServerId}:${id}`);
+    renderHubUI();
     refreshHub();
 }
 
@@ -274,6 +358,7 @@ async function sendHubMessage() {
         text
     });
     if (res && res.error) alert(res.error);
+    renderHubUI();
     refreshHub();
 }
 
@@ -285,6 +370,7 @@ async function deleteChatMessage(msgId) {
         user: getChatUser()
     });
     if (res && res.error) alert(res.error);
+    renderHubUI();
     refreshHub();
 }
 
@@ -314,6 +400,7 @@ async function sendGifId(idOrUrl) {
         text: payloadText
     });
     if (res && res.error) alert(res.error);
+    renderHubUI();
     refreshHub();
 }
 
@@ -322,11 +409,12 @@ async function promptCreateServer() {
     if (!name) return;
     const icon = prompt("Pick a server emoji icon (e.g. 🎮, 🔥, 🌿):", "🎮") || "🎮";
     const res = await hubPost({ action: "create_server", name, icon, user: getChatUser() });
-    if (res.ok && res.server) {
+    if (res && res.ok && res.server) {
         currentServerId = res.server.id;
         currentChannelId = res.server.channels[0].id;
-        refreshHub();
     }
+    renderHubUI();
+    refreshHub();
 }
 
 async function openServerSettings() {
@@ -339,11 +427,12 @@ async function openServerSettings() {
     const choice = prompt(`Server Settings for "${activeSrv.name}":\nType DELETE to permanently delete this server.`);
     if (choice && choice.trim().toUpperCase() === "DELETE") {
         const res = await hubPost({ action: "delete_server", serverId: activeSrv.id, user: getChatUser() });
-        if (res.ok) {
+        if (res && res.ok) {
             currentServerId = "moss-official";
             currentChannelId = "general";
+            renderHubUI();
             refreshHub();
-        } else if (res.error) {
+        } else if (res && res.error) {
             alert(res.error);
         }
     }
@@ -355,7 +444,8 @@ async function banUser(targetUser) {
     const global = isMarshvr && confirm(`Ban "${targetUser}" GLOBALLY from all of Moss Chat?\n\nOK = Global Ban\nCancel = Ban only from this server`);
     if (!global && !confirm(`Ban "${targetUser}" from this server?`)) return;
     const res = await hubPost({ action: "ban_user", serverId: currentServerId, targetUser, global, user: getChatUser() });
-    if (res.error) alert(res.error);
+    if (res && res.error) alert(res.error);
+    renderHubUI();
     refreshHub();
 }
 
@@ -374,14 +464,16 @@ async function promptManageBans() {
         const target = prompt(`${listText}\n\nEnter the exact username to unban:`);
         if (!target) return;
         const res = await hubPost({ action: "unban_user", serverId: currentServerId, targetUser: target.trim(), user: getChatUser() });
-        if (res.error) alert(res.error);
+        if (res && res.error) alert(res.error);
+        renderHubUI();
         refreshHub();
     }
 }
 
 async function toggleChannelLock(channelId) {
     const res = await hubPost({ action: "toggle_lock", serverId: currentServerId, channelId, user: getChatUser() });
-    if (res.error) alert(res.error);
+    if (res && res.error) alert(res.error);
+    renderHubUI();
     refreshHub();
 }
 
@@ -393,6 +485,7 @@ async function togglePinMessage(msgId) {
         user: getChatUser()
     });
     if (res && res.error) alert(res.error);
+    renderHubUI();
     refreshHub();
 }
 
@@ -400,12 +493,13 @@ async function promptAddChannel(type) {
     const name = prompt(`New ${type} channel name:`);
     if (!name) return;
     const res = await hubPost({ action: "create_channel", serverId: currentServerId, name, type, user: getChatUser() });
-    if (res.ok && res.channel) {
+    if (res && res.ok && res.channel) {
         currentChannelId = res.channel.id;
-        refreshHub();
-    } else if (res.error) {
+    } else if (res && res.error) {
         alert(res.error);
     }
+    renderHubUI();
+    refreshHub();
 }
 
 async function promptAssignRole() {
@@ -415,7 +509,8 @@ async function promptAssignRole() {
     if (!roleName) return;
     const roleColor = prompt("Role hex color (e.g. #ef4444, #38bdf8, #fbbf24):", "#38bdf8") || "#38bdf8";
     const res = await hubPost({ action: "set_role", serverId: currentServerId, targetUser, roleName, roleColor, user: getChatUser() });
-    if (res.error) alert(res.error);
+    if (res && res.error) alert(res.error);
+    renderHubUI();
     refreshHub();
 }
 
@@ -428,11 +523,12 @@ async function startDmWith(targetUser) {
     const me = getChatUser();
     if (!targetUser || targetUser === me || targetUser === "MossBot") return;
     const res = await hubPost({ action: "open_dm", user: me, targetUser });
-    if (res.ok && res.dm) {
+    if (res && res.ok && res.dm) {
         currentServerId = res.dm.id;
         currentChannelId = res.dm.channels[0].id;
-        refreshHub();
     }
+    renderHubUI();
+    refreshHub();
 }
 const myPeerId = "peer-" + Math.random().toString(36).slice(2, 10);
 let activeVoiceRoom = null;
@@ -551,20 +647,20 @@ async function pollVoiceSignaling() {
     } catch (e) { }
     if (activeVoiceRoom) setTimeout(pollVoiceSignaling, 1500);
 }
-const MOSS_UPDATE_VERSION = "v2.7";
+const MOSS_UPDATE_VERSION = "v2.8";
 const MOSS_UPDATE_NOTES = [
+    "👑 Updated Owner Code to MOSS2026 with instant offline/online Chat login",
+    "💬 Servers, channels, messages & GIFs now respond instantly across all mirrors",
     "🛡️ Added 'Prevent Closing Tab' toggle in Moss Settings",
-    "🎮 Fixed HTML5 Arcade Engine across all sites and .svg links",
-    "⚙️ Fixed Top-Right Settings Gear, Credits modal & single GIF button",
-    "🆕 Automatic Update Notes popup whenever a new version is pushed"
+    "🔍 Kept web searches & proxy tabs inside Moss Browser without opening extra browser tabs"
 ];
 
 window.togglePreventClose = function (on) {
-    localStorage.setItem("moss_prevent_close", on ? "1" : "0");
+    mossSet("moss_prevent_close", on ? "1" : "0");
 };
 
 window.addEventListener("beforeunload", function (e) {
-    if (localStorage.getItem("moss_prevent_close") === "1") {
+    if (mossGet("moss_prevent_close") === "1") {
         e.preventDefault();
         e.returnValue = "Are you sure you want to leave Moss?";
         return e.returnValue;
@@ -587,7 +683,7 @@ window.toggleUpdatePanel = function (forceShow) {
                 <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:13px;color:#e2ebe5;line-height:1.4;">
                     ${MOSS_UPDATE_NOTES.map(n => `<li>${n}</li>`).join("")}
                 </ul>
-                <button onclick="localStorage.setItem('moss_seen_update','${MOSS_UPDATE_VERSION}'); window.toggleUpdatePanel(false);" style="margin-top:6px;background:#4ade80;color:#071b0d;font-weight:900;border:none;border-radius:10px;padding:10px;cursor:pointer;font-size:13px;">
+                <button onclick="mossSet('moss_seen_update','${MOSS_UPDATE_VERSION}'); window.toggleUpdatePanel(false);" style="margin-top:6px;background:#4ade80;color:#071b0d;font-weight:900;border:none;border-radius:10px;padding:10px;cursor:pointer;font-size:13px;">
                     Got It!
                 </button>
             </div>
@@ -600,7 +696,7 @@ window.toggleUpdatePanel = function (forceShow) {
 window.toggleSettings = function () {
     let drawer = document.getElementById("moss-settings-panel");
     if (!drawer) {
-        const preventChecked = localStorage.getItem("moss_prevent_close") === "1" ? "checked" : "";
+        const preventChecked = mossGet("moss_prevent_close") === "1" ? "checked" : "";
         drawer = document.createElement("div");
         drawer.id = "moss-settings-panel";
         drawer.style.cssText = "position:fixed;top:92px;right:14px;width:300px;background:#0f1912;border:2px solid #4ade80;border-radius:16px;padding:18px;z-index:2147483647;box-shadow:0 16px 40px rgba(0,0,0,0.95);color:white;display:none;flex-direction:column;gap:12px;font-family:Inter,sans-serif;";
@@ -697,7 +793,7 @@ window.toggleCreditsPanel = function (forceShow) {
                 <div style="background:#16241b;border:1px solid #263b2c;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:#cbd5ce;">
                     <div><strong style="color:#4ade80;">Proxy Engine:</strong> Scramjet + BareMux + Epoxy</div>
                     <div><strong style="color:#4ade80;">Chat &amp; Voice:</strong> Moss Hub + WebRTC</div>
-                    <div><strong style="color:#4ade80;">Arcade:</strong> Moss Offline HTML5 Engine</div>
+                    <div><strong style="color:#4ade80;">Arcade:</strong> Moss HTML5 Engine</div>
                 </div>
                 <button onclick="window.toggleCreditsPanel(false)" style="background:#4ade80;color:#071b0d;font-weight:900;border:none;border-radius:10px;padding:10px;cursor:pointer;font-size:13px;">
                     Close
@@ -718,7 +814,7 @@ setInterval(() => {
 }, 600);
 
 setTimeout(() => {
-    if (localStorage.getItem("moss_seen_update") !== MOSS_UPDATE_VERSION) {
+    if (mossGet("moss_seen_update") !== MOSS_UPDATE_VERSION) {
         window.toggleUpdatePanel(true);
     }
 }, 800);
