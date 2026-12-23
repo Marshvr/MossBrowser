@@ -128,16 +128,34 @@ fastify.register(fastifyStatic, { root: epoxyPath, prefix: "/epoxy/", decorateRe
 fastify.register(fastifyStatic, { root: libcurlPath, prefix: "/libcurl/", decorateReply: false });
 
 const activeVisitors = new Map();
-fastify.get("/api/online-ping", (req, reply) => {
-    reply.header("Access-Control-Allow-Origin", "*");
-    const id = String(req.query.id || "").trim();
-    const now = Date.now();
-    if (id) activeVisitors.set(id, now);
-    for (const [vid, lastSeen] of activeVisitors.entries()) {
-        if (now - lastSeen > 25000) activeVisitors.delete(vid);
+fastify.get("/api/proxy", async (req, reply) => {
+    const target = req.query.url;
+    if (!target || !/^https?:\/\//i.test(target)) {
+        return reply.code(400).send("Invalid URL");
     }
-    return { count: Math.max(1, activeVisitors.size) };
+    try {
+        const upstream = await fetch(target, {
+            headers: {
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36",
+                "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+            },
+            redirect: "follow"
+        });
+        const contentType = upstream.headers.get("content-type") || "text/html";
+        let body = await upstream.text();
+        const baseHref = new URL(upstream.url || target).origin + "/";
+        if (contentType.includes("text/html")) {
+            body = body.replace(/<head[^>]*>/i, (m) => `${m}<base href="${baseHref}">`);
+        }
+        reply.header("Content-Type", contentType);
+        reply.header("Content-Security-Policy", "frame-ancestors *");
+        return reply.send(body);
+    } catch (err) {
+        return reply.code(502).send(`Failed to load ${target}: ${err.message}`);
+    }
 });
+
+
 
 fastify.options("/api/hub/*", async (req, reply) => {
     reply.header("Access-Control-Allow-Origin", "*");
