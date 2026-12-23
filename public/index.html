@@ -1133,16 +1133,17 @@
                 return;
             }
 
-            // Inside static .svg mirrors (where Chrome blocks iframe Service Workers), render live search results directly in-tab
             browserView.removeAttribute("src");
             const safeQ = query.replace(/[<>&"']/g, "");
+            const apiBase = ["https:", "", "en.wikipedia.org", "w", "api.php"].join("/");
             browserView.srcdoc = `<!DOCTYPE html><html><body style="margin:0;background:#070d09;color:#fff;font-family:Inter,Arial,sans-serif;padding:28px;">
                 <div style="max-width:680px;margin:0 auto;">
                     <div style="color:#4ade80;font-weight:900;font-size:18px;margin-bottom:6px;">🌿 Moss Search · "${safeQ}"</div>
                     <div id="res" style="color:#8ca193;font-size:14px;">Searching...</div>
                 </div>
                 <script>
-                fetch("https://wikipedia.org" + encodeURIComponent(${JSON.stringify(query)}))
+                const p = new URLSearchParams({ action: "query", list: "search", format: "json", origin: "*", srsearch: ${JSON.stringify(query)} });
+                fetch("${apiBase}?" + p.toString())
                   .then(r => r.json())
                   .then(d => {
                     const items = (d.query && d.query.search) || [];
@@ -1158,12 +1159,6 @@
                 <\/script>
             </body></html>`;
         }
-
-
-
-
-
-
 
         function handleUrlSubmit(e) { e.preventDefault(); navigateTo(urlInput.value); }
         function handleHomeSearch(e) { e.preventDefault(); navigateTo(document.getElementById("home-search-input").value); }
