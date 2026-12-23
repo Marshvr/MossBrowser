@@ -855,7 +855,7 @@
             z-index: 20;
         }
     </style>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" /><style>html, body { width: 100vw !important; height: 100vh !important; margin: 0; padding: 0; display: flex; flex-direction: column; overflow: hidden; } .content-area { flex: 1 !important; display: flex !important; width: 100vw !important; height: calc(100vh - 112px) !important; position: relative !important; overflow: hidden !important; } .home-view, #games-view, #chat-view, #browser-view { position: relative !important; width: 100% !important; height: 100% !important; }</style></head>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" /><style>html, body { width: 100vw !important; height: 100vh !important; margin: 0; padding: 0; display: flex; flex-direction: column; overflow: hidden; }</style></head>
 <body>
     <canvas id="snow-canvas"></canvas>
 
@@ -2024,24 +2024,36 @@ function launchLocalHtmlGame(iframe, title) {
 <script><![CDATA[
 
 (function () {
-  var origSwitchTab = window.switchTab;
-  window.switchTab = function (id) {
-    if (typeof origSwitchTab === "function") origSwitchTab(id);
+  function syncSvgActiveView() {
+    var w = window.innerWidth + "px";
+    var h = Math.max(400, window.innerHeight - 112) + "px";
+    var ca = document.querySelector(".content-area");
+    if (ca) {
+      ca.style.width = w;
+      ca.style.height = h;
+      ca.style.display = "block";
+    }
     var hv = document.getElementById("home-view");
     if (hv && hv.style.display !== "none") {
-      hv.style.cssText = "position:relative;flex:1;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;z-index:5;";
+      hv.style.position = "relative";
+      hv.style.width = w;
+      hv.style.height = h;
+      hv.style.display = "flex";
+      hv.style.flexDirection = "column";
+      hv.style.alignItems = "center";
+      hv.style.justifyContent = "center";
     }
     ["games-view", "chat-view", "browser-view"].forEach(function (vid) {
       var el = document.getElementById(vid);
       if (el && el.style.display !== "none") {
         el.style.position = "relative";
-        el.style.flex = "1";
-        el.style.width = "100%";
-        el.style.height = "100%";
+        el.style.width = w;
+        el.style.height = h;
       }
     });
-  };
-  if (typeof activeTabId !== "undefined" && activeTabId) window.switchTab(activeTabId);
+  }
+  syncSvgActiveView();
+  setInterval(syncSvgActiveView, 150);
 
   function openSvgSettings(e) {
     if (e) { e.preventDefault(); e.stopPropagation(); }
