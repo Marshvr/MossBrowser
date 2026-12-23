@@ -985,8 +985,8 @@
         <span id="status-text">Moss Ready · Scramjet Engine</span>
         <span>Christmas Edition</span>
     </div>
-    <script src="chat.js?v=2.9"></script>
-    <script src="games.js?v=2.9"></script>
+    <script src="chat.js?v=3.0"></script>
+    <script src="games.js?v=3.0"></script>
     <script>
         const statusEl = document.getElementById("status-text");
         const urlInput = document.getElementById("url-input");
@@ -996,7 +996,7 @@
         const browserView = document.getElementById("browser-view");
         const RENDER_BACKEND = "https://" + "mossbrowser." + "onrender" + ".com";
 
-        let tabs = new Array();
+        let tabs = [];
         let activeTabId = null;
         let scramjetController = null;
         let bareMuxReady = false;
@@ -1031,9 +1031,6 @@
             }
         }
         proxyReadyPromise = initProxy();
-
-
-
 
         function createNewTab(initialMode = "home", initialUrl = "", initialTitle = "Moss Home") {
             const id = "tab-" + Date.now() + Math.random().toString(36).slice(2, 5);
@@ -1087,14 +1084,13 @@
         function renderTabs() {
             const container = document.getElementById("tabs-container");
             container.innerHTML = tabs.map(t => `
-                    <div class="tab ${t.id === activeTabId ? 'active' : ''}" onclick="switchTab('${t.id}')">
-                        <i class="fa-solid ${t.mode === 'games' ? 'fa-gamepad' : (t.mode === 'chat' ? 'fa-comments' : 'fa-leaf')}" style="color:var(--accent);font-size:11px;"></i>
-                        <span class="tab-title">${t.title}</span>
-                        <span class="tab-close" onclick="closeTab('${t.id}', event)"><i class="fa-solid fa-xmark"></i></span>
-                    </div>
-                `).join("");
+                        <div class="tab ${t.id === activeTabId ? 'active' : ''}" onclick="switchTab('${t.id}')">
+                            <i class="fa-solid ${t.mode === 'games' ? 'fa-gamepad' : (t.mode === 'chat' ? 'fa-comments' : 'fa-leaf')}" style="color:var(--accent);font-size:11px;"></i>
+                            <span class="tab-title">${t.title}</span>
+                            <span class="tab-close" onclick="closeTab('${t.id}', event)"><i class="fa-solid fa-xmark"></i></span>
+                        </div>
+                    `).join("");
         }
-
         function openHome() {
             const tab = tabs.find(t => t.id === activeTabId);
             if (tab) { tab.mode = "home"; tab.title = "Moss Home"; tab.url = ""; switchTab(tab.id); }
@@ -1118,29 +1114,6 @@
             return ddg + "?" + params.toString();
         }
 
-        function openUrlInAboutBlank(targetUrl) {
-            const win = window.open("about:blank", "_blank");
-            const p = new URLSearchParams({ url: target, embed: "1" });
-            openUrlInAboutBlank(RENDER_BACKEND + "/" + "?" + p.toString());
-            if (!win) {
-                alert("Popup blocked! Allow popups for Moss to open links in about:blank.");
-                return;
-            }
-            win.document.title = "Home - Classroom";
-            const link = win.document.createElement("link");
-            link.rel = "icon";
-            link.href = "https://gstatic.com";
-            win.document.head.appendChild(link);
-
-            const ifr = win.document.createElement("iframe");
-            ifr.src = targetUrl;
-            ifr.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:none;margin:0;padding:0;";
-            ifr.allow = "fullscreen; microphone; camera; autoplay";
-            win.document.body.style.margin = "0";
-            win.document.body.style.overflow = "hidden";
-            win.document.body.appendChild(ifr);
-        }
-
         async function navigateTo(raw) {
             const target = normalizeUrl(raw);
             if (!target) return;
@@ -1162,9 +1135,6 @@
             }
         }
 
-
-
-
         function handleUrlSubmit(e) { e.preventDefault(); navigateTo(urlInput.value); }
         function handleHomeSearch(e) { e.preventDefault(); navigateTo(document.getElementById("home-search-input").value); }
         function goBack() { try { browserView.contentWindow.history.back(); } catch { } }
@@ -1182,16 +1152,16 @@
             const fav = document.getElementById("dynamic-favicon");
             if (type === "classroom") {
                 document.title = "Home - Classroom";
-                fav.href = "https://gstatic.com";
+                if (fav) fav.href = "https://gstatic.com";
             } else if (type === "drive") {
                 document.title = "My Drive - Google Drive";
-                fav.href = "https://gstatic.com";
+                if (fav) fav.href = "https://gstatic.com";
             } else if (type === "wikipedia") {
                 document.title = "Wikipedia";
-                fav.href = "https://wikipedia.org";
+                if (fav) fav.href = "https://wikipedia.org";
             } else {
                 document.title = "Moss";
-                fav.href = "data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>";
+                if (fav) fav.href = "data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>";
             }
         }
         function openAboutBlankCloak() {
@@ -1241,6 +1211,7 @@
             const cat = cats[1 + (i % (cats.length - 1))];
             mossGames.push({ title: base + suffix, cat, icon: "🕹️" });
         }
+
         let selectedGameCat = "All";
         function renderGames() {
             const catsEl = document.getElementById("games-cats");
@@ -1251,12 +1222,12 @@
             const list = mossGames.filter(g => (selectedGameCat === "All" || g.cat === selectedGameCat) && g.title.toLowerCase().includes(q));
             if (badgeEl) badgeEl.textContent = list.length + " Games";
             gridEl.innerHTML = list.map(g => `
-                            <div class="game-card" onclick="launchGame('', '${g.title.replace(/'/g, "\\'")}')">
-                                <div class="game-emoji">${g.icon}</div>
-                                <div class="game-title">${g.title}</div>
-                                <div class="game-tag">${g.cat}</div>
-                            </div>
-                        `).join("");
+                    <div class="game-card" onclick="launchGame('', '${g.title.replace(/'/g, "\\'")}')">
+                        <div class="game-emoji">${g.icon}</div>
+                        <div class="game-title">${g.title}</div>
+                        <div class="game-tag">${g.cat}</div>
+                    </div>
+                `).join("");
         }
 
         function launchGame(url, title) {
@@ -1268,7 +1239,7 @@
             if (typeof launchLocalHtmlGame === "function") {
                 launchLocalHtmlGame(gFrame, title, item ? item.cat : "Arcade");
             }
-            statusEl.textContent = "Moss Games · Playing " + title + " (Offline HTML5)";
+            statusEl.textContent = "Moss Games · Playing " + title;
         }
 
         function closeGamePlayer() {
@@ -1278,6 +1249,7 @@
             gFrame.src = "about:blank";
             overlay.style.display = "none";
         }
+
         (function initOnlineCounter() {
             const visitorId = "v-" + Math.random().toString(36).slice(2, 10) + "-" + Date.now();
             const pingUrl = (location.hostname === "localhost" || location.hostname === "127.0.0.1" || location.hostname.endsWith(".onrender.com"))
@@ -1295,6 +1267,7 @@
             pingOnline();
             setInterval(pingOnline, 10000);
         })();
+
         (function initSnow() {
             const c = document.getElementById("snow-canvas");
             const ctx = c.getContext("2d");
@@ -1318,14 +1291,9 @@
             }
             draw();
         })();
+
         createNewTab("home", "", "Moss Home");
 
-        const urlParams = new URLSearchParams(location.search);
-        if (urlParams.get("embed") === "1") {
-            document.querySelector(".tab-bar").style.display = "none";
-            document.querySelector(".nav-bar").style.display = "none";
-            document.querySelector(".status-bar").style.display = "none";
-        }
         const urlParams = new URLSearchParams(location.search);
         if (urlParams.get("cloak") === "classroom") {
             applyTabCloak("classroom");
@@ -1341,9 +1309,8 @@
                 }
             });
         }
-
-
     </script>
 </body>
 </html>
+
 
