@@ -1139,6 +1139,12 @@
             }
         }
 
+        window.addEventListener("message", (e) => {
+            if (e.data && e.data.type === "moss_nav" && e.data.url) {
+                navigateTo(e.data.url);
+            }
+        });
+
         async function navigateTo(raw) {
             const q = raw.trim();
             const target = normalizeUrl(q);
@@ -1161,8 +1167,9 @@
             }
 
             const isSearch = !/^https?:\/\//i.test(q) && (!q.includes(".") || q.includes(" "));
+            const ddgHtml = ["https:", "", "https://duckduckgo.com", "html"].join("/") + "/";
             const fetchTarget = isSearch
-                ? ("https://duckduckgo.com?" + new URLSearchParams({ q }).toString())
+                ? (ddgHtml + "?" + new URLSearchParams({ q }).toString())
                 : target;
 
             browserView.removeAttribute("src");
@@ -1175,6 +1182,7 @@
                 browserView.srcdoc = `<!DOCTYPE html><html><body style="margin:0;background:#070d09;color:#f87171;font-family:Inter,Arial,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;padding:20px;text-align:center;">Proxy waking up — try searching again in 10 seconds.</body></html>`;
             }
         }
+
 
         function handleUrlSubmit(e) { e.preventDefault(); navigateTo(urlInput.value); }
         function handleHomeSearch(e) { e.preventDefault(); navigateTo(document.getElementById("home-search-input").value); }

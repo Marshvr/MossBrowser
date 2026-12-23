@@ -94,32 +94,8 @@ function isUserBanned(srv, user) {
     if (srv && Array.isArray(srv.banned) && srv.banned.some(b => b.toLowerCase() === u)) return true;
     return false;
 }
-const fastify = Fastify({
-    serverFactory: (handler) => {
-        return createServer()
-            .on("request", (req, res) => {
-                res.setHeader("Service-Worker-Allowed", "/");
-                res.setHeader("Content-Security-Policy", "frame-ancestors *");
-                res.setHeader("Access-Control-Allow-Origin", "*");
-                res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-                res.setHeader("Access-Control-Allow-Headers", "Content-Type");
-                if (req.method === "OPTIONS") {
-                    res.writeHead(204);
-                    res.end();
-                    return;
-                }
-                handler(req, res);
-            })
 
-            .on("upgrade", (req, socket, head) => {
-                if (req.url.endsWith("/wisp/")) {
-                    wisp.routeRequest(req, socket, head);
-                } else {
-                    socket.end();
-                }
-            });
-    },
-});
+
 
 fastify.register(fastifyStatic, { root: publicPath, decorateReply: true });
 fastify.register(fastifyStatic, { root: scramjetPath, prefix: "/scram/", decorateReply: false });
