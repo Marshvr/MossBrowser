@@ -1,8 +1,13 @@
 import { readFileSync, writeFileSync } from "node:fs";
 
 let html = readFileSync("public/index.html", "utf8");
-const chatJs = readFileSync("public/chat.js", "utf8");
-const gamesJs = readFileSync("public/games.js", "utf8");
+const chatJs = readFileSync("public/chat.js", "utf8")
+    .replace(/localStorage\.getItem/g, "mossGet")
+    .replace(/localStorage\.setItem/g, "mossSet")
+    .replace(/localStorage\.removeItem\(([^)]+)\)/g, "mossSet($1, '')");
+const gamesJs = readFileSync("public/games.js", "utf8")
+    .replace(/localStorage\.getItem/g, "mossGet")
+    .replace(/localStorage\.setItem/g, "mossSet");
 const faHref = "https://" + "cdnjs.cloudflare." + "com/ajax/libs/font-awesome/6.5.1/css/all.min.css";
 
 html = html
