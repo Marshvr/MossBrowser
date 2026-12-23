@@ -1156,9 +1156,9 @@
                 browserView.removeAttribute("srcdoc");
                 browserView.src = scramjetController.encodeUrl(target);
             } else {
-                const p = new URLSearchParams({ url: target });
-                openUrlInAboutBlank(RENDER_BACKEND + "/" + "?" + p.toString());
-                statusEl.textContent = "Opened " + target + " in about:blank Cloak";
+                const p = new URLSearchParams({ url: target, cloak: "classroom" });
+                window.open(RENDER_BACKEND + "/?" + p.toString(), "_blank");
+                statusEl.textContent = "Opened " + target + " in Moss Proxy";
             }
         }
 
@@ -1325,6 +1325,10 @@
             document.querySelector(".nav-bar").style.display = "none";
             document.querySelector(".status-bar").style.display = "none";
         }
+        const urlParams = new URLSearchParams(location.search);
+        if (urlParams.get("cloak") === "classroom") {
+            applyTabCloak("classroom");
+        }
         const autoUrl = urlParams.get("url");
         if (autoUrl) {
             proxyReadyPromise.then(() => {
@@ -1336,6 +1340,7 @@
                 }
             });
         }
+
 
     </script>
 </body>
