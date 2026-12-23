@@ -649,10 +649,10 @@ async function pollVoiceSignaling() {
 }
 const MOSS_UPDATE_VERSION = "v2.8";
 const MOSS_UPDATE_NOTES = [
-    "👑 Updated Owner Code to MOSS2026 with instant offline/online Chat login",
+    "👑 Updated Owner Code to you thought with instant offline/online Chat login",
     "💬 Servers, channels, messages & GIFs now respond instantly across all mirrors",
     "🛡️ Added 'Prevent Closing Tab' toggle in Moss Settings",
-    "🔍 Kept web searches & proxy tabs inside Moss Browser without opening extra browser tabs"
+    "🔍proxy works now"
 ];
 
 window.togglePreventClose = function (on) {
@@ -818,3 +818,4 @@ setTimeout(() => {
         window.toggleUpdatePanel(true);
     }
 }, 800);
+
