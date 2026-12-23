@@ -4,6 +4,8 @@ const html = readFileSync("public/index.html", "utf8");
 const chatJs = readFileSync("public/chat.js", "utf8").replace(/]]>/g, "]]]]><![CDATA[>");
 const gamesJs = readFileSync("public/games.js", "utf8").replace(/]]>/g, "]]]]><![CDATA[>");
 const faHref = "https://" + "cdnjs.cloudflare." + "com/ajax/libs/font-awesome/6.5.1/css/all.min.css";
+const svgNs = ["http:", "", "www.w3.org", "2000", "svg"].join("/");
+const xhtmlNs = ["http:", "", "www.w3.org", "1999", "xhtml"].join("/");
 
 const styleMatch = html.match(/<style>([\s\S]*?)<\/style>/i);
 const baseCss = styleMatch ? styleMatch[1] : "";
@@ -12,6 +14,7 @@ const bodyMatch = html.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
 let bodyInner = bodyMatch ? bodyMatch[1] : html;
 
 bodyInner = bodyInner
+    .replace(/<svg class="santa-hat"/gi, `<svg xmlns="${svgNs}" class="santa-hat"`)
     .replace(/<script src="chat\.js[^"]*"><\/script>/, () => `<script><![CDATA[\n${chatJs}\n]]></script>`)
     .replace(/<script src="games\.js[^"]*"><\/script>/, () => `<script><![CDATA[\n${gamesJs}\n]]></script>`);
 
@@ -27,7 +30,8 @@ bodyInner = bodyInner
 
 const svgRuntimePatch = `
 (function () {
-  window.toggleSettings = function () {
+  function openSvgSettings(e) {
+    if (e) { e.preventDefault(); e.stopPropagation(); }
     var host = document.getElementById("moss-svg-root") || document.documentElement;
     var panel = document.getElementById("moss-settings-panel");
     if (!panel) {
@@ -42,7 +46,7 @@ const svgRuntimePatch = `
       var closeEl = document.createElement("button");
       closeEl.textContent = "X";
       closeEl.style.cssText = "background:transparent;border:none;color:#8ca193;font-weight:900;cursor:pointer;font-size:14px;";
-      closeEl.onclick = function () { panel.style.display = "none"; };
+      closeEl.addEventListener("click", function () { panel.style.display = "none"; });
       headerRow.appendChild(titleEl);
       headerRow.appendChild(closeEl);
       panel.appendChild(headerRow);
@@ -52,10 +56,10 @@ const svgRuntimePatch = `
       ["#4ade80", "#38bdf8", "#f87171", "#c084fc", "#fbbf24"].forEach(function (hex) {
         var swatch = document.createElement("button");
         swatch.style.cssText = "flex:1;height:26px;border-radius:8px;border:none;background:" + hex + ";cursor:pointer;";
-        swatch.onclick = function () {
+        swatch.addEventListener("click", function () {
           var root = document.getElementById("moss-svg-root");
           if (root) root.style.setProperty("--accent", hex);
-        };
+        });
         colorsRow.appendChild(swatch);
       });
       panel.appendChild(colorsRow);
@@ -63,62 +67,34 @@ const svgRuntimePatch = `
       var prevBtn = document.createElement("button");
       prevBtn.textContent = localStorage.getItem("moss_prevent_close") === "1" ? "Prevent Closing Tab: ON" : "Prevent Closing Tab: OFF";
       prevBtn.style.cssText = "background:#16241b;border:1px solid #263b2c;color:#4ade80;border-radius:8px;padding:8px;font-size:12px;font-weight:800;cursor:pointer;";
-      prevBtn.onclick = function () {
+      prevBtn.addEventListener("click", function () {
         var next = localStorage.getItem("moss_prevent_close") === "1" ? "0" : "1";
         localStorage.setItem("moss_prevent_close", next);
         prevBtn.textContent = next === "1" ? "Prevent Closing Tab: ON" : "Prevent Closing Tab: OFF";
-      };
+      });
       panel.appendChild(prevBtn);
 
       [["Default Moss", "default"], ["Classroom", "classroom"], ["Google Drive", "drive"], ["Wikipedia", "wikipedia"]].forEach(function (pair) {
         var cloakBtn = document.createElement("button");
         cloakBtn.textContent = "Cloak: " + pair[0];
         cloakBtn.style.cssText = "background:#16241b;border:1px solid #263b2c;color:white;border-radius:8px;padding:7px;font-size:12px;font-weight:700;cursor:pointer;";
-        cloakBtn.onclick = function () { if (typeof applyTabCloak === "function") applyTabCloak(pair[1]); };
+        cloakBtn.addEventListener("click", function () { if (typeof applyTabCloak === "function") applyTabCloak(pair[1]); });
         panel.appendChild(cloakBtn);
       });
 
       host.appendChild(panel);
     }
     panel.style.display = panel.style.display === "flex" ? "none" : "flex";
-  };
-
-  var gearBtn = document.getElementById("moss-top-settings-btn");
-  if (gearBtn) gearBtn.onclick = window.toggleSettings;
-
-  function syncSvgLayout() {
-    var contentH = Math.max(420, window.innerHeight - 112) + "px";
-    var ca = document.querySelector(".content-area");
-    if (ca) {
-      ca.style.height = contentH;
-      ca.style.minHeight = contentH;
-    }
-    var hv = document.getElementById("home-view");
-    if (hv && hv.style.display !== "none") {
-      hv.style.display = "flex";
-      hv.style.flexDirection = "column";
-      hv.style.alignItems = "center";
-      hv.style.justifyContent = "center";
-      hv.style.width = "100%";
-      hv.style.height = contentH;
-    }
-    ["games-view", "chat-view", "browser-view"].forEach(function (id) {
-      var el = document.getElementById(id);
-      if (el && el.style.display !== "none") {
-        el.style.width = "100%";
-        el.style.height = contentH;
-      }
-    });
   }
 
-  window.addEventListener("resize", syncSvgLayout);
-  setInterval(syncSvgLayout, 200);
-  syncSvgLayout();
+  window.toggleSettings = openSvgSettings;
+  var gearBtn = document.getElementById("moss-top-settings-btn");
+  if (gearBtn) {
+    gearBtn.removeAttribute("onclick");
+    gearBtn.addEventListener("click", openSvgSettings);
+  }
 })();
 `;
-
-const svgNs = ["http:", "", "www.w3.org", "2000", "svg"].join("/");
-const xhtmlNs = ["http:", "", "www.w3.org", "1999", "xhtml"].join("/");
 
 const svg = `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="${svgNs}" width="100%" height="100%">
@@ -127,8 +103,7 @@ const svg = `<?xml version="1.0" encoding="UTF-8"?>
       <link rel="stylesheet" href="${faHref}" />
       <style><![CDATA[
 ${baseCss}
-.content-area { flex: 1 !important; width: 100vw !important; position: relative !important; overflow: hidden !important; }
-.home-view, #games-view, #chat-view, #browser-view { position: relative !important; top: auto !important; left: auto !important; right: auto !important; bottom: auto !important; width: 100% !important; }
+.content-area { flex: 1 !important; width: 100% !important; position: relative !important; overflow: hidden !important; }
       ]]></style>
       ${bodyInner}
       <script><![CDATA[\n${svgRuntimePatch}\n]]></script>
@@ -137,4 +112,4 @@ ${baseCss}
 </svg>`;
 
 writeFileSync("moss.svg", svg, "utf8");
-console.log("Built clean moss.svg (" + Math.round(svg.length / 1024) + " KB)");
+console.log("Built fixed moss.svg (" + Math.round(svg.length / 1024) + " KB)");

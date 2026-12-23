@@ -848,8 +848,7 @@
             z-index: 20;
         }
     
-.content-area { flex: 1 !important; width: 100vw !important; position: relative !important; overflow: hidden !important; }
-.home-view, #games-view, #chat-view, #browser-view { position: relative !important; top: auto !important; left: auto !important; right: auto !important; bottom: auto !important; width: 100% !important; }
+.content-area { flex: 1 !important; width: 100% !important; position: relative !important; overflow: hidden !important; }
       ]]></style>
       
     <canvas id="snow-canvas"></canvas>
@@ -881,7 +880,7 @@
     <div class="content-area">
         <div class="home-view" id="home-view">
             <div class="logo-wrapper">
-                <svg class="santa-hat" id="santa-hat" viewBox="0 0 64 64" fill="none">
+                <svg xmlns="http://www.w3.org/2000/svg" class="santa-hat" id="santa-hat" viewBox="0 0 64 64" fill="none">
                     <path d="M12 46C14 26 30 14 48 18C44 28 46 38 52 46H12Z" fill="#ef4444" />
                     <circle cx="52" cy="18" r="6" fill="#ffffff" />
                     <rect x="8" y="43" width="48" height="10" rx="5" fill="#ffffff" />
@@ -2024,7 +2023,8 @@ function launchLocalHtmlGame(iframe, title) {
       <script><![CDATA[
 
 (function () {
-  window.toggleSettings = function () {
+  function openSvgSettings(e) {
+    if (e) { e.preventDefault(); e.stopPropagation(); }
     var host = document.getElementById("moss-svg-root") || document.documentElement;
     var panel = document.getElementById("moss-settings-panel");
     if (!panel) {
@@ -2039,7 +2039,7 @@ function launchLocalHtmlGame(iframe, title) {
       var closeEl = document.createElement("button");
       closeEl.textContent = "X";
       closeEl.style.cssText = "background:transparent;border:none;color:#8ca193;font-weight:900;cursor:pointer;font-size:14px;";
-      closeEl.onclick = function () { panel.style.display = "none"; };
+      closeEl.addEventListener("click", function () { panel.style.display = "none"; });
       headerRow.appendChild(titleEl);
       headerRow.appendChild(closeEl);
       panel.appendChild(headerRow);
@@ -2049,10 +2049,10 @@ function launchLocalHtmlGame(iframe, title) {
       ["#4ade80", "#38bdf8", "#f87171", "#c084fc", "#fbbf24"].forEach(function (hex) {
         var swatch = document.createElement("button");
         swatch.style.cssText = "flex:1;height:26px;border-radius:8px;border:none;background:" + hex + ";cursor:pointer;";
-        swatch.onclick = function () {
+        swatch.addEventListener("click", function () {
           var root = document.getElementById("moss-svg-root");
           if (root) root.style.setProperty("--accent", hex);
-        };
+        });
         colorsRow.appendChild(swatch);
       });
       panel.appendChild(colorsRow);
@@ -2060,57 +2060,32 @@ function launchLocalHtmlGame(iframe, title) {
       var prevBtn = document.createElement("button");
       prevBtn.textContent = localStorage.getItem("moss_prevent_close") === "1" ? "Prevent Closing Tab: ON" : "Prevent Closing Tab: OFF";
       prevBtn.style.cssText = "background:#16241b;border:1px solid #263b2c;color:#4ade80;border-radius:8px;padding:8px;font-size:12px;font-weight:800;cursor:pointer;";
-      prevBtn.onclick = function () {
+      prevBtn.addEventListener("click", function () {
         var next = localStorage.getItem("moss_prevent_close") === "1" ? "0" : "1";
         localStorage.setItem("moss_prevent_close", next);
         prevBtn.textContent = next === "1" ? "Prevent Closing Tab: ON" : "Prevent Closing Tab: OFF";
-      };
+      });
       panel.appendChild(prevBtn);
 
       [["Default Moss", "default"], ["Classroom", "classroom"], ["Google Drive", "drive"], ["Wikipedia", "wikipedia"]].forEach(function (pair) {
         var cloakBtn = document.createElement("button");
         cloakBtn.textContent = "Cloak: " + pair[0];
         cloakBtn.style.cssText = "background:#16241b;border:1px solid #263b2c;color:white;border-radius:8px;padding:7px;font-size:12px;font-weight:700;cursor:pointer;";
-        cloakBtn.onclick = function () { if (typeof applyTabCloak === "function") applyTabCloak(pair[1]); };
+        cloakBtn.addEventListener("click", function () { if (typeof applyTabCloak === "function") applyTabCloak(pair[1]); });
         panel.appendChild(cloakBtn);
       });
 
       host.appendChild(panel);
     }
     panel.style.display = panel.style.display === "flex" ? "none" : "flex";
-  };
-
-  var gearBtn = document.getElementById("moss-top-settings-btn");
-  if (gearBtn) gearBtn.onclick = window.toggleSettings;
-
-  function syncSvgLayout() {
-    var contentH = Math.max(420, window.innerHeight - 112) + "px";
-    var ca = document.querySelector(".content-area");
-    if (ca) {
-      ca.style.height = contentH;
-      ca.style.minHeight = contentH;
-    }
-    var hv = document.getElementById("home-view");
-    if (hv && hv.style.display !== "none") {
-      hv.style.display = "flex";
-      hv.style.flexDirection = "column";
-      hv.style.alignItems = "center";
-      hv.style.justifyContent = "center";
-      hv.style.width = "100%";
-      hv.style.height = contentH;
-    }
-    ["games-view", "chat-view", "browser-view"].forEach(function (id) {
-      var el = document.getElementById(id);
-      if (el && el.style.display !== "none") {
-        el.style.width = "100%";
-        el.style.height = contentH;
-      }
-    });
   }
 
-  window.addEventListener("resize", syncSvgLayout);
-  setInterval(syncSvgLayout, 200);
-  syncSvgLayout();
+  window.toggleSettings = openSvgSettings;
+  var gearBtn = document.getElementById("moss-top-settings-btn");
+  if (gearBtn) {
+    gearBtn.removeAttribute("onclick");
+    gearBtn.addEventListener("click", openSvgSettings);
+  }
 })();
 
 ]]></script>
