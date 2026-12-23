@@ -1,38 +1,17 @@
 import { readFileSync, writeFileSync } from "node:fs";
 
-const html = readFileSync("public/index.html", "utf8");
+let html = readFileSync("public/index.html", "utf8");
 const chatJs = readFileSync("public/chat.js", "utf8").replace(/]]>/g, "]]]]><![CDATA[>");
 const gamesJs = readFileSync("public/games.js", "utf8").replace(/]]>/g, "]]]]><![CDATA[>");
 const faHref = "https://" + "cdnjs.cloudflare." + "com/ajax/libs/font-awesome/6.5.1/css/all.min.css";
 const svgNs = ["http:", "", "www.w3.org", "2000", "svg"].join("/");
 const xhtmlNs = ["http:", "", "www.w3.org", "1999", "xhtml"].join("/");
 
-const styleMatch = html.match(/<style>([\s\S]*?)<\/style>/i);
-const baseCss = styleMatch ? styleMatch[1] : "";
-
-const bodyMatch = html.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
-let bodyInner = bodyMatch ? bodyMatch[1] : html;
-
-bodyInner = bodyInner
-    .replace(/<svg class="santa-hat"/gi, `<svg xmlns="${svgNs}" class="santa-hat"`)
-    .replace(/<script src="chat\.js[^"]*"><\/script>/, () => `<script><![CDATA[\n${chatJs}\n]]></script>`)
-    .replace(/<script src="games\.js[^"]*"><\/script>/, () => `<script><![CDATA[\n${gamesJs}\n]]></script>`);
-
-bodyInner = bodyInner.replace(/<script>([\s\S]*?)<\/script>/g, (match, code) => {
-    if (code.includes("<![CDATA[")) return match;
-    return `<script><![CDATA[\n${code.replace(/]]>/g, "]]]]><![CDATA[>")}\n]]></script>`;
-});
-
-bodyInner = bodyInner
-    .replace(/\s(readonly|disabled|checked|autofocus|required)(?=[\s/>])/gi, ' $1="$1"')
-    .replace(/<input([^>]*[^/])>/gi, "<input$1 />")
-    .replace(/&nbsp;/g, "&#160;");
-
-const svgRuntimePatch = `
+const svgSettingsPatch = `
 (function () {
   function openSvgSettings(e) {
     if (e) { e.preventDefault(); e.stopPropagation(); }
-    var host = document.getElementById("moss-svg-root") || document.documentElement;
+    var host = document.querySelector(".content-area") || document.documentElement;
     var panel = document.getElementById("moss-settings-panel");
     if (!panel) {
       panel = document.createElement("div");
@@ -57,8 +36,7 @@ const svgRuntimePatch = `
         var swatch = document.createElement("button");
         swatch.style.cssText = "flex:1;height:26px;border-radius:8px;border:none;background:" + hex + ";cursor:pointer;";
         swatch.addEventListener("click", function () {
-          var root = document.getElementById("moss-svg-root");
-          if (root) root.style.setProperty("--accent", hex);
+          document.documentElement.style.setProperty("--accent", hex);
         });
         colorsRow.appendChild(swatch);
       });
@@ -96,20 +74,37 @@ const svgRuntimePatch = `
 })();
 `;
 
+html = html
+    .replace(/<link[^>]*dynamic-favicon[^\n]*/gi, "")
+    .replace(/<svg class="santa-hat"/gi, `<svg xmlns="${svgNs}" class="santa-hat"`)
+    .replace(/<script src="baremux\/index\.js"><\/script>/g, "")
+    .replace(/<script src="scram\/scramjet\.all\.js"><\/script>/g, "")
+    .replace(/<script src="chat\.js[^"]*"><\/script>/, () => `<script><![CDATA[\n${chatJs}\n]]></script>`)
+    .replace(/<script src="games\.js[^"]*"><\/script>/, () => `<script><![CDATA[\n${gamesJs}\n]]></script>`);
+
+html = html.replace(/<script>([\s\S]*?)<\/script>/g, (match, code) => {
+    if (code.includes("<![CDATA[")) return match;
+    return `<script><![CDATA[\n${code.replace(/]]>/g, "]]]]><![CDATA[>")}\n]]></script>`;
+});
+
+html = html
+    .replace(/\s(readonly|disabled|checked|autofocus|required)(?=[\s/>])/gi, ' $1="$1"')
+    .replace(/<meta([^>]*[^/])>/gi, "<meta$1 />")
+    .replace(/<link([^>]*[^/])>/gi, "<link$1 />")
+    .replace(/<input([^>]*[^/])>/gi, "<input$1 />")
+    .replace(/&nbsp;/g, "&#160;")
+    .replace(/^<!DOCTYPE html>/i, "")
+    .replace("</head>", `<link rel="stylesheet" href="${faHref}" /><style>html, body { width: 100vw !important; height: 100vh !important; margin: 0; padding: 0; display: flex; flex-direction: column; overflow: hidden; } .content-area { flex: 1 !important; display: flex !important; width: 100vw !important; height: calc(100vh - 112px) !important; position: relative !important; overflow: hidden !important; } .home-view { position: relative !important; width: 100% !important; height: 100% !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; } #games-view, #chat-view, #browser-view { position: relative !important; width: 100% !important; height: 100% !important; }</style></head>`)
+    .replace("</body>", `<script><![CDATA[\n${svgSettingsPatch}\n]]></script></body>`);
+
 const svg = `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="${svgNs}" width="100%" height="100%">
-  <foreignObject x="0" y="0" width="100%" height="100%">
-    <div xmlns="${xhtmlNs}" id="moss-svg-root" style="position:fixed;inset:0;width:100vw;height:100vh;margin:0;padding:0;display:flex;flex-direction:column;overflow:hidden;background:radial-gradient(circle at 50% 18%, #102417 0%, #070d09 75%);color:#fff;font-family:Inter,system-ui,sans-serif;">
-      <link rel="stylesheet" href="${faHref}" />
-      <style><![CDATA[
-${baseCss}
-.content-area { flex: 1 !important; width: 100% !important; position: relative !important; overflow: hidden !important; }
-      ]]></style>
-      ${bodyInner}
-      <script><![CDATA[\n${svgRuntimePatch}\n]]></script>
+  <foreignObject width="100%" height="100%">
+    <div xmlns="${xhtmlNs}" style="width:100vw;height:100vh;margin:0;padding:0;overflow:hidden;">
+      ${html}
     </div>
   </foreignObject>
 </svg>`;
 
 writeFileSync("moss.svg", svg, "utf8");
-console.log("Built fixed moss.svg (" + Math.round(svg.length / 1024) + " KB)");
+console.log("Built working moss.svg (" + Math.round(svg.length / 1024) + " KB)");
