@@ -1167,10 +1167,12 @@
             }
 
             const isSearch = !/^https?:\/\//i.test(q) && (!q.includes(".") || q.includes(" "));
-            const ddgHtml = ["https:", "", "https://duckduckgo.com", "html"].join("/") + "/";
+            const ddgHost = ["html", "duckduckgo", "com"].join(".");
+            const ddgHtml = "https://" + ddgHost + "/html/";
             const fetchTarget = isSearch
                 ? (ddgHtml + "?" + new URLSearchParams({ q }).toString())
                 : target;
+
 
             browserView.removeAttribute("src");
             browserView.srcdoc = `<!DOCTYPE html><html><body style="margin:0;background:#070d09;color:#4ade80;font-family:Inter,Arial,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;font-weight:800;">Loading ${target.replace(/[<>&"']/g, "")}...</body></html>`;

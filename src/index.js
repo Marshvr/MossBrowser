@@ -95,8 +95,6 @@ function isUserBanned(srv, user) {
     return false;
 }
 
-
-
 fastify.register(fastifyStatic, { root: publicPath, decorateReply: true });
 fastify.register(fastifyStatic, { root: scramjetPath, prefix: "/scram/", decorateReply: false });
 fastify.register(fastifyStatic, { root: baremuxPath, prefix: "/baremux/", decorateReply: false });
@@ -120,39 +118,42 @@ fastify.get("/api/proxy", async (req, reply) => {
         });
         const contentType = upstream.headers.get("content-type") || "text/html";
         let body = await upstream.text();
-        const baseHref = new URL(upstream.url || target).origin + "/";
+        const finalUrl = upstream.url || target;
+        const baseHref = new URL(finalUrl).origin + "/";
+
         if (contentType.includes("text/html")) {
-            body = body.replace(/<head[^>]*>/i, (m) => `${m}<base href="${baseHref}">`);
+            body = body.replace(/<meta[^>]*http-equiv=["']?Content-Security-Policy["']?[^>]*>/gi, "");
+            const hookScript = `<base href="${baseHref}"><script>
+        window.open = function(u) { if (u) window.parent.postMessage({ type: "moss_nav", url: new URL(u, location.href).toString() }, "*"); return null; };
+        document.addEventListener("click", function(e) {
+          const a = e.target.closest("a[href]");
+          if (!a) return;
+          const href = a.href;
+          if (href && /^https?:\\/\\//i.test(href)) {
+            e.preventDefault();
+            window.parent.postMessage({ type: "moss_nav", url: href }, "*");
+          }
+        }, true);
+        document.addEventListener("submit", function(e) {
+          const form = e.target;
+          if (!form || !form.action) return;
+          e.preventDefault();
+          const fd = new FormData(form);
+          const u = new URL(form.action, location.href);
+          for (const [k, v] of fd.entries()) u.searchParams.set(k, v);
+          window.parent.postMessage({ type: "moss_nav", url: u.toString() }, "*");
+        }, true);
+      <\/script>`;
+            body = /<head[^>]*>/i.test(body)
+                ? body.replace(/<head[^>]*>/i, (m) => `${m}${hookScript}`)
+                : `${hookScript}${body}`;
         }
+
         reply.header("Content-Type", contentType);
         return reply.send(body);
     } catch (err) {
         return reply.code(502).send(`Failed to load ${target}: ${err.message}`);
     }
-});
-
-
-
-
-fastify.options("/api/hub/*", async (req, reply) => {
-    reply.header("Access-Control-Allow-Origin", "*");
-    reply.header("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-    reply.header("Access-Control-Allow-Headers", "Content-Type");
-    return reply.send();
-});
-
-fastify.get("/api/hub/state", async (req, reply) => {
-    reply.header("Access-Control-Allow-Origin", "*");
-    const room = String(req.query.room || "moss-official:general");
-    const user = String(req.query.user || "");
-    const dms = mossHub.servers.filter(s => s.isDm && s.members && s.members.includes(user));
-    const publicServers = mossHub.servers.filter(s => !s.isDm);
-    return {
-        servers: [...publicServers, ...dms],
-        messages: mossHub.messages[room] || new Array(),
-        voicePeers: mossHub.voicePeers[room] || {},
-        globalBans: mossHub.globalBans || new Array()
-    };
 });
 
 fastify.post("/api/hub/action", async (req, reply) => {
