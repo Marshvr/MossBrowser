@@ -1165,57 +1165,6 @@
             }
         }
 
-        async function openProxyInAboutBlank(targetUrl, isSearch, rawQuery) {
-            const win = window.open("about:blank", "_blank");
-            if (!win) {
-                alert("Popup blocked! Allow popups for Moss to open searches in about:blank.");
-                return;
-            }
-            win.document.open();
-            win.document.write(`<!DOCTYPE html><html><head><title>Home - Classroom</title><link rel="icon" href="https://gstatic.com"></head><body style="margin:0;background:#070d09;color:#4ade80;font-family:Inter,Arial,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;font-weight:800;">Loading ${rawQuery.replace(/[<>&"']/g, "")}...</body></html>`);
-            win.document.close();
-
-            if (!isSearch) {
-                win.location.href = targetUrl;
-                return;
-            }
-
-            try {
-                const wikiApi = ["https:", "", "en.wikipedia.org", "w", "api.php"].join("/");
-                const p = new URLSearchParams({
-                    action: "query",
-                    list: "search",
-                    format: "json",
-                    origin: "*",
-                    srsearch: rawQuery
-                });
-                const res = await fetch(wikiApi + "?" + p.toString());
-                const data = await res.json();
-                const items = (data.query && data.query.search) || [];
-                const cards = items.length
-                    ? items.map(it => {
-                        const pageUrl = "https://wikipedia.org" + encodeURIComponent(it.title.replace(/ /g, "_"));
-                        return `<a href="${pageUrl}" style="display:block;text-decoration:none;background:#0f1912;border:1px solid #263b2c;border-radius:12px;padding:16px;margin-top:12px;">
-                            <div style="color:#4ade80;font-weight:800;font-size:16px;margin-bottom:6px;">${it.title}</div>
-                            <div style="color:#cbd5ce;font-size:13.5px;line-height:1.45;">${it.snippet}...</div>
-                        </a>`;
-                    }).join("")
-                    : `<div style="color:#8ca193;margin-top:14px;">No instant results found for "${rawQuery.replace(/[<>&"']/g, "")}".</div>`;
-
-                win.document.open();
-                win.document.write(`<!DOCTYPE html><html><head><title>Home - Classroom</title><link rel="icon" href="https://gstatic.com"></head><body style="margin:0;background:#070d09;color:#fff;font-family:Inter,Arial,sans-serif;padding:28px;">
-                    <div style="max-width:680px;margin:0 auto;">
-                        <div style="color:#4ade80;font-weight:900;font-size:19px;">🌿 Moss Search · "${rawQuery.replace(/[<>&"']/g, "")}"</div>
-                        ${cards}
-                    </div>
-                </body></html>`);
-                win.document.close();
-            } catch {
-                win.location.href = targetUrl;
-            }
-        }
-
-
         async function navigateTo(raw) {
             const q = raw.trim();
             const target = normalizeUrl(q);
@@ -1270,10 +1219,30 @@
                 return;
             }
 
-            try {
-                const corsProxy = ["https:", "", "api.allorigins.win", "raw"].join("/") + "?url=" + encodeURIComponent(target);
-                const res = await fetch(corsProxy);
-                let html = await res.text();
+            const relays = [
+                "https://corsproxy.io?" + encodeURIComponent(target),
+                "https://codetabs.com" + encodeURIComponent(target),
+                "https://allorigins.win" + encodeURIComponent(target)
+            ];
+
+            let html = "";
+            for (const relayUrl of relays) {
+                try {
+                    const ctrl = new AbortController();
+                    const timer = setTimeout(() => ctrl.abort(), 4500);
+                    const res = await fetch(relayUrl, { signal: ctrl.signal });
+                    clearTimeout(timer);
+                    if (res.ok) {
+                        const text = await res.text();
+                        if (text && text.length > 80) {
+                            html = text;
+                            break;
+                        }
+                    }
+                } catch { }
+            }
+
+            if (html) {
                 const baseHref = new URL(target).origin + "/";
                 html = html.replace(/<meta[^>]*http-equiv=["']?Content-Security-Policy["']?[^>]*>/gi, "");
                 const hook = `<base href="${baseHref}"><script>
@@ -1287,10 +1256,14 @@
                 <\/script>`;
                 html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, m => m + hook) : hook + html;
                 browserView.srcdoc = html;
-            } catch {
-                browserView.srcdoc = `<!DOCTYPE html><html><body style="margin:0;background:#070d09;color:#f87171;font-family:Inter,Arial,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;">Could not load ${target.replace(/[<>&"']/g, "")} in static mode.</body></html>`;
+            } else {
+                browserView.srcdoc = `<!DOCTYPE html><html><body style="margin:0;background:#070d09;color:#fff;font-family:Inter,Arial,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;gap:12px;text-align:center;padding:20px;">
+                    <h2 style="margin:0;color:#f87171;">Site Blocked Static Relay</h2>
+                    <p style="margin:0;color:#8ca193;max-width:420px;font-size:14px;"><strong>${target.replace(/[<>&"']/g, "")}</strong> requires full Scramjet WebSocket rewriting (available on your live Render/Node host).</p>
+                </body></html>`;
             }
         }
+
 
         function handleUrlSubmit(e) { e.preventDefault(); navigateTo(urlInput.value); }
         function handleHomeSearch(e) { e.preventDefault(); navigateTo(document.getElementById("home-search-input").value); }
