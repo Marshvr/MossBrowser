@@ -1109,10 +1109,11 @@
             if (!s) return "";
             if (/^https?:\/\//i.test(s)) return s;
             if (s.includes(".") && !s.includes(" ")) return "https://" + s;
-            const params = new URLSearchParams({ q: s });
             const ddg = ["https:", "", "duckduckgo.com"].join("/");
-            return ddg + "?" + params.toString();
+            const params = new URLSearchParams({ q: s });
+            return ddg + "/?" + params.toString();
         }
+
 
         function openUrlInAboutBlank(targetUrl) {
             const win = window.open("about:blank", "_blank");
@@ -1139,51 +1140,26 @@
             }
         }
 
-        window.addEventListener("message", (e) => {
-            if (e.data && e.data.type === "moss_nav" && e.data.url) {
-                navigateTo(e.data.url);
-            }
-        });
-
         async function navigateTo(raw) {
-            const q = raw.trim();
-            const target = normalizeUrl(q);
+            const target = normalizeUrl(raw);
             if (!target) return;
 
             const tab = tabs.find(t => t.id === activeTabId);
             if (tab) {
                 tab.mode = "web";
                 tab.url = target;
-                try { tab.title = new URL(target).hostname.replace("www.", ""); } catch { tab.title = q; }
+                try { tab.title = new URL(target).hostname.replace("www.", ""); } catch { tab.title = "Web"; }
                 switchTab(tab.id);
             }
 
             if (proxyReadyPromise) await proxyReadyPromise;
 
-            if (scramjetController && bareMuxReady) {
+            if (scramjetController) {
                 browserView.removeAttribute("srcdoc");
                 browserView.src = scramjetController.encodeUrl(target);
-                return;
-            }
-
-            const isSearch = !/^https?:\/\//i.test(q) && (!q.includes(".") || q.includes(" "));
-            const ddgHost = ["html", "duckduckgo", "com"].join(".");
-            const ddgHtml = "https://" + ddgHost + "/html/";
-            const fetchTarget = isSearch
-                ? (ddgHtml + "?" + new URLSearchParams({ q }).toString())
-                : target;
-
-
-            browserView.removeAttribute("src");
-            browserView.srcdoc = `<!DOCTYPE html><html><body style="margin:0;background:#070d09;color:#4ade80;font-family:Inter,Arial,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;font-weight:800;">Loading ${target.replace(/[<>&"']/g, "")}...</body></html>`;
-            try {
-                const p = new URLSearchParams({ url: fetchTarget });
-                const res = await fetch(RENDER_BACKEND + "/api/proxy?" + p.toString());
-                browserView.srcdoc = await res.text();
-            } catch {
-                browserView.srcdoc = `<!DOCTYPE html><html><body style="margin:0;background:#070d09;color:#f87171;font-family:Inter,Arial,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;padding:20px;text-align:center;">Proxy waking up — try searching again in 10 seconds.</body></html>`;
             }
         }
+
 
 
         function handleUrlSubmit(e) { e.preventDefault(); navigateTo(urlInput.value); }
