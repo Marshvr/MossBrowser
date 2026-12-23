@@ -1118,25 +1118,48 @@
             return ddg + "?" + params.toString();
         }
 
+        function openUrlInAboutBlank(targetUrl) {
+            const win = window.open("about:blank", "_blank");
+            if (!win) {
+                alert("Popup blocked! Allow popups for Moss to open links in about:blank.");
+                return;
+            }
+            win.document.title = "Home - Classroom";
+            const link = win.document.createElement("link");
+            link.rel = "icon";
+            link.href = "https://gstatic.com";
+            win.document.head.appendChild(link);
+
+            const ifr = win.document.createElement("iframe");
+            ifr.src = targetUrl;
+            ifr.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:none;margin:0;padding:0;";
+            ifr.allow = "fullscreen; microphone; camera; autoplay";
+            win.document.body.style.margin = "0";
+            win.document.body.style.overflow = "hidden";
+            win.document.body.appendChild(ifr);
+        }
+
         async function navigateTo(raw) {
             const target = normalizeUrl(raw);
             if (!target) return;
-            const tab = tabs.find(t => t.id === activeTabId);
-            if (tab) {
-                tab.mode = "web";
-                tab.url = target;
-                try { tab.title = new URL(target).hostname.replace("www.", ""); } catch { tab.title = "Web"; }
-                switchTab(tab.id);
-            }
             if (proxyReadyPromise) await proxyReadyPromise;
-            browserView.removeAttribute("srcdoc");
             if (scramjetController && bareMuxReady) {
+                const tab = tabs.find(t => t.id === activeTabId);
+                if (tab) {
+                    tab.mode = "web";
+                    tab.url = target;
+                    try { tab.title = new URL(target).hostname.replace("www.", ""); } catch { tab.title = "Web"; }
+                    switchTab(tab.id);
+                }
+                browserView.removeAttribute("srcdoc");
                 browserView.src = scramjetController.encodeUrl(target);
             } else {
                 const p = new URLSearchParams({ url: target });
-                window.open(RENDER_BACKEND + "/" + "?" + p.toString(), "_blank");
+                openUrlInAboutBlank(RENDER_BACKEND + "/" + "?" + p.toString());
+                statusEl.textContent = "Opened " + target + " in about:blank Cloak";
             }
         }
+
 
 
         function handleUrlSubmit(e) { e.preventDefault(); navigateTo(urlInput.value); }
