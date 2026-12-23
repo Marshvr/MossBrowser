@@ -129,6 +129,7 @@ fastify.register(fastifyStatic, { root: libcurlPath, prefix: "/libcurl/", decora
 
 const activeVisitors = new Map();
 fastify.get("/api/proxy", async (req, reply) => {
+    reply.header("Access-Control-Allow-Origin", "*");
     const target = req.query.url;
     if (!target || !/^https?:\/\//i.test(target)) {
         return reply.code(400).send("Invalid URL");
@@ -148,12 +149,12 @@ fastify.get("/api/proxy", async (req, reply) => {
             body = body.replace(/<head[^>]*>/i, (m) => `${m}<base href="${baseHref}">`);
         }
         reply.header("Content-Type", contentType);
-        reply.header("Content-Security-Policy", "frame-ancestors *");
         return reply.send(body);
     } catch (err) {
         return reply.code(502).send(`Failed to load ${target}: ${err.message}`);
     }
 });
+
 
 
 
