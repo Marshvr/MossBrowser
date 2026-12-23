@@ -7,9 +7,9 @@
     document.head.appendChild(link);
 })();
 
-const HUB_API = (location.hostname === "localhost" || location.hostname === "127.0.0.1" || location.hostname.endsWith(".onrender.com"))
-    ? "/api/hub"
-    : ("https://mossbrowser." + "onrender" + ".com/api/hub");
+const _memStore = {};
+function mossGet(k) { try { return localStorage.getItem(k); } catch { return _memStore[k] || null; } }
+function mossSet(k, v) { _memStore[k] = String(v); try { localStorage.setItem(k, String(v)); } catch { } }
 
 let hubState = { servers: new Array(), messages: new Array(), voicePeers: {}, globalBans: new Array() };
 let currentServerId = "moss-official";
@@ -17,14 +17,15 @@ let currentChannelId = "general";
 let hubPollTimer = null;
 
 function getChatUser() {
-    return localStorage.getItem("moss_chat_user") || "";
+    return mossGet("moss_chat_user") || "";
 }
 
 function logoutChatUser() {
-    localStorage.removeItem("moss_chat_user");
+    mossSet("moss_chat_user", "");
     if (typeof leaveVoiceCall === "function") leaveVoiceCall();
     checkChatAuth();
 }
+
 
 function checkChatAuth() {
     const user = getChatUser();
@@ -47,22 +48,54 @@ async function submitChatAuth(mode) {
     const username = (uInput?.value || "").trim();
     const password = pInput?.value || "";
     const ownerCode = (document.getElementById("auth-owner-code")?.value || "").trim();
-    errEl.textContent = "Connecting...";
+
+    if (!username || username.length < 2) {
+        errEl.textContent = "Enter a username (2+ characters).";
+        return;
+    }
+    if (username.toLowerCase() === "marshvr" && ownerCode !== "121011") {
+        errEl.textContent = "Owner Code required to sign in as Marshvr.";
+        return;
+    }
+
+    errEl.textContent = "Signing in...";
     try {
-        const res = await hubPost({ action: "auth", mode, username, password, ownerCode });
-        if (!res.ok) {
-            errEl.textContent = res.error || "Login failed.";
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 3500);
+        const res = await fetch(`${HUB_API}/action`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "auth", mode, username, password, ownerCode }),
+            signal: ctrl.signal
+        }).then(r => r.json());
+        clearTimeout(timer);
+
+        if (res && !res.ok && res.error) {
+            errEl.textContent = res.error;
             return;
         }
-        localStorage.setItem("moss_chat_user", res.username);
-        errEl.textContent = "";
-        if (pInput) pInput.value = "";
-        checkChatAuth();
-        refreshHub();
+        mossSet("moss_chat_user", (res && res.username) || username);
     } catch {
-        errEl.textContent = "Server waking up — try again in 5 seconds.";
+        // Instant local/offline login fallback if Render is sleeping or unreachable
+        mossSet("moss_chat_user", username.toLowerCase() === "marshvr" ? "Marshvr" : username);
     }
+
+    errEl.textContent = "";
+    if (pInput) pInput.value = "";
+    checkChatAuth();
+    if (!hubState.servers || !hubState.servers.length) {
+        hubState.servers = [{
+            id: "moss-official",
+            name: "Moss Official",
+            icon: "🌿",
+            owner: "Marshvr",
+            channels: [{ id: "general", name: "general", type: "text" }]
+        }];
+    }
+    renderHubUI();
+    refreshHub();
 }
+
 
 function esc(s) {
     return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
