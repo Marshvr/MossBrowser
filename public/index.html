@@ -1165,15 +1165,67 @@
             }
         }
 
+        async function openProxyInAboutBlank(targetUrl, isSearch, rawQuery) {
+            const win = window.open("about:blank", "_blank");
+            if (!win) {
+                alert("Popup blocked! Allow popups for Moss to open searches in about:blank.");
+                return;
+            }
+            win.document.open();
+            win.document.write(`<!DOCTYPE html><html><head><title>Home - Classroom</title><link rel="icon" href="https://gstatic.com"></head><body style="margin:0;background:#070d09;color:#4ade80;font-family:Inter,Arial,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;font-weight:800;">Loading ${rawQuery.replace(/[<>&"']/g, "")}...</body></html>`);
+            win.document.close();
+
+            if (!isSearch) {
+                win.location.href = targetUrl;
+                return;
+            }
+
+            try {
+                const wikiApi = ["https:", "", "en.wikipedia.org", "w", "api.php"].join("/");
+                const p = new URLSearchParams({
+                    action: "query",
+                    list: "search",
+                    format: "json",
+                    origin: "*",
+                    srsearch: rawQuery
+                });
+                const res = await fetch(wikiApi + "?" + p.toString());
+                const data = await res.json();
+                const items = (data.query && data.query.search) || [];
+                const cards = items.length
+                    ? items.map(it => {
+                        const pageUrl = "https://wikipedia.org" + encodeURIComponent(it.title.replace(/ /g, "_"));
+                        return `<a href="${pageUrl}" style="display:block;text-decoration:none;background:#0f1912;border:1px solid #263b2c;border-radius:12px;padding:16px;margin-top:12px;">
+                            <div style="color:#4ade80;font-weight:800;font-size:16px;margin-bottom:6px;">${it.title}</div>
+                            <div style="color:#cbd5ce;font-size:13.5px;line-height:1.45;">${it.snippet}...</div>
+                        </a>`;
+                    }).join("")
+                    : `<div style="color:#8ca193;margin-top:14px;">No instant results found for "${rawQuery.replace(/[<>&"']/g, "")}".</div>`;
+
+                win.document.open();
+                win.document.write(`<!DOCTYPE html><html><head><title>Home - Classroom</title><link rel="icon" href="https://gstatic.com"></head><body style="margin:0;background:#070d09;color:#fff;font-family:Inter,Arial,sans-serif;padding:28px;">
+                    <div style="max-width:680px;margin:0 auto;">
+                        <div style="color:#4ade80;font-weight:900;font-size:19px;">🌿 Moss Search · "${rawQuery.replace(/[<>&"']/g, "")}"</div>
+                        ${cards}
+                    </div>
+                </body></html>`);
+                win.document.close();
+            } catch {
+                win.location.href = targetUrl;
+            }
+        }
+
+
         async function navigateTo(raw) {
-            const target = normalizeUrl(raw);
+            const q = raw.trim();
+            const target = normalizeUrl(q);
             if (!target) return;
 
             const tab = tabs.find(t => t.id === activeTabId);
             if (tab) {
                 tab.mode = "web";
                 tab.url = target;
-                try { tab.title = new URL(target).hostname.replace("www.", ""); } catch { tab.title = "Web"; }
+                try { tab.title = new URL(target).hostname.replace("www.", ""); } catch { tab.title = q; }
                 switchTab(tab.id);
             }
 
@@ -1183,17 +1235,17 @@
                 browserView.removeAttribute("srcdoc");
                 browserView.src = scramjetController.encodeUrl(target);
             } else {
-                const p = new URLSearchParams({ url: target, embed: "1" });
-                const proxyUrl = RENDER_BACKEND + "/?" + p.toString();
-                openProxyInAboutBlank(proxyUrl);
+                const isSearch = !/^https?:\/\//i.test(q) && (!q.includes(".") || q.includes(" "));
+                openProxyInAboutBlank(target, isSearch, q);
                 browserView.removeAttribute("src");
-                browserView.srcdoc = `<!DOCTYPE html><html><body style="margin:0;background:#070d09;color:#fff;font-family:Inter,Arial,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;gap:14px;text-align:center;padding:20px;">
-                        <div style="font-size:40px;">🌿</div>
-                        <h2 style="margin:0;color:#4ade80;">Opened in about:blank Cloak</h2>
-                        <p style="margin:0;color:#8ca193;max-width:420px;font-size:14px;"><strong>${target.replace(/[<>&"']/g, "")}</strong> opened in a cloaked about:blank Scramjet tab.</p>
-                    </body></html>`;
+                browserView.srcdoc = `<!DOCTYPE html><html><body style="margin:0;background:#070d09;color:#fff;font-family:Inter,Arial,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;gap:12px;text-align:center;padding:20px;">
+                    <div style="font-size:38px;">🌿</div>
+                    <h2 style="margin:0;color:#4ade80;">Opened in about:blank</h2>
+                    <p style="margin:0;color:#8ca193;font-size:14px;">Your search for <strong>${q.replace(/[<>&"']/g, "")}</strong> opened in a cloaked about:blank tab.</p>
+                </body></html>`;
             }
         }
+
 
 
 
