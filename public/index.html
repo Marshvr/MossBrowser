@@ -1005,8 +1005,7 @@
         async function initProxy() {
             try {
                 if ("serviceWorker" in navigator) {
-                    const reg = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
-                    await reg.update();
+                    await navigator.serviceWorker.register("/sw.js", { scope: "/" });
                     await navigator.serviceWorker.ready;
                 }
                 const { ScramjetController } = $scramjetLoadController();
@@ -1027,6 +1026,7 @@
                 bareMuxReady = true;
                 statusEl.textContent = "Moss Ready · Scramjet + Epoxy Connected";
             } catch (e) {
+                console.error("Scramjet init error:", e);
                 statusEl.textContent = "Moss Ready · Cloud Mirror Mode";
             }
         }
