@@ -1219,55 +1219,15 @@
                 return;
             }
 
-            const relays = [
-                "https://corsproxy.io?" + encodeURIComponent(target),
-                "https://codetabs.com" + encodeURIComponent(target),
-                "https://allorigins.win" + encodeURIComponent(target)
-            ];
-
-            let html = "";
-            for (const relayUrl of relays) {
-                try {
-                    const ctrl = new AbortController();
-                    const timer = setTimeout(() => ctrl.abort(), 4500);
-                    const res = await fetch(relayUrl, { signal: ctrl.signal });
-                    clearTimeout(timer);
-                    if (res.ok) {
-                        const text = await res.text();
-                        if (text && text.length > 80) {
-                            html = text;
-                            break;
-                        }
-                    }
-                } catch { }
-            }
-
-            if (html) {
-                const baseHref = new URL(target).origin + "/";
-                html = html.replace(/<meta[^>]*http-equiv=["']?Content-Security-Policy["']?[^>]*>/gi, "");
-                const hook = `<base href="${baseHref}"><script>
-                    document.addEventListener("click", function(e) {
-                        const a = e.target.closest("a[href]");
-                        if (a && a.href && /^https?:\\/\\//i.test(a.href)) {
-                            e.preventDefault();
-                            window.parent.navigateTo(a.href);
-                        }
-                    }, true);
-                <\/script>`;
-                html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, m => m + hook) : hook + html;
-                browserView.srcdoc = html;
-            } else {
-                const p = new URLSearchParams({ url: target, cloak: "classroom" });
-                const liveScramjetUrl = RENDER_BACKEND + "/?" + p.toString();
-                browserView.srcdoc = `<!DOCTYPE html><html><body style="margin:0;background:#070d09;color:#fff;font-family:Inter,Arial,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;gap:14px;text-align:center;padding:20px;">
-                    <div style="font-size:42px;">🌿</div>
-                    <h2 style="margin:0;color:#4ade80;">Open in Live Scramjet Proxy</h2>
-                    <p style="margin:0;color:#8ca193;max-width:430px;font-size:14px;"><strong>${target.replace(/[<>&"']/g, "")}</strong> needs a live Service Worker to run. Click below to launch it in your Scramjet server:</p>
-                    <a href="${liveScramjetUrl}" target="_blank" rel="noopener" style="background:#4ade80;color:#071b0d;font-weight:900;text-decoration:none;padding:12px 24px;border-radius:12px;font-size:14px;">Launch ${target.replace(/[<>&"']/g, "")}</a>
-                </body></html>`;
-            }
-
-
+            const p = new URLSearchParams({ url: target, cloak: "classroom" });
+            const liveScramjetUrl = RENDER_BACKEND + "/?" + p.toString();
+            browserView.srcdoc = `<!DOCTYPE html><html><body style="margin:0;background:#070d09;color:#fff;font-family:Inter,Arial,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;gap:14px;text-align:center;padding:20px;">
+                <div style="font-size:42px;">🌿</div>
+                <h2 style="margin:0;color:#4ade80;">Open in Live Scramjet Proxy</h2>
+                <p style="margin:0;color:#8ca193;max-width:430px;font-size:14px;"><strong>${target.replace(/[<>&"']/g, "")}</strong> needs a live Service Worker to run. Click below to launch it in your Scramjet server:</p>
+                <a href="${liveScramjetUrl}" target="_blank" rel="noopener" style="background:#4ade80;color:#071b0d;font-weight:900;text-decoration:none;padding:12px 24px;border-radius:12px;font-size:14px;">Launch ${target.replace(/[<>&"']/g, "")}</a>
+            </body></html>`;
+        }
 
         function handleUrlSubmit(e) { e.preventDefault(); navigateTo(urlInput.value); }
         function handleHomeSearch(e) { e.preventDefault(); navigateTo(document.getElementById("home-search-input").value); }
