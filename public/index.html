@@ -1153,14 +1153,24 @@
 
             if (proxyReadyPromise) await proxyReadyPromise;
 
-            browserView.removeAttribute("srcdoc");
             if (scramjetController && bareMuxReady) {
+                browserView.removeAttribute("srcdoc");
                 browserView.src = scramjetController.encodeUrl(target);
-            } else {
-                const p = new URLSearchParams({ url: target, embed: "1" });
-                browserView.src = RENDER_BACKEND + "/?" + p.toString();
+                return;
+            }
+
+            browserView.removeAttribute("src");
+            browserView.srcdoc = `<!DOCTYPE html><html><body style="margin:0;background:#070d09;color:#4ade80;font-family:Inter,Arial,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;font-weight:800;">Loading ${target.replace(/[<>&"']/g, "")}...</body></html>`;
+            try {
+                const p = new URLSearchParams({ url: target });
+                const res = await fetch(RENDER_BACKEND + "/api/proxy?" + p.toString());
+                const html = await res.text();
+                browserView.srcdoc = html;
+            } catch (err) {
+                browserView.srcdoc = `<!DOCTYPE html><html><body style="margin:0;background:#070d09;color:#f87171;font-family:Inter,Arial,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;padding:20px;text-align:center;">Proxy waking up — try searching again in 10 seconds.</body></html>`;
             }
         }
+
 
         function handleUrlSubmit(e) { e.preventDefault(); navigateTo(urlInput.value); }
         function handleHomeSearch(e) { e.preventDefault(); navigateTo(document.getElementById("home-search-input").value); }
